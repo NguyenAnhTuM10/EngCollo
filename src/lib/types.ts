@@ -1,0 +1,145 @@
+import type { Band, Level } from './logic';
+
+/** Error types that Vietnamese learners repeat most (see docs/nghien-cuu-ielts-speaking.md §6). */
+export const FIX_CATEGORIES = {
+  tense: 'Chia thì',
+  s_ending: 'Đuôi -s / -es',
+  article: 'Mạo từ a / an / the',
+  word_form: 'Dạng từ',
+  word_order: 'Trật tự từ, câu hỏi',
+  preposition: 'Giới từ',
+  verb_pattern: 'Cấu trúc động từ',
+  vietnamese_style: 'Diễn đạt kiểu tiếng Việt',
+  other: 'Khác',
+} as const;
+export type FixCategory = keyof typeof FIX_CATEGORIES;
+
+export type Fix = { wrong: string; right: string; why: string; category?: FixCategory };
+
+export type Collocation = {
+  phrase: string;
+  meaning: string;
+  example: string;
+  variations: string[];
+  /** The learner's own words this phrase upgrades. Missing when it is an extra suggestion. */
+  fromYou?: string;
+  /** The learner picked this phrase from the topic list before answering. */
+  picked?: boolean;
+};
+
+/** A topic phrase in the built-in bank, used for hints and when no AI is connected. */
+export type BankPhrase = Omit<Collocation, 'fromYou' | 'picked'> & {
+  /** Lower-case words or phrases a learner might use for the same idea. */
+  triggers: string[];
+  /** Quiz: `word` is blanked out of `example`; `wrong` are the two distractors. */
+  blank: { word: string; wrong: [string, string]; explain: string };
+};
+
+export type Quiz = {
+  sentence: string; // contains "____" where the answer goes
+  options: string[];
+  answerIndex: number;
+  explain: string;
+};
+
+export type Builder = {
+  a: string;
+  b: string;
+  connector: string;
+  hint: string;
+};
+
+/**
+ * The versions shown after every attempt, plus at most two fixes.
+ * source "ai": natural/target are corrections of the learner's own text.
+ * source "sample": no AI was reachable, so natural/target are model answers to compare with.
+ */
+export type Correction = {
+  source: 'ai' | 'sample';
+  praise: string;
+  natural: string;
+  /** About one band above the learner's current level (see nextStepBand). */
+  nextStep: string;
+  target: string;
+  fixes: Fix[];
+};
+
+export type AnswerFeedback = Correction & {
+  collocations: Collocation[];
+  quiz: Quiz;
+  builder: Builder;
+};
+
+export type RecallFeedback = Correction & { usedPhrases: string[] };
+
+type Common = { lessonId: string; level: Level; targetBand: Band; nextBand: number };
+
+export type TurnRequest =
+  | (Common & {
+      kind: 'answer';
+      question: string;
+      answer: string;
+      part: 1 | 2 | 3;
+      /** Part 2 cue card points. */
+      bullets?: string[];
+      /** Phrases the learner chose to practise ("chunks" mode). Absent in freestyle. */
+      chosenPhrases?: string[];
+    })
+  | (Common & { kind: 'combine'; a: string; b: string; connector: string; attempt: string })
+  | (Common & { kind: 'recall'; question: string; attempt: string; phrases: string[] });
+
+export type TurnResponse<K extends TurnRequest['kind']> = K extends 'answer'
+  ? AnswerFeedback
+  : K extends 'recall'
+    ? RecallFeedback
+    : Correction;
+
+export type Lesson = {
+  id: string;
+  part: 1 | 2 | 3;
+  /** Part 2 only: the "You should say" points of the cue card. */
+  bullets?: string[];
+  question: string;
+  questionVi: string;
+  /** Idea prompts in Vietnamese. */
+  hints: string[];
+  starter: string;
+  /** Bank phrases (by `phrase`) that suit this question best. */
+  focus: string[];
+  /** Model answers: `simple` around band 5.5, `strong` around band 7.0. */
+  sample: { simple: string; strong: string };
+  /** Sentence-building exercise used when no AI is connected. */
+  builder: Builder & { combined: string };
+};
+
+export type Unit = { id: string; title: string; emoji: string; phrases: BankPhrase[]; lessons: Lesson[] };
+
+/** How the learner practised a lesson: free answer, or answer built around chosen phrases. */
+export type LessonMode = 'free' | 'chunks';
+
+export type Note = {
+  lessonId: string;
+  mode?: LessonMode;
+  date: string;
+  question: string;
+  targetBand: Band;
+  nextBand?: number;
+  source?: Correction['source'];
+  natural: string;
+  nextStep?: string;
+  target: string;
+  collocations: Collocation[];
+  pattern: { connector: string; sentence: string } | null;
+  fixes: Fix[];
+};
+
+export type ReviewCard = {
+  id: string;
+  lessonId: string;
+  kind: 'phrase' | 'fix';
+  front: string;
+  back: string;
+  extra: string[];
+  box: number;
+  due: string;
+};

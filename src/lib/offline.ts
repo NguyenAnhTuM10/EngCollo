@@ -1,0 +1,189 @@
+// Lesson feedback without AI: picks bank phrases from what the learner actually wrote and
+// offers model answers to compare with. Pure functions with type-only imports, so Node can test them.
+
+import type {
+  AnswerFeedback,
+  BankPhrase,
+  Collocation,
+  Correction,
+  Lesson,
+  Quiz,
+  RecallFeedback,
+  TurnRequest,
+} from './types';
+
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Lower-cases and straightens quotes. Keeps length, so indexes still point into the original text. */
+function normalise(text: string): string {
+  return text.toLowerCase().replace(/[’‘]/g, "'");
+}
+
+/** Finds `term` as a whole word or phrase; returns the learner's own spelling of it, or null. */
+function findTerm(text: string, term: string): string | null {
+  const re = new RegExp(`(^|[^a-z0-9'-])(${escape(term)})(?=$|[^a-z0-9'-])`);
+  const m = re.exec(normalise(text));
+  if (!m) return null;
+  const start = m.index + m[1].length;
+  return text.slice(start, start + m[2].length);
+}
+
+/**
+ * The parts of a phrase a learner must say for it to count as "used", in order.
+ * "put something into practice" → ["put", "into practice"]; "be glued to one's phone" → ["glued to", "phone"].
+ */
+export function phraseCore(phrase: string): string[] {
+  return normalise(phrase)
+    .replace(/^(a|an|the|be|have) /, '')
+    .split(/\b(?:something|someone|one's|my)\b/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
+export function usesPhrase(text: string, phrase: string): boolean {
+  const lower = normalise(text);
+  let from = 0;
+  for (const part of phraseCore(phrase)) {
+    const at = lower.indexOf(part, from);
+    if (at < 0) return false;
+    from = at + part.length;
+  }
+  return true;
+}
+
+type Match = { item: BankPhrase; fromYou?: string };
+
+/**
+ * Picks up to `max` phrases for this answer:
+ * 1. phrases for ideas the learner expressed in their own words (focus phrases of the lesson first),
+ * 2. then, only if needed, focus phrases as extra suggestions.
+ * Phrases the learner already used correctly are skipped: there is nothing to upgrade.
+ */
+export function matchPhrases(
+  answer: string,
+  bank: BankPhrase[],
+  focus: string[] = [],
+  max = 2,
+  /** Phrases already being practised (chosen by the learner): never offered again. */
+  exclude: string[] = [],
+): Match[] {
+  const rank = (p: BankPhrase) => (focus.includes(p.phrase) ? 0 : 1);
+  const candidates = bank
+    .filter((p) => !exclude.includes(p.phrase) && !usesPhrase(answer, p.phrase))
+    .sort((a, b) => rank(a) - rank(b));
+
+  const matched: Match[] = [];
+  const seenWords = new Set<string>();
+  for (const item of candidates) {
+    for (const trigger of item.triggers) {
+      const found = findTerm(answer, trigger);
+      // One learner word should not be "upgraded" twice.
+      if (found && !seenWords.has(found.toLowerCase())) {
+        matched.push({ item, fromYou: found });
+        seenWords.add(found.toLowerCase());
+        break;
+      }
+    }
+    if (matched.length === max) return matched;
+  }
+
+  // Learners who chose phrases already have their list; extra suggestions would only add load.
+  if (exclude.length > 0) return matched;
+  for (const item of candidates) {
+    if (matched.length === max) break;
+    if (focus.includes(item.phrase) && !matched.some((m) => m.item === item)) matched.push({ item });
+  }
+  return matched;
+}
+
+export function quizFrom(item: BankPhrase): Quiz {
+  const { word, wrong, explain } = item.blank;
+  const re = new RegExp(`(^|[^A-Za-z-])${escape(word)}(?=$|[^A-Za-z-])`, 'i');
+  const sentence = item.example.replace(re, (_m, before: string) => `${before}____`);
+  // Deterministic but varied position of the right answer (a small hash of the phrase).
+  const shift = [...item.phrase].reduce((sum, ch) => (sum * 31 + ch.charCodeAt(0)) % 9973, 7) % 3;
+  const base = [word, ...wrong];
+  const options = base.map((_, i) => base[(i + shift) % 3]);
+  return { sentence, options, answerIndex: options.indexOf(word), explain };
+}
+
+function toCollocation({ item, fromYou }: Match): Collocation {
+  const { phrase, meaning, example, variations } = item;
+  return fromYou ? { phrase, meaning, example, variations, fromYou } : { phrase, meaning, example, variations };
+}
+
+const sentences = (text: string) => text.split(/[.!?]+/).filter((s) => s.trim().split(/\s+/).length >= 2).length;
+const wordCount = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
+
+/** Model answers by band: `simple` is about 5.5, `strong` about 7.0. */
+function samples(lesson: Lesson, nextBand: number, targetBand: number): Pick<Correction, 'natural' | 'nextStep' | 'target'> {
+  const { simple, strong } = lesson.sample;
+  return {
+    natural: simple,
+    nextStep: nextBand >= 6.5 ? strong : simple,
+    target: targetBand >= 6 ? strong : simple,
+  };
+}
+
+function answerPraise(answer: string, first: Match | undefined, chosen: string[]): string {
+  if (chosen.length > 0) {
+    const used = chosen.filter((p) => usesPhrase(answer, p));
+    const opening =
+      used.length > 0
+        ? `Bạn đã tự đưa được “${used[0]}” vào ý của mình${used.length > 1 ? `, cùng ${used.length - 1} cụm nữa` : ''}.`
+        : 'Bạn đã tự trả lời bằng ý của mình. Cụm đã chọn chưa xuất hiện, không sao: thử lại ở bước nói lại nhé.';
+    return opening;
+  }
+  const count = sentences(answer);
+  const opening = first?.fromYou
+    ? `Bạn đã tự nêu được ý về “${first.fromYou}”. Phần cụm từ tiếp theo giúp bạn nói ý đó tự nhiên hơn.`
+    : `Bạn đã tự trả lời được ${count > 1 ? `${count} câu` : 'rồi'}, đó là bước quan trọng nhất.`;
+  return wordCount(answer) < 12 ? `${opening} Lần nói lại, thử thêm một lý do hoặc ví dụ nhé.` : opening;
+}
+
+export function offlineTurn(req: TurnRequest, lesson: Lesson, bank: BankPhrase[]): AnswerFeedback | Correction | RecallFeedback {
+  switch (req.kind) {
+    case 'answer': {
+      const chosen = req.chosenPhrases ?? [];
+      const matches = matchPhrases(req.answer, bank, lesson.focus, 2, chosen);
+      const quizItem =
+        matches[0]?.item ?? bank.find((p) => p.phrase === (chosen[0] ?? lesson.focus[0])) ?? bank[0];
+      const { combined: _combined, ...builder } = lesson.builder;
+      return {
+        source: 'sample',
+        praise: answerPraise(req.answer, matches[0], chosen),
+        ...samples(lesson, req.nextBand, req.targetBand),
+        fixes: [],
+        collocations: matches.map(toCollocation),
+        quiz: quizFrom(quizItem),
+        builder,
+      };
+    }
+    case 'combine': {
+      const usedConnector = findTerm(req.attempt, req.connector) !== null;
+      return {
+        source: 'sample',
+        praise: usedConnector
+          ? `Bạn đã dùng “${req.connector}” để nối hai ý. So với câu mẫu bên dưới xem vị trí dấu phẩy và chủ ngữ nhé.`
+          : `Bạn đã thử nối hai ý. Lần sau thử dùng đúng từ “${req.connector}” xem sao nhé.`,
+        natural: lesson.builder.combined,
+        nextStep: lesson.builder.combined,
+        target: lesson.builder.combined,
+        fixes: [],
+      };
+    }
+    case 'recall': {
+      const usedPhrases = req.phrases.filter((p) => usesPhrase(req.attempt, p));
+      return {
+        source: 'sample',
+        praise:
+          usedPhrases.length > 0
+            ? `Bạn đã tự dùng lại được “${usedPhrases[0]}” mà không cần nhìn bài.`
+            : 'Bạn đã tự nói lại được cả câu trả lời mà không nhìn bài. Lần sau thử chèn một cụm vừa học nhé.',
+        ...samples(lesson, req.nextBand, req.targetBand),
+        fixes: [],
+        usedPhrases,
+      };
+    }
+  }
+}

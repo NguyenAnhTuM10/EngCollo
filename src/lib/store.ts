@@ -1,0 +1,123 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+
+import {
+  dayKey,
+  nextBox,
+  nextDue,
+  suggestTarget,
+  XP_LESSON_BONUS,
+  type Band,
+  type Level,
+} from './logic';
+import type { Note, ReviewCard } from './types';
+
+type State = {
+  hydrated: boolean;
+  onboarded: boolean;
+  level: Level;
+  targetBand: Band;
+  weeklyGoal: number;
+  xp: number;
+  activeDays: string[];
+  completed: Record<string, string>;
+  notes: Record<string, Note>;
+  cards: ReviewCard[];
+};
+
+type Actions = {
+  finishOnboarding: (level: Level, targetBand: Band, weeklyGoal: number) => void;
+  setLevel: (level: Level) => void;
+  setTargetBand: (band: Band) => void;
+  setWeeklyGoal: (goal: number) => void;
+  addXp: (amount: number) => void;
+  completeLesson: (note: Note) => void;
+  rateCard: (id: string, remembered: boolean) => void;
+  reset: () => void;
+};
+
+const initial: State = {
+  hydrated: false,
+  onboarded: false,
+  level: 'l5',
+  targetBand: suggestTarget('l5'),
+  weeklyGoal: 3,
+  xp: 0,
+  activeDays: [],
+  completed: {},
+  notes: {},
+  cards: [],
+};
+
+function cardsFromNote(note: Note, today: string): ReviewCard[] {
+  const phraseCards = note.collocations.map<ReviewCard>((c) => ({
+    id: `${note.lessonId}:phrase:${c.phrase}`,
+    lessonId: note.lessonId,
+    kind: 'phrase',
+    front: c.meaning,
+    back: c.phrase,
+    extra: [...(c.fromYou ? [`Từ ý của bạn: “${c.fromYou}”`] : []), c.example, ...c.variations],
+    box: 1,
+    due: today,
+  }));
+  const fixCards = note.fixes.map<ReviewCard>((f) => ({
+    id: `${note.lessonId}:fix:${f.wrong}`,
+    lessonId: note.lessonId,
+    kind: 'fix',
+    front: f.wrong,
+    back: f.right,
+    extra: [f.why],
+    box: 1,
+    due: today,
+  }));
+  return [...phraseCards, ...fixCards];
+}
+
+export const useStore = create<State & Actions>()(
+  persist(
+    (set) => ({
+      ...initial,
+      finishOnboarding: (level, targetBand, weeklyGoal) =>
+        set({ onboarded: true, level, targetBand, weeklyGoal }),
+      setLevel: (level) => set({ level }),
+      setTargetBand: (targetBand) => set({ targetBand }),
+      setWeeklyGoal: (weeklyGoal) => set({ weeklyGoal }),
+      addXp: (amount) => set((s) => ({ xp: s.xp + amount })),
+      completeLesson: (note) =>
+        set((s) => {
+          const today = dayKey();
+          const known = new Set(s.cards.map((c) => c.id));
+          const fresh = cardsFromNote(note, today).filter((c) => !known.has(c.id));
+          return {
+            notes: { ...s.notes, [note.lessonId]: note },
+            completed: { ...s.completed, [note.lessonId]: today },
+            activeDays: s.activeDays.includes(today) ? s.activeDays : [...s.activeDays, today],
+            cards: [...s.cards, ...fresh],
+            xp: s.xp + XP_LESSON_BONUS,
+          };
+        }),
+      rateCard: (id, remembered) =>
+        set((s) => {
+          const today = dayKey();
+          return {
+            cards: s.cards.map((c) => {
+              if (c.id !== id) return c;
+              const box = nextBox(c.box, remembered);
+              return { ...c, box, due: nextDue(box, today) };
+            }),
+            activeDays: s.activeDays.includes(today) ? s.activeDays : [...s.activeDays, today],
+          };
+        }),
+      reset: () => set({ ...initial, hydrated: true }),
+    }),
+    {
+      name: 'noilen-v1',
+      storage: createJSONStorage(() => AsyncStorage),
+      partialize: ({ hydrated: _hydrated, ...rest }) => rest,
+      onRehydrateStorage: () => () => {
+        useStore.setState({ hydrated: true });
+      },
+    },
+  ),
+);
