@@ -1,22 +1,41 @@
 {
   "expo": {
-    "name": "Nói Lên",
-    "slug": "noilen",
+    "name": "EngCollo",
+    "slug": "engcollo",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "noilen",
+    "scheme": "engcollo",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "com.engcollo.app",
+      "supportsTablet": false,
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "privacyManifests": {
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["CA92.1"]
+          }
+        ]
+      }
     },
     "android": {
+      "package": "com.engcollo.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#F3F9FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ],
       "predictiveBackGestureEnabled": false
     },
     "web": {
@@ -28,16 +47,20 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#F3F9FE",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 76,
+          "dark": {
+            "backgroundColor": "#0B1726",
+            "image": "./assets/images/splash-icon.png"
+          }
         }
       ],
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "Nói Lên dùng micro để nghe câu trả lời tiếng Anh của bạn.",
-          "speechRecognitionPermission": "Nói Lên chuyển giọng nói của bạn thành chữ để sửa bài."
+          "microphonePermission": "EngCollo dùng micro để nghe câu trả lời tiếng Anh của bạn khi bạn bấm nút nói.",
+          "speechRecognitionPermission": "EngCollo chuyển giọng nói của bạn thành chữ để sửa bài. Âm thanh được xử lý bởi dịch vụ nhận dạng giọng nói của Apple."
         }
       ]
     ],

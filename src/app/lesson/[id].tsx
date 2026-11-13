@@ -24,7 +24,7 @@ import { Confetti, CountUp, Mascot, XpBurst } from '@/components/fun';
 import { Button, Card, Icon, ProgressBar, Row, Screen, T, Tag, type IconName } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { findLesson } from '@/data/lessons';
-import { requestTurn } from '@/lib/ai';
+import { requestTurn } from '@/services/feedback';
 import { feel } from '@/lib/motion';
 import { checkFrame, dayKey, formatBand, nextStepBand, XP_LESSON_BONUS, XP_PER_STEP } from '@/lib/logic';
 import { quizFrom, usesPhrase } from '@/lib/offline';
@@ -300,7 +300,7 @@ export default function LessonScreen() {
               Bài của bạn, tốt hơn một chút
             </T>
           </Row>
-          <Versions yours={answer.trim()} correction={feedback} nextBand={nextBand} band={targetBand} />
+          <Versions yours={answer.trim()} correction={feedback} nextBand={nextBand} band={targetBand} report={{ lessonId: lesson.id, kind: 'answer' }} />
           <FrameCheck parts={checkFrame(answer, lesson.part, level)} />
           {mode === 'chunks' ? <ChosenUsage chosen={chosenItems} text={answer} /> : null}
         </>
@@ -380,7 +380,7 @@ export default function LessonScreen() {
       body = combineFb ? (
         <>
           <T kind="heading">Câu ghép của bạn</T>
-          <Versions yours={combined.trim()} correction={combineFb} nextBand={nextBand} band={targetBand} />
+          <Versions yours={combined.trim()} correction={combineFb} nextBand={nextBand} band={targetBand} report={{ lessonId: lesson.id, kind: 'combine' }} />
         </>
       ) : null;
       footer = <Button label="Sang bước nói lại" onPress={() => go('recall')} />;
@@ -417,7 +417,7 @@ export default function LessonScreen() {
           <T kind="heading">
             Bạn dùng lại được {recallFb.usedPhrases.length}/{allPhrases().length} cụm
           </T>
-          <Versions yours={recall.trim()} correction={recallFb} nextBand={nextBand} band={targetBand} />
+          <Versions yours={recall.trim()} correction={recallFb} nextBand={nextBand} band={targetBand} report={{ lessonId: lesson.id, kind: 'recall' }} />
           <FrameCheck parts={checkFrame(recall, lesson.part, level)} />
         </>
       ) : null;

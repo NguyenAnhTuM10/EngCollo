@@ -5,7 +5,8 @@ import { ChoiceChips } from '@/components/choice';
 import { Button, Card, Row, Screen, T } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { TOTAL_LESSONS } from '@/data/lessons';
-import { aiConnected } from '@/lib/ai';
+import { aiConnected } from '@/services/feedback';
+import { router } from 'expo-router';
 import { BANDS, dayKey, formatBand, LEVELS, nextStepBand, streak } from '@/lib/logic';
 import { useStore } from '@/lib/store';
 import { FIX_CATEGORIES, type FixCategory } from '@/lib/types';
@@ -13,7 +14,7 @@ import { FIX_CATEGORIES, type FixCategory } from '@/lib/types';
 const GOALS = [3, 5, 7] as const;
 
 export default function ProfileScreen() {
-  const { level, targetBand, weeklyGoal, xp, activeDays, completed, cards, notes, setLevel, setTargetBand, setWeeklyGoal, reset } =
+  const { level, targetBand, weeklyGoal, xp, activeDays, completed, cards, notes, aiConsent, setLevel, setTargetBand, setWeeklyGoal, reset } =
     useStore();
   // "Favourite mistakes": the error types this learner repeats, so they can watch for them (CEFR B2 skill).
   const mistakeCounts = new Map<FixCategory, number>();
@@ -93,10 +94,16 @@ export default function ProfileScreen() {
         <ChoiceChips options={GOALS} value={weeklyGoal as (typeof GOALS)[number]} onChange={setWeeklyGoal} format={(g) => `${g} ngày`} />
       </Card>
 
-      <Card tone="backgroundElement">
+      <Card>
+        <T kind="bodyBold">Quyền riêng tư và AI</T>
         <T kind="small" color="textSecondary">
-          {aiConnected ? 'AI: đã kết nối.' : 'AI: chưa kết nối (đang dùng bài mẫu).'} Dữ liệu đang lưu trên máy này, chưa đồng bộ.
+          {aiConsent?.status === 'granted'
+            ? 'Bạn cho phép gửi câu trả lời (dạng chữ) tới AI để chữa bài.'
+            : 'Bạn chưa cho phép AI: phần sửa câu dùng bài mẫu, không gửi gì ra ngoài.'}
+          {aiConnected ? '' : ' Bản build này chưa kết nối máy chủ AI.'} Tiến độ chỉ lưu trên máy này.
         </T>
+        <Button label="Thay đổi lựa chọn AI" variant="secondary" icon="robot-happy-outline" onPress={() => router.push({ pathname: '/consent', params: { from: 'profile' } })} />
+        <Button label="Chính sách quyền riêng tư" variant="ghost" icon="shield-account-outline" onPress={() => router.push('/privacy')} />
       </Card>
 
       {confirmReset ? (

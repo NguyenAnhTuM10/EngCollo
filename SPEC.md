@@ -1,6 +1,6 @@
-# Spec: Nói Lên — luyện IELTS Speaking từ chính câu trả lời của bạn
+# Spec: EngCollo — luyện IELTS Speaking từ chính câu trả lời của bạn
 
-> "Nói Lên" là tên tạm. Đổi tên chỉ cần sửa `app.json` và vài chuỗi hiển thị.
+> Tên app: **EngCollo** (trước đây là "Nói Lên"). Bundle ID / package: `com.engcollo.app`.
 
 ## 1. Mục tiêu
 
@@ -10,7 +10,7 @@ Một app di động (iOS trước, Android sau) giúp người Việt luyện I
 
 Khác biệt so với thị trường:
 
-| App | Mạnh ở | Nói Lên khác ở |
+| App | Mạnh ở | EngCollo khác ở |
 |---|---|---|
 | ELSA Speak | Chấm phát âm từng âm | Dạy cách xây ý và câu, không chỉ phát âm |
 | Duolingo | Thói quen, bài ngắn, game hoá | Nội dung sinh ra từ câu người học tự nói, không phải câu có sẵn |
@@ -87,6 +87,13 @@ Dựa trên [nghiên cứu IELTS Speaking](docs/nghien-cuu-ielts-speaking.md).
   - xong bài: pháo giấy một lần, Giọt nhảy, XP đếm tăng dần.
 - **Giới hạn:** không có hoạt hình trang trí lặp mãi. Mọi chuyển động tôn trọng cài đặt "giảm chuyển động" của máy; pháo giấy và gợn sóng tắt hẳn khi bật cài đặt này.
 
+## 1d. Thương mại hoá: chuẩn store và kiến trúc (14/11/2026)
+
+- Tên app **EngCollo**, ID `com.engcollo.app`. Cấu hình store, quyền riêng tư và checklist: [docs/store-checklist.md](docs/store-checklist.md).
+- **Đồng ý AI** (màn `consent`): hỏi một lần sau onboarding, đổi được trong Hồ sơ. Không đồng ý → học bằng bài mẫu, không gửi dữ liệu.
+- **Báo cáo câu trả lời AI** ngay dưới phần sửa bài → `POST /v1/reports`.
+- Backend tách tầng (TypeScript + Hono): [docs/architecture.md](docs/architecture.md). API: `GET /health`, `POST /v1/feedback`, `POST /v1/reports`.
+
 ## 2. Nguyên tắc trải nghiệm (học thoải mái, không ép)
 
 1. **Mỗi lượt sửa tối đa 2 lỗi.** Phần còn lại để dành cho lần sau.
@@ -157,57 +164,63 @@ Thẻ ôn sinh từ sổ tay: thẻ cụm từ (nghĩa tiếng Việt → nhớ 
 
 | Mốc | Nội dung | Trạng thái |
 |---|---|---|
-| 1 — Prototype | Onboarding, lộ trình 6 chủ đề × 3 bài, vòng học 7 bước, sổ tay, ôn tập, hồ sơ, chạy được không cần AI (ngân hàng cụm từ + bài mẫu), backend gọi AI | Đang làm trong đợt này |
-| 2 — Giọng nói | Nút micro ở mọi ô trả lời: nói → chữ hiện dần → sửa lại nếu cần → gửi cho AI chữa. Dùng nhận dạng giọng nói của máy (`expo-speech-recognition`), không tốn phí. Chạy trên trình duyệt Chrome và development build; trong Expo Go tự chuyển về micro của bàn phím | Đã code, chưa thử trên iPhone |
+| 1 — Prototype | Onboarding, lộ trình 6 chủ đề × 4 bài (Part 1 → 2 → 3), hai cách học, vòng học, sổ tay, ôn tập, hồ sơ, chạy được không cần AI | Xong, đã chạy thử trên web |
+| 1b — Chuẩn store | Tên EngCollo, ID `com.engcollo.app`, EAS, đồng ý AI, báo cáo nội dung AI, màn quyền riêng tư, backend chia tầng | Xong trong code; còn việc ngoài code trong [store-checklist](docs/store-checklist.md) |
+| 2 — Giọng nói | Nút micro ở mọi ô trả lời (`expo-speech-recognition`); trong Expo Go tự chuyển về micro bàn phím | Đã code, chưa thử trên iPhone (cần development build) |
 | 2b — Hỏi tiếp bằng giọng | Sau bài nói, AI hỏi 1–2 câu follow-up và đọc to, người học trả lời bằng giọng | Chưa làm |
-| 3 — Sẵn sàng lên store | Thông báo nhắc học, màn hình giới hạn lượt miễn phí, mua gói (RevenueCat), chính sách quyền riêng tư, icon và ảnh store | Chưa làm |
-| 4 — Sau ra mắt | Đăng nhập và đồng bộ, lộ trình giao tiếp, Android | Chưa làm |
+| 3 — Ra mắt | Icon, ảnh store, đăng chính sách, server HTTPS, thử nghiệm kín (TestFlight, Google Play closed testing ≥12 người × 14 ngày), thông báo nhắc học, gói trả phí (IAP) | Chưa làm |
+| 4 — Sau ra mắt | Thêm chủ đề (mục tiêu 16), đăng nhập và đồng bộ, lộ trình giao tiếp | Chưa làm |
 
 Ngoài phạm vi: chấm phát âm từng âm, chấm band chính thức, hội thoại realtime.
 
 ## 5. Công nghệ
 
-- **App:** Expo SDK 58, React Native 0.88, TypeScript, Expo Router. Một code chạy iOS, Android và web.
-- **Trạng thái:** Zustand, lưu trên máy bằng AsyncStorage. Chưa có đăng nhập.
-- **Giọng đọc:** `expo-speech` (dùng giọng có sẵn của máy, không tốn phí).
-- **Giọng nói thành chữ:** `expo-speech-recognition` (nhận dạng của iOS/Android/Chrome, không tốn phí). Trên iOS, âm thanh có thể được gửi tới Apple để nhận dạng; cần nêu trong chính sách quyền riêng tư.
-- **Backend:** Node.js nhỏ trong `server/`, giữ API key, gọi Claude qua `@anthropic-ai/sdk` với structured output (Zod). App không bao giờ chứa API key.
-- **Model:** mặc định `claude-opus-5-5`, đổi bằng biến môi trường `AI_MODEL` (ví dụ `claude-haiku-5-5` rẻ hơn nhiều). Chọn model nào là quyết định về chi phí của chủ dự án, cần đo chất lượng sửa bài trước khi đổi.
-- **Không có AI:** khi chưa cấu hình `EXPO_PUBLIC_API_URL` hoặc gọi AI lỗi, mọi bài vẫn học được bằng ngân hàng cụm từ và bài mẫu (`src/lib/offline.ts`).
-- **Build iOS từ Windows:** EAS Build trên cloud; thử nhanh bằng Expo Go trên iPhone.
+- **App:** Expo SDK 58, React Native 0.88, TypeScript, Expo Router, React Compiler. Một code chạy iOS, Android và web.
+- **Trạng thái:** Zustand, lưu trên máy bằng AsyncStorage (khoá `engcollo-v1`). Chưa có đăng nhập.
+- **Giao diện:** Reanimated (chuyển động), expo-haptics (rung), Baloo 2 + Nunito, MaterialCommunityIcons.
+- **Giọng:** `expo-speech` (đọc to), `expo-speech-recognition` (nói thành chữ, do Apple/Google xử lý).
+- **Gọi mạng (app):** `src/services/` (HTTP client có timeout); chỉ gọi AI khi người học đã đồng ý.
+- **Backend:** Node ≥ 22.18 chạy TypeScript trực tiếp, framework Hono, Zod, `@anthropic-ai/sdk` (structured output). Chia tầng routes → controllers → services → domain, provider/repository thay được. Chi tiết: [docs/architecture.md](docs/architecture.md). App không bao giờ chứa API key.
+- **Model:** mặc định `claude-opus-5-5`, đổi bằng `AI_MODEL` (vd. `claude-haiku-5-5` rẻ hơn nhiều). Đo chất lượng trước khi đổi.
+- **Không có AI:** chưa cấu hình `EXPO_PUBLIC_API_URL`, chưa đồng ý, hoặc AI lỗi → ngân hàng cụm từ và bài mẫu (`src/lib/offline.ts`).
+- **Build:** EAS Build trên cloud (không cần Mac); profile `development`, `preview`, `production` trong `eas.json`.
 
 ## 6. Lệnh
 
 ```
-App
+App (thư mục gốc)
   npm install
-  npx expo start            # quét QR bằng Expo Go trên iPhone
-  npx expo start --web      # chạy trên trình duyệt
-  npx tsc --noEmit          # kiểm tra kiểu
-  npx expo lint             # lint
-  npm test                  # test logic (node:test)
+  npx expo start            # Expo Go trên iPhone (cùng Wi-Fi); bấm w để mở web
+  npm run typecheck
+  npm run lint
+  npm test                  # 32 test logic
 
-Backend
-  cd server
+Backend (server/)
   npm install
-  set ANTHROPIC_API_KEY=...   (PowerShell: $env:ANTHROPIC_API_KEY="...")
-  npm start                   # http://localhost:8787
+  cp .env.example .env      # điền ANTHROPIC_API_KEY
+  npm run dev               # http://localhost:8787, tự tải lại khi sửa
+  npm run check             # typecheck + 14 test (model giả, không tốn tiền)
+
+Build (cần tài khoản Expo; iOS cần Apple Developer)
+  npx eas-cli@latest build --profile preview --platform ios
 ```
 
-App trỏ tới backend qua `EXPO_PUBLIC_API_URL` trong file `.env` (xem `.env.example`).
+App trỏ tới backend qua `EXPO_PUBLIC_API_URL` trong `.env` ở thư mục gốc (xem `.env.example`).
 
 ## 7. Cấu trúc thư mục
 
 ```
-src/app/            màn hình (Expo Router)
-  (tabs)/           Học · Ôn tập · Sổ tay · Hồ sơ
-  lesson/[id].tsx   vòng học 7 bước
-  onboarding.tsx    chọn trình độ, band mục tiêu, mục tiêu tuần
-src/components/     thành phần giao diện dùng chung
-src/data/           chủ đề, câu hỏi, ngân hàng cụm từ, bài mẫu
-src/lib/            kiểu dữ liệu, store, lớp gọi AI, logic chuỗi ngày và ôn tập
-tests/              test logic thuần
-server/             backend gọi AI
+src/app/            màn hình (Expo Router): onboarding, consent, privacy, (tabs)/, lesson/[id]
+src/components/     ui.tsx, lesson.tsx, fun.tsx (linh vật, hoạt hình), choice.tsx
+src/services/       api/client.ts, feedback.ts, reports.ts
+src/lib/            logic thuần (logic.ts, offline.ts), store.ts, voice.ts, motion.ts, types.ts
+src/data/           chủ đề, câu hỏi, ngân hàng cụm từ, bài mẫu, cue card
+src/config/app.ts   biến EXPO_PUBLIC_* (không chứa bí mật)
+tests/              test logic thuần của app
+server/src/         backend chia tầng (xem docs/architecture.md)
+server/tests/       test HTTP và đơn vị của backend
+docs/               nghiên cứu IELTS, kiến trúc, checklist store, bản nháp pháp lý
+.claude/skills/     skill ui-ux-pro-max (thiết kế giao diện)
 ```
 
 ## 8. Phong cách code
@@ -226,16 +239,16 @@ export function nextBox(box: number, remembered: boolean): number {
 
 ## 9. Kiểm thử
 
-- Test đơn vị cho logic thuần (chuỗi ngày, hộp Leitner, đề xuất band) bằng `node:test`.
-- Kiểm tra kiểu và lint trước mỗi lần bàn giao.
-- Chạy thử vòng học đầy đủ trên web khi chưa có AI.
-- Chất lượng sửa bài của AI: chưa có bộ đánh giá. Cần làm trước khi chọn model rẻ hơn (lấy 30–50 câu trả lời thật ở nhiều trình độ, chấm tay).
+- App: `node:test` cho logic thuần (chuỗi ngày, Leitner, band, khung trả lời, chọn cụm từ, dữ liệu bài học).
+- Backend: test cả chuỗi HTTP với model giả (400, 413, 429, 502, báo cáo, 404, header bảo mật) và test đơn vị (env, quy tắc, rate limiter, prompt, schema).
+- Giao diện: chạy thử trên web ở 375px, sáng và tối.
+- Chưa có: thử trên máy thật, bộ đánh giá chất lượng sửa bài của AI (30–50 câu trả lời thật nhiều trình độ, chấm tay) trước khi chọn model rẻ hơn.
 
 ## 10. Ranh giới
 
-- **Luôn làm:** giữ API key ở backend; giới hạn độ dài đầu vào; ghi rõ band chỉ là ước lượng.
-- **Hỏi trước:** thêm dịch vụ trả phí, đổi model mặc định, thu thập dữ liệu người dùng, đưa lên store.
-- **Không bao giờ:** nhúng API key vào app; hứa điểm IELTS; dùng tên, hình ảnh, nội dung của Duolingo hay ELSA.
+- **Luôn làm:** giữ API key ở backend; hỏi đồng ý trước khi gửi dữ liệu tới AI; không lưu, không log câu trả lời của người học trên server; giới hạn độ dài đầu vào; ghi rõ band chỉ là ước lượng; giữ nút báo cáo nội dung AI.
+- **Hỏi trước:** thêm dịch vụ trả phí, đổi model mặc định, thu thập thêm dữ liệu người dùng, đổi bundle ID, nộp lên store.
+- **Không bao giờ:** nhúng API key vào app; hứa điểm IELTS; dùng tên, hình ảnh, nội dung của Duolingo hay ELSA; chép bộ đề IELTS có bản quyền.
 
 ## 11. Kiếm tiền (đề xuất, chưa kiểm chứng)
 
@@ -248,19 +261,22 @@ export function nextBox(box: number, remembered: boolean): number {
 
 ## 12. Tiêu chí hoàn thành mốc 1
 
-- [ ] Mở app lần đầu → onboarding → vào lộ trình.
-- [ ] Hoàn thành trọn một bài khi chưa có AI, không lỗi.
-- [ ] Sau bài học: sổ tay có đủ cụm từ, mẫu câu, 2 bản bài nói, lỗi cá nhân.
-- [ ] Thẻ ôn xuất hiện ở tab Ôn tập và chuyển hộp đúng.
-- [ ] Đổi band mục tiêu trong Hồ sơ có hiệu lực ở bài sau.
-- [ ] Đóng mở lại app vẫn giữ tiến độ.
-- [ ] `npx tsc --noEmit` và `npm test` đều qua.
-- [ ] Backend trả đúng cấu trúc khi có API key (chưa kiểm được nếu chưa có key).
+- [x] Mở app lần đầu → onboarding → đồng ý AI → vào lộ trình.
+- [x] Hoàn thành trọn một bài khi chưa có AI, không lỗi.
+- [x] Sau bài học: sổ tay có cụm từ, mẫu câu, bài nói, lỗi cá nhân.
+- [x] Thẻ ôn xuất hiện ở tab Ôn tập và chuyển hộp đúng.
+- [ ] Đổi band mục tiêu trong Hồ sơ có hiệu lực ở bài sau (chưa thử riêng).
+- [x] Đóng mở lại app vẫn giữ tiến độ.
+- [x] Typecheck, lint, test app và backend đều qua.
+- [ ] Backend trả đúng cấu trúc với API key thật (chưa có key).
+- [ ] Chạy trên iPhone qua Expo Go.
 
 ## 13. Câu hỏi còn mở
 
-1. Tên chính thức của app.
-2. Model AI nào cân bằng chất lượng và chi phí (cần đo).
+1. ~~Tên chính thức của app~~ → **EngCollo** (14/11/2026).
+2. Model AI nào cân bằng chất lượng và chi phí (cần đo với key thật).
 3. Giá gói và giới hạn miễn phí.
-4. Nơi đặt backend (Cloudflare Workers, Vercel, Render…): chọn khi chuẩn bị TestFlight.
-5. Đăng ký Apple Developer dưới tên cá nhân hay tổ chức.
+4. Nơi đặt backend có HTTPS (Render, Railway, Fly.io; hoặc Cloudflare Workers sau khi đổi rate limiter).
+5. Đăng ký Apple Developer dưới tên cá nhân hay tổ chức (ảnh hưởng tên người bán hiển thị trên store).
+6. Nơi đăng chính sách quyền riêng tư công khai (repo private nên chưa dùng GitHub Pages miễn phí được).
+

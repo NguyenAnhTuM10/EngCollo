@@ -18,9 +18,11 @@ const icon = (active: IconName, inactive: IconName) =>
 export default function TabsLayout() {
   const theme = useTheme();
   const onboarded = useStore((s) => s.onboarded);
+  const consentAsked = useStore((s) => s.aiConsent !== null);
   const dueCount = useStore((s) => s.cards.filter((c) => isDue(c.due, dayKey())).length);
 
   if (!onboarded) return <Redirect href="/onboarding" />;
+  if (!consentAsked) return <Redirect href="/consent" />;
 
   return (
     <Tabs

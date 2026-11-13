@@ -8,7 +8,7 @@ import { Button, Card, Icon, ProgressBar, Row, Screen, T, Tag, usePressScale, ty
 import { DefaultUnitColor, Radius, softShadow, Spacing, UnitColors } from '@/constants/theme';
 import { suggestedLesson, UNITS } from '@/data/lessons';
 import { useTheme } from '@/hooks/use-theme';
-import { aiConnected } from '@/lib/ai';
+import { aiConnected } from '@/services/feedback';
 import { dayKey, daysThisWeek, formatBand, streak, type Level } from '@/lib/logic';
 import { feel } from '@/lib/motion';
 import { useStore } from '@/lib/store';

@@ -1,12 +1,20 @@
+// Feedback for a learner's attempt: from the EngCollo API when the learner agreed to AI processing,
+// otherwise (or when the API fails) from the built-in phrase bank and model answers.
+
 import { findLesson } from '@/data/lessons';
+import { offlineTurn } from '@/lib/offline';
+import { useStore } from '@/lib/store';
+import type { AnswerFeedback, Collocation, TurnRequest, TurnResponse } from '@/lib/types';
 
-import { offlineTurn } from './offline';
-import type { AnswerFeedback, Collocation, TurnRequest, TurnResponse } from './types';
+import { apiAvailable, postJson } from './api/client';
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');
+/** Whether an AI backend is configured in this build. */
+export const aiConnected = apiAvailable();
 
-/** Whether an AI backend is configured. Without one, lessons still run on the built-in phrase bank. */
-export const aiConnected = Boolean(API_URL);
+/** AI is used only when a backend exists AND the learner explicitly agreed (Apple guideline 5.1.2(i)). */
+export function aiAllowed(): boolean {
+  return aiConnected && useStore.getState().aiConsent?.status === 'granted';
+}
 
 /** The backend sends "" for a phrase that does not come from the learner's words. */
 function cleanCollocation(c: Collocation): Collocation {
@@ -27,20 +35,18 @@ export async function requestTurn<R extends TurnRequest>(req: R): Promise<TurnRe
   if (!found) throw new Error(`Unknown lesson ${req.lessonId}`);
   const local = () => offlineTurn(req, found.lesson, found.unit.phrases) as TurnResponse<R['kind']>;
 
-  if (!API_URL) {
+  if (!aiAllowed()) {
     await new Promise((resolve) => setTimeout(resolve, 400));
     return local();
   }
 
   try {
-    const res = await fetch(`${API_URL}/turn`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      // The topic bank is a suggestion list: the AI only uses a phrase when it fits what the learner said.
-      body: JSON.stringify({ ...req, topicPhrases: found.unit.phrases.map((p) => p.phrase) }),
+    // The topic bank is a suggestion list: the AI only uses a phrase when it fits what the learner said.
+    const data = await postJson<Omit<TurnResponse<R['kind']>, 'source'>>('/v1/feedback', {
+      ...req,
+      topicPhrases: found.unit.phrases.map((p) => p.phrase),
     });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return withSource(req.kind, await res.json()) as TurnResponse<R['kind']>;
+    return withSource(req.kind, data) as TurnResponse<R['kind']>;
   } catch (error) {
     // Keep the lesson going: fall back to the phrase bank and model answers (shown as such in the UI).
     console.warn('AI unavailable, using built-in samples:', error);

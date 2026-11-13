@@ -47,6 +47,8 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
         <Stack.Screen name="lesson/[id]" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="consent" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="privacy" options={{ presentation: 'modal' }} />
       </Stack>
     </ThemeProvider>
   );

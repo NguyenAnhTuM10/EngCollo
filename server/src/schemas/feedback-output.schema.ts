@@ -1,48 +1,11 @@
+// Provider contract: the structured output the model must return for each kind of feedback.
+// The field descriptions are sent to the model as part of the JSON schema, so they double as instructions.
+
 import { z } from 'zod';
 
-// ---- What the app sends ----
+import type { FeedbackKind } from './feedback-request.schema.ts';
 
-const text = (max) => z.string().trim().min(1).max(max);
-const common = {
-  lessonId: z.string().max(40),
-  level: z.enum(['l4', 'l5', 'l6', 'l7']),
-  targetBand: z.union([5, 5.5, 6, 6.5, 7, 7.5, 8].map((b) => z.literal(b))),
-  // Band of the "next step" version: about one band above the learner's current level.
-  nextBand: z.number().min(3).max(9).optional(),
-  // Optional suggestion list from the app's topic phrase bank.
-  topicPhrases: z.array(z.string().trim().min(1).max(80)).max(12).optional(),
-};
-
-export const TurnRequest = z.discriminatedUnion('kind', [
-  z.object({
-    ...common,
-    kind: z.literal('answer'),
-    question: text(300),
-    answer: text(2500),
-    part: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
-    bullets: z.array(text(200)).max(5).optional(),
-    chosenPhrases: z.array(text(80)).max(3).optional(),
-  }),
-  z.object({
-    ...common,
-    kind: z.literal('combine'),
-    a: text(300),
-    b: text(300),
-    connector: text(30),
-    attempt: text(600),
-  }),
-  z.object({
-    ...common,
-    kind: z.literal('recall'),
-    question: text(300),
-    attempt: text(1500),
-    phrases: z.array(text(80)).max(6),
-  }),
-]);
-
-// ---- What the model must return (structured output) ----
-
-const Fix = z.object({
+export const FixSchema = z.object({
   wrong: z.string().describe("The learner's exact words that need fixing, quoted from their text"),
   right: z.string().describe('The corrected English'),
   why: z.string().describe('One short sentence in Vietnamese explaining the fix'),
@@ -56,12 +19,12 @@ const correction = {
   natural: z.string().describe("The learner's own ideas in correct, natural English, changed as little as possible"),
   nextStep: z.string().describe('The same ideas at nextBand: one reachable step above the learner'),
   target: z.string().describe('The same ideas expressed at the target band'),
-  fixes: z.array(Fix).describe('At most 2 fixes: the ones that matter most. Empty if nothing needs fixing'),
+  fixes: z.array(FixSchema).describe('At most 2 fixes: the ones that matter most. Empty if nothing needs fixing'),
 };
 
-export const Correction = z.object(correction);
+export const CorrectionSchema = z.object(correction);
 
-export const AnswerFeedback = z.object({
+export const AnswerFeedbackSchema = z.object({
   ...correction,
   collocations: z
     .array(
@@ -92,27 +55,20 @@ export const AnswerFeedback = z.object({
   }),
 });
 
-export const RecallFeedback = z.object({
+export const RecallFeedbackSchema = z.object({
   ...correction,
   usedPhrases: z
     .array(z.string())
     .describe('Which of the given phrases the learner actually used (allowing small form changes)'),
 });
 
-export const OUTPUT = { answer: AnswerFeedback, combine: Correction, recall: RecallFeedback };
+export type Correction = z.infer<typeof CorrectionSchema>;
+export type AnswerFeedback = z.infer<typeof AnswerFeedbackSchema>;
+export type RecallFeedback = z.infer<typeof RecallFeedbackSchema>;
+export type Feedback = Correction | AnswerFeedback | RecallFeedback;
 
-/** Enforce the product rules the schema cannot express. */
-export function tidy(kind, out, req = {}) {
-  const result = { ...out, fixes: out.fixes.slice(0, 2) };
-  if (kind === 'answer') {
-    const chosen = new Set((req.chosenPhrases ?? []).map((p) => p.toLowerCase()));
-    result.collocations = out.collocations
-      .filter((c) => !chosen.has(c.phrase.toLowerCase()))
-      .slice(0, 2)
-      .map((c) => ({ ...c, variations: c.variations.slice(0, 3) }));
-    const options = out.quiz.options.slice(0, 3);
-    const answerIndex = Math.min(Math.max(out.quiz.answerIndex, 0), options.length - 1);
-    result.quiz = { ...out.quiz, options, answerIndex };
-  }
-  return result;
-}
+export const OUTPUT_SCHEMA_BY_KIND = {
+  answer: AnswerFeedbackSchema,
+  combine: CorrectionSchema,
+  recall: RecallFeedbackSchema,
+} satisfies Record<FeedbackKind, z.ZodType>;

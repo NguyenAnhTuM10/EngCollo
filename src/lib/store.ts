@@ -24,11 +24,20 @@ type State = {
   completed: Record<string, string>;
   notes: Record<string, Note>;
   cards: ReviewCard[];
+  /**
+   * Explicit permission to send the learner's answers to the AI service (Apple guideline 5.1.2(i)).
+   * null = not asked yet. Without "granted", lessons run offline and nothing leaves the phone.
+   */
+  aiConsent: AiConsent | null;
 };
+
+export const CONSENT_VERSION = 1;
+export type AiConsent = { status: 'granted' | 'declined'; at: string; version: number };
 
 type Actions = {
   finishOnboarding: (level: Level, targetBand: Band, weeklyGoal: number) => void;
   setLevel: (level: Level) => void;
+  setAiConsent: (status: AiConsent['status']) => void;
   setTargetBand: (band: Band) => void;
   setWeeklyGoal: (goal: number) => void;
   addXp: (amount: number) => void;
@@ -48,6 +57,7 @@ const initial: State = {
   completed: {},
   notes: {},
   cards: [],
+  aiConsent: null,
 };
 
 function cardsFromNote(note: Note, today: string): ReviewCard[] {
@@ -81,6 +91,7 @@ export const useStore = create<State & Actions>()(
       finishOnboarding: (level, targetBand, weeklyGoal) =>
         set({ onboarded: true, level, targetBand, weeklyGoal }),
       setLevel: (level) => set({ level }),
+      setAiConsent: (status) => set({ aiConsent: { status, at: new Date().toISOString(), version: CONSENT_VERSION } }),
       setTargetBand: (targetBand) => set({ targetBand }),
       setWeeklyGoal: (weeklyGoal) => set({ weeklyGoal }),
       addXp: (amount) => set((s) => ({ xp: s.xp + amount })),
@@ -112,7 +123,7 @@ export const useStore = create<State & Actions>()(
       reset: () => set({ ...initial, hydrated: true }),
     }),
     {
-      name: 'noilen-v1',
+      name: 'engcollo-v1',
       storage: createJSONStorage(() => AsyncStorage),
       partialize: ({ hydrated: _hydrated, ...rest }) => rest,
       onRehydrateStorage: () => () => {

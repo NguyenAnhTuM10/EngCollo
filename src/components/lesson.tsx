@@ -7,7 +7,8 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { EXPECT, formatBand, type Band, type FramePart, type Level } from '@/lib/logic';
 import { usesPhrase } from '@/lib/offline';
-import { FIX_CATEGORIES, type BankPhrase, type Collocation, type Correction, type Fix, type Lesson, type LessonMode, type Quiz } from '@/lib/types';
+import { sendReport, REPORT_REASONS, type ReportReason } from '@/services/reports';
+import { FIX_CATEGORIES, type TurnRequest, type BankPhrase, type Collocation, type Correction, type Fix, type Lesson, type LessonMode, type Quiz } from '@/lib/types';
 import { feel, Springs } from '@/lib/motion';
 import { dictationAvailable, useDictation, type Heard } from '@/lib/voice';
 
@@ -245,11 +246,14 @@ export function Versions({
   correction,
   nextBand,
   band,
+  report,
 }: {
   yours: string;
   correction: Correction;
   nextBand: number;
   band: Band;
+  /** Where this feedback came from, so an AI answer can be reported (Google Play policy). */
+  report?: { lessonId: string; kind: TurnRequest['kind'] };
 }) {
   return (
     <View style={{ gap: Spacing.three }}>
@@ -272,7 +276,65 @@ export function Versions({
       <VersionCards entries={versionList(correction, nextBand, band)} />
 
       <FixList fixes={correction.fixes} />
+
+      {correction.source === 'ai' && report ? (
+        <ReportAi
+          lessonId={report.lessonId}
+          kind={report.kind}
+          aiText={[
+            correction.praise,
+            correction.natural,
+            correction.nextStep,
+            correction.target,
+            ...correction.fixes.map((f) => `${f.wrong} → ${f.right}: ${f.why}`),
+          ].join('\n')}
+        />
+      ) : null}
     </View>
+  );
+}
+
+/** Lets the learner flag an AI answer as wrong or inappropriate, right where it appears. */
+function ReportAi({ lessonId, kind, aiText }: { lessonId: string; kind: TurnRequest['kind']; aiText: string }) {
+  const [open, setOpen] = useState(false);
+  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
+
+  const send = async (reason: ReportReason) => {
+    setState('sending');
+    try {
+      await sendReport({ lessonId, kind, reason, aiText });
+      setState('sent');
+    } catch {
+      setState('failed');
+    }
+  };
+
+  if (state === 'sent') {
+    return (
+      <Row style={styles.center}>
+        <Icon name="check-circle-outline" size="sm" color="success" />
+        <T kind="small" color="success">
+          Đã gửi báo cáo. Cảm ơn bạn đã giúp EngCollo tốt hơn.
+        </T>
+      </Row>
+    );
+  }
+  if (!open) {
+    return <Button label="Báo cáo câu trả lời này" variant="ghost" icon="flag-outline" onPress={() => setOpen(true)} />;
+  }
+  return (
+    <Card tone="backgroundElement">
+      <T kind="bodyBold">Câu trả lời của AI có vấn đề gì?</T>
+      {REPORT_REASONS.map((r) => (
+        <Button key={r.value} label={r.label} variant="secondary" disabled={state === 'sending'} onPress={() => send(r.value)} />
+      ))}
+      {state === 'failed' ? (
+        <T kind="small" color="warning" accessibilityLiveRegion="polite">
+          Chưa gửi được (có thể do mất mạng). Bạn thử lại nhé.
+        </T>
+      ) : null}
+      <Button label="Huỷ" variant="ghost" onPress={() => setOpen(false)} />
+    </Card>
   );
 }
 
@@ -775,6 +837,7 @@ const styles = StyleSheet.create({
   mic: { minHeight: 50, borderRadius: Radius.md, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   between: { justifyContent: 'space-between' },
   tight: { gap: Spacing.one },
+  center: { justifyContent: 'center' },
   alignStart: { alignItems: 'flex-start' },
   grow: { flex: 1 },
   wrap: { flexWrap: 'wrap' },
