@@ -154,8 +154,21 @@ export function Confetti({ width = 360 }: { width?: number }) {
   );
 }
 
-/** Slide-up result banner: mint and cheering when right, soft coral and thinking when not yet. */
-export function FeedbackBanner({ good, title, children }: { good: boolean; title: string; children?: ReactNode }) {
+/**
+ * Slide-up result banner: mint and cheering when right, soft coral and thinking when not yet.
+ * `compact` is for the bottom bar of an exercise, where it must not push the exercise off screen.
+ */
+export function FeedbackBanner({
+  good,
+  title,
+  compact = false,
+  children,
+}: {
+  good: boolean;
+  title: string;
+  compact?: boolean;
+  children?: ReactNode;
+}) {
   const theme = useTheme();
   useEffect(() => {
     feel(good ? 'success' : 'warning');
@@ -164,8 +177,8 @@ export function FeedbackBanner({ good, title, children }: { good: boolean; title
     <Animated.View
       entering={SlideInDown.springify().damping(15)}
       accessibilityLiveRegion="polite"
-      style={[styles.banner, { backgroundColor: good ? theme.successSoft : theme.warningSoft }]}>
-      <Mascot mood={good ? 'cheer' : 'think'} size={52} />
+      style={[styles.banner, compact && styles.bannerCompact, { backgroundColor: good ? theme.successSoft : theme.warningSoft }]}>
+      <Mascot mood={good ? 'cheer' : 'think'} size={compact ? 40 : 52} />
       <View style={styles.bannerText}>
         <Row style={{ gap: Spacing.one }}>
           <Icon name={good ? 'check-circle' : 'lightbulb-on-outline'} size="sm" color={good ? 'success' : 'warning'} />
@@ -266,6 +279,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.lg,
     padding: Spacing.three,
   },
+  bannerCompact: { paddingVertical: Spacing.two, gap: Spacing.two },
   bannerText: { flex: 1, gap: Spacing.half },
   xp: { position: 'absolute', right: 0, top: -4 },
 });

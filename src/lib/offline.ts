@@ -40,15 +40,92 @@ export function phraseCore(phrase: string): string[] {
     .filter(Boolean);
 }
 
-export function usesPhrase(text: string, phrase: string): boolean {
+const FIXED_WORDS = new Set(['a', 'an', 'the', 'in', 'on', 'at', 'to', 'of', 'by', 'for', 'from', 'with', 'into', 'and', 'or']);
+
+/** Past forms of common collocation verbs that the regular rules below cannot build. */
+const IRREGULAR: Record<string, string[]> = {
+  make: ['made'],
+  take: ['took', 'taken'],
+  get: ['got', 'gotten'],
+  give: ['gave', 'given'],
+  go: ['went', 'gone'],
+  do: ['did', 'done', 'does'],
+  have: ['has', 'had'],
+  keep: ['kept'],
+  catch: ['caught'],
+  feel: ['felt'],
+  spend: ['spent'],
+  buy: ['bought'],
+  pay: ['paid'],
+  lose: ['lost'],
+  meet: ['met'],
+  break: ['broke', 'broken'],
+  find: ['found'],
+  come: ['came'],
+  run: ['ran'],
+  tell: ['told'],
+  say: ['said'],
+  hold: ['held'],
+  grow: ['grew', 'grown'],
+};
+
+/**
+ * A word of a phrase as the learner may say it: "learn" also matches "learns", "learned",
+ * "learning"; "make" matches "making" and "made"; "get" matches "getting" and "got".
+ */
+function wordPattern(word: string): string {
+  if (!/^[a-z]{2,}$/.test(word) || FIXED_WORDS.has(word)) return escape(word);
+  const extra = IRREGULAR[word] ?? [];
+  let regular: string;
+  if (word.endsWith('e') && word.length > 2) {
+    regular = `${word.slice(0, -1)}(?:e|es|ed|ing)`; // make → making
+  } else if (/[^aeiou]y$/.test(word)) {
+    regular = `${word.slice(0, -1)}(?:y|ies|ied|ying)`; // study → studies
+  } else if (/(?:^|[^aeiou])[aeiou][bdgmnprt]$/.test(word)) {
+    const last = word.slice(-1);
+    regular = `${word}(?:s|ed|ing|${last}ed|${last}ing)?`; // get → getting, stop → stopped
+  } else {
+    regular = `${word}(?:s|es|ed|d|ing)?`;
+  }
+  return extra.length > 0 ? `(?:${regular}|${extra.join('|')})` : regular;
+}
+
+/** Words that phraseCore drops from the start of a phrase, with the forms a learner may say instead. */
+const LEADING_FORMS: Record<string, string[]> = {
+  a: ['a', 'an'],
+  an: ['a', 'an'],
+  the: ['the'],
+  be: ['be', 'am', 'is', 'are', 'was', 'were', 'been', 'being'],
+  have: ['have', 'has', 'had', 'having'],
+};
+
+/**
+ * Where the phrase sits in the text, from its first to its last fixed part, or null.
+ * Each fixed part must appear in order; inside a part, up to two small words may slip in
+ * ("learn from their mistakes", "a really solid foundation").
+ */
+export function phraseSpan(text: string, phrase: string): { start: number; end: number } | null {
   const lower = normalise(text);
   let from = 0;
+  let start = -1;
   for (const part of phraseCore(phrase)) {
-    const at = lower.indexOf(part, from);
-    if (at < 0) return false;
-    from = at + part.length;
+    const body = part.split(/\s+/).map(wordPattern).join("(?:\\s+[a-z']+){0,2}?\\s+");
+    const re = new RegExp(`(^|[^a-z0-9'-])${body}(?=$|[^a-z0-9'-])`, 'g');
+    re.lastIndex = from;
+    const m = re.exec(lower);
+    if (!m) return null;
+    if (start < 0) start = m.index + m[1].length;
+    from = m.index + m[0].length;
   }
-  return true;
+  // Take back a leading "a" / "is" / "has" that phraseCore left out, so the span covers the whole phrase.
+  const lead = LEADING_FORMS[normalise(phrase).split(' ')[0]];
+  const before = /([a-z']+)\s+$/.exec(lower.slice(0, start));
+  if (lead && before && lead.includes(before[1])) start = before.index;
+  return { start, end: from };
+}
+
+export function usesPhrase(text: string, phrase: string): boolean {
+  return phraseSpan(text, phrase) !== null;
 }
 
 type Match = { item: BankPhrase; fromYou?: string };
@@ -96,7 +173,7 @@ export function matchPhrases(
   return matched;
 }
 
-export function quizFrom(item: BankPhrase): Quiz {
+export function quizFrom(item: Pick<BankPhrase, 'phrase' | 'example' | 'blank'>): Quiz {
   const { word, wrong, explain } = item.blank;
   const re = new RegExp(`(^|[^A-Za-z-])${escape(word)}(?=$|[^A-Za-z-])`, 'i');
   const sentence = item.example.replace(re, (_m, before: string) => `${before}____`);
@@ -161,14 +238,17 @@ export function offlineTurn(req: TurnRequest, lesson: Lesson, bank: BankPhrase[]
     }
     case 'combine': {
       const usedConnector = findTerm(req.attempt, req.connector) !== null;
+      const { a, b, connector, combined } = lesson.builder;
+      // The lesson's own model when the learner combines its sentences; otherwise a joined model.
+      const model = req.a === a && req.b === b && req.connector === connector ? combined : joinSentences(req.a, req.b, req.connector);
       return {
         source: 'sample',
         praise: usedConnector
           ? `Bạn đã dùng “${req.connector}” để nối hai ý. So với câu mẫu bên dưới xem vị trí dấu phẩy và chủ ngữ nhé.`
           : `Bạn đã thử nối hai ý. Lần sau thử dùng đúng từ “${req.connector}” xem sao nhé.`,
-        natural: lesson.builder.combined,
-        nextStep: lesson.builder.combined,
-        target: lesson.builder.combined,
+        natural: model,
+        nextStep: model,
+        target: model,
         fixes: [],
       };
     }
@@ -186,4 +266,36 @@ export function offlineTurn(req: TurnRequest, lesson: Lesson, bank: BankPhrase[]
       };
     }
   }
+}
+
+// ---- Joining two sentences with a linking word (model answer for the combine step) ----
+
+const TIGHT = new Set(['because', 'although', 'even though', 'when', 'if', 'since']);
+const NEW_SENTENCE = new Set(['as a result', 'having said that', 'however', 'on the other hand']);
+
+/** "I" and acronyms keep their capital when a sentence moves to second place. */
+function lowerFirst(sentence: string): string {
+  const first = sentence.split(/\s+/)[0] ?? '';
+  if (/^I($|')/.test(first) || /[A-Z].*[A-Z]/.test(first)) return sentence;
+  return sentence.charAt(0).toLowerCase() + sentence.slice(1);
+}
+
+/** Where the linking word goes, in plain Vietnamese, for the combine step's hint. */
+export function connectorHint(connector: string): string {
+  const c = connector.trim().toLowerCase();
+  if (NEW_SENTENCE.has(c)) return `Câu 1. ${c.charAt(0).toUpperCase()}${c.slice(1)}, câu 2.`;
+  if (TIGHT.has(c)) return `Mệnh đề 1 + ${c} + mệnh đề 2 (không cần dấu phẩy).`;
+  return `Mệnh đề 1, ${c} + mệnh đề 2.`;
+}
+
+/**
+ * A model answer for joining two sentences with a linking word, used when no AI is connected:
+ * "a, and b." / "a because b." / "a. As a result, b."
+ */
+export function joinSentences(a: string, b: string, connector: string): string {
+  const first = a.trim().replace(/[.!?]+$/, '');
+  const second = b.trim();
+  const c = connector.trim().toLowerCase();
+  if (NEW_SENTENCE.has(c)) return `${first}. ${c.charAt(0).toUpperCase()}${c.slice(1)}, ${lowerFirst(second)}`;
+  return `${first}${TIGHT.has(c) ? ' ' : ', '}${c} ${lowerFirst(second)}`;
 }

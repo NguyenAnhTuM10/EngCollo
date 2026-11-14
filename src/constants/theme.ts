@@ -37,47 +37,49 @@ export const Colors = {
     onWarning: '#4A0F1B',
     warningSoft: '#FCE9EC',
     shadow: 'rgba(31, 111, 184, 0.14)',
-  },
-  dark: {
-    text: '#EAF3FC',
-    textSecondary: '#A6BDD6',
-    background: '#0B1726',
-    backgroundElement: '#13233A',
-    backgroundSelected: '#1B3150',
-    card: '#112036',
-    border: '#22395A',
-    primary: '#8CCBFA',
-    onPrimary: '#0B2540',
-    primarySoft: '#16304F',
-    accent: '#5AA9E6',
-    accentPressed: '#4A98D6',
-    onAccent: '#06182B',
-    aqua: '#7CC4F5',
-    success: '#7FE0BF',
-    successBright: '#3FB68E',
-    onSuccess: '#04241A',
-    successSoft: '#0F3329',
-    warning: '#FF9AAA',
-    warningBright: '#E0687F',
-    onWarning: '#2A0710',
-    warningSoft: '#3A1A22',
-    shadow: 'rgba(0, 0, 0, 0.45)',
+    scrim: 'rgba(14, 42, 71, 0.45)',
   },
 } as const;
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+/** Light only (owner's choice, 14/11/2026): the app is sky, clouds, rivers and mountains, never a dark UI. */
+export type ThemeColor = keyof typeof Colors.light;
 
-type UnitTone = { bg: string; fg: string; icon: string };
-/** Soft pastel banner per topic, all from cool nature tones; dark text on light, light text on dark. */
-export const UnitColors: Record<string, { name: string; light: UnitTone; dark: UnitTone }> = {
-  hometown: { name: 'home-heart', light: { bg: '#CDE7FB', fg: '#0B2540', icon: '#1F6FB8' }, dark: { bg: '#163453', fg: '#EAF3FC', icon: '#8CCBFA' } },
-  education: { name: 'school', light: { bg: '#CFEFF0', fg: '#0A3236', icon: '#1C7C83' }, dark: { bg: '#12393D', fg: '#E6F8F8', icon: '#7FD8DC' } },
-  work: { name: 'briefcase', light: { bg: '#D9E2FB', fg: '#14214A', icon: '#3B55B5' }, dark: { bg: '#1E2A55', fg: '#E9EDFC', icon: '#A9B8F5' } },
-  health: { name: 'heart-pulse', light: { bg: '#D5F2E4', fg: '#0B3B2E', icon: '#1E7A5C' }, dark: { bg: '#123A2D', fg: '#E3F7EF', icon: '#7FE0BF' } },
-  technology: { name: 'cellphone', light: { bg: '#D3E9F7', fg: '#0C2C44', icon: '#2A6E9E' }, dark: { bg: '#15324A', fg: '#E7F2FB', icon: '#8EC6EE' } },
-  environment: { name: 'leaf', light: { bg: '#DDEFE6', fg: '#163428', icon: '#3E7A5A' }, dark: { bg: '#1A3A2C', fg: '#E6F4EC', icon: '#9BD6B4' } },
-};
-export const DefaultUnitColor = UnitColors.hometown;
+/**
+ * Scenery for the journey maps: sky, clouds, blue-grey mountains, snow, pine and meadow greens,
+ * rivers and sea. Cool tones only (Mệnh Thủy): no earthy yellow or brown, even for roofs and trunks.
+ * Decoration only; text never sits directly on these without a white card behind it.
+ */
+export const Nature = {
+  skyHigh: '#CFE8FC',
+  sky: '#E4F2FD',
+  skyLow: '#F1F8FE',
+  cloud: '#FFFFFF',
+  cloudShade: '#E3EFFA',
+  farMountain: '#C3D8EC',
+  mountain: '#A9C4DD',
+  rock: '#93AFC9',
+  rockDark: '#7E9CB8',
+  snow: '#FFFFFF',
+  snowShade: '#DCE9F5',
+  pine: '#5FB395',
+  pineDark: '#46987C',
+  trunk: '#5E7A8C',
+  meadow: '#C7EBD5',
+  meadowDeep: '#ABDDBF',
+  field: '#BDE8C9',
+  fieldLine: '#9CD7AE',
+  water: '#8ECDF3',
+  waterDeep: '#6CB8EA',
+  waterLight: '#D3ECFC',
+  sea: '#78C0EE',
+  seaDeep: '#4FA6E0',
+  foam: '#FFFFFF',
+  wall: '#FFFFFF',
+  roof: '#6E92B8',
+  roofTeal: '#4E9C8F',
+  trail: '#FFFFFF',
+  trailEdge: '#D2E1EE',
+} as const;
 
 /** Baloo 2 for headings (round, playful), Nunito for reading; both include Vietnamese glyphs. */
 export const Fonts = {

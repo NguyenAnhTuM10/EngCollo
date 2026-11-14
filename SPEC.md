@@ -75,7 +75,7 @@ Dựa trên [nghiên cứu IELTS Speaking](docs/nghien-cuu-ielts-speaking.md).
 ## 1c. Giao diện và chuyển động (14/11/2026)
 
 - **Phong cách:** Soft UI Evolution (skill ui-ux-pro-max): thẻ bo tròn có bóng mềm, nút hình viên thuốc, độ tương phản đo được.
-- **Bảng màu "Sương sớm":** xanh trời nhạt, bạc hà, nền trắng sương, chữ xanh đen. Vẫn theo mệnh Thủy. Có bản tối "Sương đêm". Mọi cặp chữ/nền ≥ 4.5:1.
+- **Bảng màu "Sương sớm":** xanh trời nhạt, bạc hà, nền trắng sương, chữ xanh đen. Vẫn theo mệnh Thủy. Chỉ có giao diện sáng (xem 1f). Mọi cặp chữ/nền ≥ 4.5:1.
 - **Font:** Baloo 2 (tiêu đề) và Nunito (nội dung), cả hai có tiếng Việt.
 - **Icon:** một bộ MaterialCommunityIcons, không dùng emoji làm icon.
 - **Linh vật "Giọt":** giọt nước tự vẽ bằng khối, có các tâm trạng thở nhẹ, vui, cổ vũ, suy nghĩ.
@@ -94,6 +94,70 @@ Dựa trên [nghiên cứu IELTS Speaking](docs/nghien-cuu-ielts-speaking.md).
 - **Báo cáo câu trả lời AI** ngay dưới phần sửa bài → `POST /v1/reports`.
 - Backend tách tầng (TypeScript + Hono): [docs/architecture.md](docs/architecture.md). API: `GET /health`, `POST /v1/feedback`, `POST /v1/reports`.
 
+## 1e. Luyện cụm và "mỗi màn hình một việc" (14/11/2026)
+
+Dựa trên [nghiên cứu luyện collocation](docs/nghien-cuu-luyen-collocation.md).
+
+**Vấn đề:**
+- Người học gặp cụm từ rồi chỉ làm một câu quiz, nên chưa đủ để nhớ và dùng được.
+- Nhiều màn hình bài học phải cuộn: phần "làm quen" dài hơn màn hình khoảng 1.100px, phần sửa bài khoảng 400px.
+
+**Luyện cụm** (1–3 cụm, mỗi màn hình một bài, nút "Kiểm tra" → "Tiếp tục"):
+
+1. **Gặp cụm mới:** nghĩa, câu ví dụ có tô đậm cụm, nút nghe. Ngay sau đó chọn cụm theo nghĩa tiếng Việt.
+2. **Ghép cặp** cụm với nghĩa (từ 2 cụm). **Nghe và chọn**, có nút nghe chậm và "Không nghe được lúc này".
+3. **Câu khuyết cả cụm,** chọn cụm hợp. Đây là dạng có bằng chứng tốt nhất với người học Việt Nam.
+4. **Điền từ đi kèm** (chỉ khi luyện 1–2 cụm), đặt muộn. Sau khi trả lời luôn hiện và đọc cả cụm đúng.
+5. **Xếp câu ví dụ** bằng thẻ từ: chạm để đặt, chạm để bỏ, không cần kéo.
+6. **Nói hoặc viết câu của mình** với cụm tự chọn.
+
+Quy tắc:
+- Phương án sai luôn là cụm khác nguyên vẹn, không in bản viết sai của cụm đúng.
+- Bài làm sai quay lại một lần ở cuối, đáp án được xáo lại.
+- Không trừ điểm. Màn hoàn thành ghi "Cụm cần ôn thêm".
+- Không có AI vẫn chạy đủ, nhờ ngân hàng cụm từ. Cụm do AI rút ra mà không có trong ngân hàng thì bỏ bài điền từ.
+
+**Thứ tự bài học mới:**
+- Chọn cụm: chọn cụm → luyện cụm → (chuẩn bị Part 2) → trả lời → sửa bài → điểm cần nhớ → (cụm từ ý riêng) → ghép câu → nói lại → xong.
+- Tự nói: (chuẩn bị Part 2) → trả lời → sửa bài → điểm cần nhớ → luyện các cụm rút ra từ ý của bạn → ghép câu → nói lại → xong.
+
+**Ghép câu:** khi đã có từ 2 cụm, người học ghép hai câu ví dụ của hai cụm. Họ tự chọn từ nối trong 4 từ theo trình độ (`CONNECTOR_CHOICES`). Khi không có AI, câu mẫu được ghép tự động.
+
+**Mỗi màn hình một việc** (skill ui-ux-pro-max: `primary-action`, `progressive-disclosure`), kiểm tra ở 375×812:
+- Gợi ý ý tưởng, bài mẫu, nghĩa các cụm và cách đặt từ nối mở trong bottom sheet, không đẩy nội dung.
+- Các bản sửa (Của bạn / Tự nhiên / Bước tiếp / Mục tiêu) nằm trong một thẻ có tab. Bài dài hơn 70 từ chỉ hiện 6 dòng, kèm nút "Đọc cả bài".
+- Lỗi và khung trả lời có màn riêng "Điểm cần nhớ".
+- Part 2 có màn chuẩn bị riêng: thẻ đề, đồng hồ 1 phút, ghi chú. Khi trả lời, thẻ đề thu gọn còn một dòng.
+- Hồ sơ là danh sách cài đặt, mỗi dòng mở sheet riêng.
+- Ẩn thanh cuộn. Ô nhập có chiều cao tối đa, bài dài cuộn bên trong ô.
+
+## 1f. Hành trình núi sông và tab Giao tiếp (15/11/2026)
+
+**Chỉ giao diện sáng:** bỏ bản tối "Sương đêm". App giữ màu trời, mây, sông, núi kể cả khi điện thoại bật chế độ tối.
+
+**Hai hành trình** (bản đồ vẽ bằng `react-native-svg`, miễn phí, có trong Expo Go):
+
+| Tab | Hành trình | Các chặng |
+|---|---|---|
+| IELTS | Leo núi, chinh phục đỉnh band mục tiêu | Làng chân núi → Đồi cỏ → Rừng thông → Hồ trên núi → Vách đá → Đỉnh mây (cắm cờ) |
+| Giao tiếp | Xuôi dòng sông ra biển | Nguồn suối → Suối rừng → Làng ven sông → Bến đò → Cánh đồng → Cửa biển |
+
+- Mỗi bài là một trạm trên đường mòn hoặc dòng sông. Chạm vào trạm sẽ mở bottom sheet có nội dung bài và nút "Bắt đầu".
+- Không khoá bài nào.
+- Màu nền đổi dần: thung lũng xanh cỏ ở dưới, vách đá xám xanh ở giữa, trời xanh ở đỉnh. Không dùng màu vàng đất hay nâu.
+
+**Tab Giao tiếp** (collocation nói chuyện hằng ngày, không gắn với IELTS):
+- 6 chủ đề: Làm quen, Ăn uống, Mua sắm, Đi lại, Việc hằng ngày, Cảm xúc & ý kiến.
+- 36 cụm, chia thành 12 bài, mỗi bài 3 cụm.
+- Cách học giống chuỗi luyện cụm (1e). Bài cuối là một tình huống: một người bạn nói một câu (app đọc to), người học trả lời bằng một cụm vừa học.
+- Không cần AI. Các cụm vào chung bộ thẻ ôn ở tab Ôn tập.
+
+**Chuyển động** (chỉ chuyển động có ý nghĩa, không lặp vô hạn, đứng yên khi bật "giảm chuyển động"):
+- Mây trôi chậm hơn trang khi cuộn (parallax).
+- Trạm hiện tại có gợn sóng lan ra, Giọt đứng bên cạnh.
+- Học xong một bài, Giọt nhảy sang trạm kế tiếp và bản đồ tự cuộn theo.
+- Chuyển cảnh giữa các bài tập mặc định là "Gợn nước". Vẫn đổi được ở `/motion-lab` (chỉ có khi phát triển).
+
 ## 2. Nguyên tắc trải nghiệm (học thoải mái, không ép)
 
 1. **Mỗi lượt sửa tối đa 2 lỗi.** Phần còn lại để dành cho lần sau.
@@ -111,11 +175,11 @@ Mỗi bài là một câu hỏi IELTS (Part 1 hoặc Part 3) thuộc một chủ
 
 | Bước | Màn hình | Người học làm gì | App làm gì |
 |---|---|---|---|
-| 1 | Câu hỏi | Trả lời 2–4 câu (bấm micro để nói, hoặc gõ) | Đọc to câu hỏi, có gợi ý ý tưởng |
-| 2 | Sửa bài | Đọc 3 bản, nghe bản mẫu | AI trả về lời khen, bản tự nhiên, bản band mục tiêu, tối đa 2 lỗi |
-| 3 | Cụm từ | Bấm thẻ để xem nghĩa và các cách nói khác | 1–2 collocation rút từ bản nâng cấp |
-| 4 | Quiz nhanh | Chọn 1 trong 3 đáp án | Kiểm tra giới từ / dạng từ của cụm vừa học |
-| 5 | Ghép câu | Nối 2 câu đơn bằng từ nối cho sẵn | AI sửa câu ghép, vẫn 3 bản |
+| 1 | Câu hỏi | Trả lời 2–4 câu (bấm micro để nói, hoặc gõ) | Đọc to câu hỏi; gợi ý và bài mẫu mở trong bottom sheet |
+| 2 | Sửa bài | Lật tab giữa các bản, nghe bản mẫu | AI trả về lời khen, bản tự nhiên, bản band mục tiêu, tối đa 2 lỗi |
+| 2b | Điểm cần nhớ | Xem khung trả lời và lỗi | Tối đa 2 lỗi, gắn nhãn lỗi quen tay |
+| 3–4 | Luyện cụm | 6–14 bài ngắn (xem 1e) | 1–2 collocation rút từ bản nâng cấp; chế độ chọn cụm thì luyện trước khi trả lời |
+| 5 | Ghép câu | Nối hai câu chứa hai cụm bằng từ nối tự chọn | AI sửa câu ghép, vẫn 3 bản |
 | 6 | Nói lại | Trả lời lại cả câu hỏi, không nhìn bài | AI sửa, đếm số cụm đã dùng lại được |
 | 7 | Tổng kết | Xem sổ tay vừa cập nhật, nhận XP | Lưu sổ tay, tạo thẻ ôn tập |
 
@@ -126,9 +190,9 @@ Nguyên tắc: không áp đặt nội dung. Ý tưởng luôn là của ngườ
 | | 🗣️ Tự nói theo ý mình (freestyle) | 🧩 Chọn cụm từ để luyện |
 |---|---|---|
 | Bắt đầu | Trả lời tự do | Xem các cụm của chủ đề (cụm hợp câu hỏi xếp trước), chọn 1–3 cụm |
-| Trước khi trả lời | Có thể mở gợi ý ý tưởng hoặc bài mẫu | Làm quen nhanh: nghĩa, ví dụ, nghe, 1 câu điền từ cho mỗi cụm |
+| Trước khi trả lời | Có thể mở gợi ý ý tưởng hoặc bài mẫu | Luyện cụm (xem 1e) đến khi nhớ, rồi mới trả lời |
 | Khi trả lời | Ô trả lời + micro | Như bên trái, thêm danh sách cụm đã chọn tự tick khi câu trả lời có cụm đó |
-| Sau khi sửa | Cụm từ rút ra từ chính ý vừa nói → quiz | Xem cụm đã chọn nào đã dùng được; thêm 0–2 cụm từ ý riêng nếu đáng nâng cấp |
+| Sau khi sửa | Luyện các cụm rút ra từ chính ý vừa nói | Xem cụm đã chọn nào đã dùng được; thêm 0–2 cụm từ ý riêng nếu đáng nâng cấp |
 | Phần chung | Ghép câu → nói lại (danh sách cụm tự tick) → sổ tay → ôn tập | như bên trái |
 
 - Freestyle được gắn nhãn "Nhớ lâu nhất", vì cụm từ đến từ ý của chính người học.
@@ -193,7 +257,7 @@ App (thư mục gốc)
   npx expo start            # Expo Go trên iPhone (cùng Wi-Fi); bấm w để mở web
   npm run typecheck
   npm run lint
-  npm test                  # 32 test logic
+  npm test                  # 62 test logic
 
 Backend (server/)
   npm install
@@ -210,11 +274,11 @@ App trỏ tới backend qua `EXPO_PUBLIC_API_URL` trong `.env` ở thư mục g�
 ## 7. Cấu trúc thư mục
 
 ```
-src/app/            màn hình (Expo Router): onboarding, consent, privacy, (tabs)/, lesson/[id]
-src/components/     ui.tsx, lesson.tsx, fun.tsx (linh vật, hoạt hình), choice.tsx
+src/app/            màn hình (Expo Router): onboarding, consent, privacy, (tabs)/ (IELTS, Giao tiếp, Ôn tập, Sổ tay, Hồ sơ), lesson/[id], talk/[id]
+src/components/     ui.tsx (có Sheet), lesson.tsx, lesson-frame.tsx, drill.tsx (luyện cụm), step-motion.tsx, journey.tsx (bản đồ), fun.tsx (linh vật, hoạt hình), choice.tsx
 src/services/       api/client.ts, feedback.ts, reports.ts
-src/lib/            logic thuần (logic.ts, offline.ts), store.ts, voice.ts, motion.ts, types.ts
-src/data/           chủ đề, câu hỏi, ngân hàng cụm từ, bài mẫu, cue card
+src/lib/            logic thuần (logic.ts, offline.ts, drill.ts, journey.ts), store.ts, voice.ts, motion.ts, types.ts
+src/data/           lessons.ts (IELTS: chủ đề, câu hỏi, ngân hàng cụm, bài mẫu, cue card), talk.ts (cụm giao tiếp)
 src/config/app.ts   biến EXPO_PUBLIC_* (không chứa bí mật)
 tests/              test logic thuần của app
 server/src/         backend chia tầng (xem docs/architecture.md)
@@ -239,7 +303,7 @@ export function nextBox(box: number, remembered: boolean): number {
 
 ## 9. Kiểm thử
 
-- App: `node:test` cho logic thuần (chuỗi ngày, Leitner, band, khung trả lời, chọn cụm từ, dữ liệu bài học).
+- App: `node:test` cho logic thuần (chuỗi ngày, Leitner, band, khung trả lời, chọn cụm từ, chuỗi luyện cụm, ghép câu, dữ liệu bài học).
 - Backend: test cả chuỗi HTTP với model giả (400, 413, 429, 502, báo cáo, 404, header bảo mật) và test đơn vị (env, quy tắc, rate limiter, prompt, schema).
 - Giao diện: chạy thử trên web ở 375px, sáng và tối.
 - Chưa có: thử trên máy thật, bộ đánh giá chất lượng sửa bài của AI (30–50 câu trả lời thật nhiều trình độ, chấm tay) trước khi chọn model rẻ hơn.

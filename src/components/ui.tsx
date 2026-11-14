@@ -2,6 +2,7 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, type ComponentProps, type ReactNode } from 'react';
 import {
   ActivityIndicator,
+  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -11,8 +12,8 @@ import {
   type TextProps,
   type ViewStyle,
 } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import Animated, { FadeIn, SlideInDown, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Fonts, IconSize, MaxContentWidth, Radius, softShadow, Spacing, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -87,7 +88,7 @@ export function Screen({
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: theme.background }]} edges={['top', 'left', 'right']}>
       {scroll ? (
-        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           {body}
         </ScrollView>
       ) : (
@@ -99,6 +100,41 @@ export function Screen({
         </View>
       ) : null}
     </SafeAreaView>
+  );
+}
+
+/**
+ * Bottom sheet for optional help (ideas, model answers, meanings): it slides over the screen
+ * instead of pushing the task down. Tap the dimmed area, the close button or Back to dismiss.
+ */
+export function Sheet({ open, title, onClose, children }: { open: boolean; title: string; onClose: () => void; children: ReactNode }) {
+  const theme = useTheme();
+  const insets = useSafeAreaInsets();
+  return (
+    <Modal visible={open} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
+      <View style={styles.sheetRoot}>
+        <Animated.View entering={FadeIn.duration(180)} style={[StyleSheet.absoluteFill, { backgroundColor: theme.scrim }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Đóng" style={StyleSheet.absoluteFill} onPress={onClose} />
+        </Animated.View>
+        <Animated.View
+          entering={SlideInDown.springify().damping(20)}
+          accessibilityViewIsModal
+          style={[styles.sheet, { backgroundColor: theme.background, paddingBottom: Math.max(insets.bottom, Spacing.three) }]}>
+          <View style={[styles.grabber, { backgroundColor: theme.backgroundSelected }]} />
+          <Row style={styles.sheetHead}>
+            <T kind="heading" style={styles.flex}>
+              {title}
+            </T>
+            <Pressable accessibilityRole="button" accessibilityLabel="Đóng" onPress={onClose} hitSlop={12} style={styles.close}>
+              <Icon name="close" color="textSecondary" />
+            </Pressable>
+          </Row>
+          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.sheetBody}>
+            {children}
+          </ScrollView>
+        </Animated.View>
+      </View>
+    </Modal>
   );
 }
 
@@ -204,6 +240,25 @@ export function Button({
   );
 }
 
+/** A pill the learner can pick (one of several), e.g. a phrase or a linking word. */
+export function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ selected: active }}
+      onPress={() => {
+        feel('select');
+        onPress();
+      }}
+      style={[styles.chip, { backgroundColor: active ? theme.primarySoft : theme.card, borderColor: active ? theme.primary : theme.border }]}>
+      <T kind="bodyBold" color={active ? 'primary' : 'text'}>
+        {label}
+      </T>
+    </Pressable>
+  );
+}
+
 export function Tag({ label, tone = 'primary' }: { label: string; tone?: 'primary' | 'success' | 'warning' | 'neutral' }) {
   const theme = useTheme();
   const bg = tone === 'neutral' ? theme.backgroundElement : theme[`${tone}Soft`];
@@ -272,4 +327,21 @@ const styles = StyleSheet.create({
   fill: { height: '100%', borderRadius: Radius.pill, paddingHorizontal: 6, paddingTop: 3, minWidth: 14 },
   shine: { height: 3, borderRadius: Radius.pill, backgroundColor: 'rgba(255,255,255,0.45)' },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  flex: { flex: 1 },
+  chip: { borderWidth: 1.5, borderRadius: Radius.pill, paddingHorizontal: Spacing.three, minHeight: 44, justifyContent: 'center' },
+  sheetRoot: { flex: 1, justifyContent: 'flex-end' },
+  sheet: {
+    width: '100%',
+    maxWidth: MaxContentWidth,
+    maxHeight: '82%',
+    alignSelf: 'center',
+    borderTopLeftRadius: Radius.lg,
+    borderTopRightRadius: Radius.lg,
+    paddingHorizontal: Spacing.three,
+    paddingTop: Spacing.two,
+  },
+  grabber: { width: 40, height: 5, borderRadius: 3, alignSelf: 'center', marginBottom: Spacing.two },
+  sheetHead: { paddingBottom: Spacing.two },
+  close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  sheetBody: { gap: Spacing.three, paddingBottom: Spacing.two },
 });

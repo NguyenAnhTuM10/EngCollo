@@ -35,6 +35,21 @@ export type BankPhrase = Omit<Collocation, 'fromYou' | 'picked'> & {
   blank: { word: string; wrong: [string, string]; explain: string };
 };
 
+/** A phrase for everyday conversation (tab "Giao tiếp"): what a practice run needs, nothing IELTS-specific. */
+export type TalkPhrase = Pick<BankPhrase, 'phrase' | 'meaning' | 'example' | 'variations' | 'blank'>;
+
+/** Three phrases practised together, then used to answer a friend's line in a short scene. */
+export type TalkLesson = {
+  id: string;
+  title: string;
+  /** Phrases of the topic (by `phrase`), in the order they are met. */
+  phrases: string[];
+  /** The closing exercise: someone says `line` in situation `vi`; the learner answers with a phrase. */
+  scene: { vi: string; line: string };
+};
+
+export type TalkTopic = { id: string; title: string; icon: string; place: string; phrases: TalkPhrase[]; lessons: TalkLesson[] };
+
 export type Quiz = {
   sentence: string; // contains "____" where the answer goes
   options: string[];

@@ -31,7 +31,7 @@ test('every lesson has samples, a builder and focus phrases that exist in its to
 });
 
 test('different answers get different phrases, each tied to the learner’s own words', () => {
-  const a = matchPhrases('I think we need basic knowledge first, then we can learn from making mistakes.', edu.phrases, lesson.focus);
+  const a = matchPhrases('I think we need basic knowledge first, then we learn when we make mistakes.', edu.phrases, lesson.focus);
   const b = matchPhrases('Practice is better because I can get experience and a better job later.', edu.phrases, lesson.focus);
   assert.deepEqual(a.map((m) => m.item.phrase), ['a solid foundation', 'learn from mistakes']);
   assert.deepEqual(a.map((m) => m.fromYou), ['basic knowledge', 'mistakes']);
@@ -55,6 +55,28 @@ test('usesPhrase accepts small changes around fixed parts', () => {
   assert.ok(usesPhrase('Teens are glued to their phones', "be glued to one's phone"));
   assert.ok(usesPhrase('it has a huge impact on health', 'have a huge impact on'));
   assert.ok(!usesPhrase('they practise a lot', 'put something into practice'));
+  assert.ok(usesPhrase('Students learn from their mistakes.', 'learn from mistakes'));
+  assert.ok(usesPhrase('Theory and practice goes hand in hand', 'go hand in hand'));
+  assert.ok(!usesPhrase('I learn English from teachers who forgive mistakes', 'learn from mistakes'));
+  assert.ok(usesPhrase('It gave me a really solid foundation.', 'a solid foundation'));
+});
+
+test('usesPhrase understands -ing, doubled consonants, y → ies and common irregular verbs', () => {
+  assert.ok(usesPhrase("I'm not good at making small talk.", 'make small talk'));
+  assert.ok(usesPhrase('I made a mistake in my email.', 'make a mistake'));
+  assert.ok(usesPhrase('We got stuck in traffic.', 'get stuck in traffic'));
+  assert.ok(usesPhrase('We are getting lost.', 'get lost'));
+  assert.ok(usesPhrase('We went window shopping.', 'go window shopping'));
+  assert.ok(usesPhrase('He rarely loses his temper.', "lose one's temper"));
+  assert.ok(usesPhrase('She studies hard.', 'study hard'));
+  assert.ok(usesPhrase('I caught up with my friends.', 'catch up with'));
+  assert.ok(!usesPhrase('I make friends easily.', 'make a mistake'));
+});
+
+test('every topic phrase counts as used in its own example sentence', () => {
+  for (const unit of UNITS) {
+    for (const p of unit.phrases) assert.ok(usesPhrase(p.example, p.phrase), `${unit.id}: "${p.phrase}" not found in "${p.example}"`);
+  }
 });
 
 test('offline answers are labelled as samples and follow the target band', () => {
