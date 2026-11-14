@@ -1,50 +1,54 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Speech from 'expo-speech';
 import { useEffect, useState, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInUp, ZoomIn } from 'react-native-reanimated';
 
+import { DrillRun } from '@/components/drill';
 import {
   AnswerInput,
   ChunkChecklist,
   ChunkPicker,
+  CueBullets,
   CueCard,
   FixList,
   FrameCheck,
-  Hint,
+  HelpLink,
   MAX_CHOSEN,
   ModeChoice,
   PhraseCard,
   QuestionHelp,
-  QuizCard,
   SpeakButton,
   Versions,
 } from '@/components/lesson';
-import { Confetti, CountUp, Mascot, XpBurst } from '@/components/fun';
-import { Button, Card, Icon, ProgressBar, Row, Screen, T, Tag, type IconName } from '@/components/ui';
+import { Confetti, CountUp, Mascot } from '@/components/fun';
+import { LessonFrame } from '@/components/lesson-frame';
+import { Button, Card, Chip, Icon, Row, Screen, T, Tag, type IconName } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { findLesson } from '@/data/lessons';
 import { requestTurn } from '@/services/feedback';
 import { feel } from '@/lib/motion';
+import { CONNECTOR_CHOICES, drillItems, toDrillItem } from '@/lib/drill';
 import { checkFrame, dayKey, formatBand, nextStepBand, XP_LESSON_BONUS, XP_PER_STEP } from '@/lib/logic';
-import { quizFrom, usesPhrase } from '@/lib/offline';
+import { connectorHint, usesPhrase } from '@/lib/offline';
 import { useStore } from '@/lib/store';
-import type {
-  AnswerFeedback,
-  BankPhrase,
-  Collocation,
-  Correction,
-  Fix,
-  LessonMode,
-  Note,
-  RecallFeedback,
-} from '@/lib/types';
+import type { AnswerFeedback, BankPhrase, Collocation, Correction, Fix, LessonMode, Note, RecallFeedback } from '@/lib/types';
 
-// Freestyle: answer first, then learn phrases drawn from your own ideas.
-const FREE_STEPS = ['mode', 'question', 'feedback', 'phrases', 'quiz', 'builder', 'builderFeedback', 'recall', 'recallFeedback', 'done'] as const;
-// Chunks: choose phrases, get to know them, then answer in your own words using them.
-const CHUNK_STEPS = ['mode', 'pick', 'learn', 'question', 'feedback', 'phrases', 'builder', 'builderFeedback', 'recall', 'recallFeedback', 'done'] as const;
+// One task per screen. Steps that do not apply (Part 2 preparation for Part 1/3, practice with no
+// phrases, extra phrases in chunks mode) are skipped by `applies`.
+// Freestyle: answer first, then practise the phrases drawn from your own ideas.
+const FREE_STEPS = ['mode', 'cue', 'question', 'feedback', 'tips', 'drill', 'builder', 'builderFeedback', 'recall', 'recallFeedback', 'done'] as const;
+// Chunks: choose phrases and practise them until they stick, then answer using them.
+const CHUNK_STEPS = ['mode', 'pick', 'drill', 'cue', 'question', 'feedback', 'tips', 'phrases', 'builder', 'builderFeedback', 'recall', 'recallFeedback', 'done'] as const;
 type Step = (typeof FREE_STEPS)[number] | (typeof CHUNK_STEPS)[number];
+
+/** What the main button says when it leads to a step. */
+const LEADS_TO: Partial<Record<Step, string>> = {
+  drill: 'Luyện các cụm từ ý của bạn',
+  phrases: 'Xem cụm từ ý riêng của bạn',
+  builder: 'Sang bước ghép câu',
+  recall: 'Sang bước nói lại',
+};
 
 function uniqueFixes(...lists: Fix[][]): Fix[] {
   const seen = new Set<string>();
@@ -72,9 +76,11 @@ export default function LessonScreen() {
   const [xpBurst, setXpBurst] = useState({ id: 0, amount: 0 });
 
   const [chosen, setChosen] = useState<string[]>([]);
+  const [notes, setNotes] = useState('');
   const [answer, setAnswer] = useState('');
   const [feedback, setFeedback] = useState<AnswerFeedback | null>(null);
-  const [quizDone, setQuizDone] = useState(false);
+  const [missed, setMissed] = useState<string[]>([]);
+  const [connector, setConnector] = useState<string | null>(null);
   const [combined, setCombined] = useState('');
   const [combineFb, setCombineFb] = useState<Correction | null>(null);
   const [recall, setRecall] = useState('');
@@ -99,12 +105,23 @@ export default function LessonScreen() {
   const chosenItems = chosen
     .map((name) => unit.phrases.find((p) => p.phrase === name))
     .filter((p): p is BankPhrase => Boolean(p));
+  const extraPhrases = (feedback?.collocations ?? []).filter((c) => !chosen.includes(c.phrase));
 
   /** Everything this lesson teaches: phrases the learner chose, then phrases drawn from their own ideas. */
-  const allPhrases = (): Collocation[] => [
-    ...chosenItems.map(asPicked),
-    ...(feedback?.collocations ?? []).filter((c) => !chosen.includes(c.phrase)),
-  ];
+  const allPhrases = (): Collocation[] => [...chosenItems.map(asPicked), ...extraPhrases];
+  /** The phrases the practice run works on: the chosen ones, or (freestyle) the ones from the answer. */
+  const practised: Collocation[] = mode === 'chunks' ? chosenItems.map(asPicked) : (feedback?.collocations ?? []);
+
+  const applies = (s: Step): boolean => {
+    if (s === 'cue') return lesson.part === 2;
+    if (s === 'drill') return practised.length > 0;
+    if (s === 'phrases') return extraPhrases.length > 0;
+    return true;
+  };
+  const nextAfter = (s: Step): Step => {
+    const rest = steps.slice(steps.indexOf(s) + 1);
+    return rest.find(applies) ?? 'done';
+  };
 
   const go = (next: Step, xp = XP_PER_STEP) => {
     setError(null);
@@ -115,6 +132,7 @@ export default function LessonScreen() {
     }
     setStep(next);
   };
+  const advance = (xp = XP_PER_STEP) => go(nextAfter(step), xp);
 
   /** Runs an AI turn, keeping the learner on the same screen with a friendly message if it fails. */
   const run = async (work: () => Promise<void>) => {
@@ -132,13 +150,24 @@ export default function LessonScreen() {
 
   const pickMode = (next: LessonMode) => {
     setMode(next);
-    go(next === 'chunks' ? 'pick' : 'question', 0);
+    go(next === 'chunks' ? 'pick' : lesson.part === 2 ? 'cue' : 'question', 0);
   };
 
   const toggleChunk = (phrase: string) =>
     setChosen((prev) =>
       prev.includes(phrase) ? prev.filter((p) => p !== phrase) : prev.length < MAX_CHOSEN ? [...prev, phrase] : prev,
     );
+
+  // ---- Combine step: two practised phrases joined with a linking word the learner picks ----
+  const pair = allPhrases().slice(0, 2);
+  const fromPhrases = pair.length === 2;
+  const builder = fromPhrases
+    ? { a: pair[0].example, b: pair[1].example, connector: CONNECTOR_CHOICES[level][0], hint: '' }
+    : feedback?.builder;
+  const connectorChoices = builder
+    ? [...new Set([...(fromPhrases ? [] : [builder.connector]), ...CONNECTOR_CHOICES[level]])].slice(0, 4)
+    : [];
+  const link = connector && connectorChoices.includes(connector) ? connector : (builder?.connector ?? 'and');
 
   const submitAnswer = () =>
     run(async () => {
@@ -157,9 +186,8 @@ export default function LessonScreen() {
 
   const submitCombine = () =>
     run(async () => {
-      if (!feedback) return;
-      const { a, b, connector } = feedback.builder;
-      setCombineFb(await requestTurn({ ...common, kind: 'combine', a, b, connector, attempt: combined.trim() }));
+      if (!builder) return;
+      setCombineFb(await requestTurn({ ...common, kind: 'combine', a: builder.a, b: builder.b, connector: link, attempt: combined.trim() }));
       go('builderFeedback');
     });
 
@@ -186,7 +214,7 @@ export default function LessonScreen() {
       nextStep: recallFb?.nextStep ?? feedback.nextStep,
       target: recallFb?.target ?? feedback.target,
       collocations: allPhrases(),
-      pattern: combineFb ? { connector: feedback.builder.connector, sentence: combineFb.natural } : null,
+      pattern: combineFb ? { connector: link, sentence: combineFb.natural } : null,
       fixes: uniqueFixes(feedback.fixes, combineFb?.fixes ?? [], recallFb?.fixes ?? []),
     };
     completeLesson(note);
@@ -195,14 +223,19 @@ export default function LessonScreen() {
     go('done', 0);
   };
 
+  const progressAt = (s: Step, fraction = 0) => (Math.max(steps.indexOf(s), 0) + fraction) / (steps.length - 1);
+  const frame = (body: ReactNode, footer: ReactNode, progress = progressAt(step)) => (
+    <LessonFrame progress={progress} xp={xpBurst} error={error} footer={footer} header={step !== 'done'}>
+      {body}
+    </LessonFrame>
+  );
+
   const questionHeader = (
     <>
-      <Row>
-        <Tag label={`${unit.title} · Part ${lesson.part}${lesson.part === 2 ? ' · Cue card' : ''}`} />
-      </Row>
-      <T kind="title">{lesson.question}</T>
+      <Tag label={`${unit.title} · Part ${lesson.part}${lesson.part === 2 ? ' · Cue card' : ''}`} />
+      <T kind="heading">{lesson.question}</T>
       <Row style={styles.between}>
-        <T color="textSecondary" style={styles.flex}>
+        <T kind="small" color="textSecondary" style={styles.flex}>
           {lesson.questionVi}
         </T>
         <SpeakButton text={lesson.question} label="Nghe câu hỏi" />
@@ -210,12 +243,9 @@ export default function LessonScreen() {
     </>
   );
 
-  let body: ReactNode;
-  let footer: ReactNode;
-
   switch (step) {
     case 'mode':
-      body = (
+      return frame(
         <>
           {questionHeader}
           <T kind="heading" style={styles.gapTop}>
@@ -225,203 +255,222 @@ export default function LessonScreen() {
           <T kind="small" color="textSecondary">
             Cách nào cũng kết thúc bằng câu trả lời của chính bạn, và đều được sửa thành bản tự nhiên.
           </T>
-        </>
+        </>,
+        null,
       );
-      footer = null;
-      break;
 
     case 'pick':
-      body = (
+      return frame(
         <>
           <T kind="heading">Chọn 1–{MAX_CHOSEN} cụm bạn muốn luyện</T>
-          <T color="textSecondary">
-            Chọn cụm bạn thấy hữu ích hoặc muốn dùng được. Không cần chọn hết, ít mà nhớ chắc thì tốt hơn.
+          <T kind="small" color="textSecondary">
+            Ít mà nhớ chắc thì tốt hơn. Bạn sẽ luyện qua vài trò chơi ngắn trước khi trả lời.
           </T>
           <ChunkPicker phrases={unit.phrases} focus={lesson.focus} chosen={chosen} onToggle={toggleChunk} />
-        </>
-      );
-      footer = (
+        </>,
         <>
           <Button
-            label={chosen.length > 0 ? `Học ${chosen.length} cụm này` : 'Chọn ít nhất 1 cụm'}
-            onPress={() => go('learn', 0)}
+            label={chosen.length > 0 ? `Luyện ${chosen.length} cụm này` : 'Chọn ít nhất 1 cụm'}
+            onPress={() => go('drill', 0)}
             disabled={chosen.length === 0}
           />
           <Button label="Thôi, mình tự nói theo ý mình" variant="ghost" onPress={() => pickMode('free')} />
-        </>
+        </>,
       );
-      break;
 
-    case 'learn':
-      body = (
-        <>
-          <T kind="heading">Làm quen nhanh</T>
-          <T color="textSecondary">Đọc, nghe và thử điền từ. Sai cũng không sao, chỉ để bạn nhớ cụm này trông như thế nào.</T>
-          {chosenItems.map((item) => (
-            <View key={item.phrase} style={styles.learnBlock}>
-              <PhraseCard item={asPicked(item)} startOpen />
-              <QuizCard quiz={quizFrom(item)} onAnswered={() => undefined} />
-            </View>
-          ))}
-        </>
+    case 'drill':
+      return (
+        <DrillRun
+          key={`${mode}:${practised.map((c) => c.phrase).join('|')}`}
+          items={drillItems(practised, unit.phrases)}
+          pool={unit.phrases.map(toDrillItem)}
+          frame={(fraction, body, footer) => frame(body, footer, progressAt('drill', fraction))}
+          onDone={(missedNow) => {
+            setMissed(missedNow);
+            advance(XP_PER_STEP * 2);
+          }}
+        />
       );
-      footer = <Button label="Mình sẵn sàng trả lời" onPress={() => go('question')} />;
-      break;
 
-    case 'question':
-      body = (
+    case 'cue':
+      return frame(
         <>
           {questionHeader}
-          {lesson.bullets ? <CueCard bullets={lesson.bullets} level={level} /> : null}
-          {mode === 'chunks' ? <ChunkChecklist phrases={chosen} text={answer} /> : null}
-          <AnswerInput value={answer} onChange={setAnswer} placeholder={lesson.starter} lines={lesson.part === 2 ? 8 : 4} />
-          <QuestionHelp lesson={lesson} phrases={unit.phrases} band={targetBand} />
-          {lesson.part === 2 ? null : (
-            <T kind="small" color="textSecondary">
-              Trả lời 2–3 câu bằng vốn tiếng Anh hiện tại là đủ, chưa cần từ khó.
-            </T>
-          )}
-        </>
+          <CueCard bullets={lesson.bullets ?? []} level={level} notes={notes} onNotes={setNotes} />
+        </>,
+        <Button label="Bắt đầu trả lời" onPress={() => go('question', 0)} />,
       );
-      footer = (
+
+    case 'question':
+      return frame(
+        <>
+          {questionHeader}
+          {lesson.bullets ? <CueBullets bullets={lesson.bullets} notes={notes} /> : null}
+          {mode === 'chunks' ? <ChunkChecklist phrases={chosen} text={answer} /> : null}
+          <AnswerInput
+            value={answer}
+            onChange={setAnswer}
+            placeholder={lesson.starter}
+            lines={lesson.part === 2 ? 6 : mode === 'chunks' ? 3 : 4}
+          />
+          <QuestionHelp lesson={lesson} phrases={unit.phrases} band={targetBand} />
+        </>,
         <>
           <Button label="Gửi để chữa bài" onPress={submitAnswer} disabled={!answer.trim()} loading={busy} />
           {mode === 'chunks' ? <Button label="Đổi cụm khác" variant="ghost" onPress={() => go('pick', 0)} /> : null}
-        </>
+        </>,
       );
-      break;
 
     case 'feedback':
-      body = feedback ? (
-        <>
-          <Row style={styles.heroRow}>
-            <Mascot mood="happy" size={56} />
-            <T kind="heading" style={styles.flex}>
-              Bài của bạn, tốt hơn một chút
-            </T>
-          </Row>
-          <Versions yours={answer.trim()} correction={feedback} nextBand={nextBand} band={targetBand} report={{ lessonId: lesson.id, kind: 'answer' }} />
-          <FrameCheck parts={checkFrame(answer, lesson.part, level)} />
-          {mode === 'chunks' ? <ChosenUsage chosen={chosenItems} text={answer} /> : null}
-        </>
-      ) : null;
-      footer =
-        feedback && feedback.collocations.length > 0 ? (
-          <Button label="Xem cụm từ từ ý của bạn" onPress={() => go('phrases')} />
-        ) : (
-          <Button label="Sang bước ghép câu" onPress={() => go('builder')} />
-        );
-      break;
+      return frame(
+        feedback ? (
+          <>
+            <Row style={styles.heroRow}>
+              <Mascot mood="happy" size={48} />
+              <T kind="heading" style={styles.flex}>
+                Bài của bạn, tốt hơn một chút
+              </T>
+            </Row>
+            <Versions
+              yours={answer.trim()}
+              correction={feedback}
+              nextBand={nextBand}
+              band={targetBand}
+              report={{ lessonId: lesson.id, kind: 'answer' }}
+            />
+          </>
+        ) : null,
+        <Button label="Xem điểm cần nhớ" onPress={() => advance(0)} />,
+      );
+
+    case 'tips':
+      return frame(
+        feedback ? (
+          <>
+            <T kind="heading">Điểm cần nhớ</T>
+            <FrameCheck parts={checkFrame(answer, lesson.part, level)} />
+            {feedback.fixes.length > 0 ? (
+              <FixList fixes={feedback.fixes} />
+            ) : (
+              <T kind="small" color="textSecondary">
+                {feedback.source === 'sample'
+                  ? 'Khi bật AI, phần này sẽ chỉ ra tối đa 2 lỗi trong câu của bạn.'
+                  : 'Không có lỗi lớn nào lần này. Giỏi lắm!'}
+              </T>
+            )}
+            {mode === 'chunks' ? <ChosenUsage chosen={chosenItems} text={answer} /> : null}
+          </>
+        ) : null,
+        <Button label={LEADS_TO[nextAfter('tips')] ?? 'Tiếp tục'} onPress={() => advance()} />,
+      );
 
     case 'phrases':
-      body = feedback ? (
+      return frame(
         <>
-          <T kind="heading">
-            {mode === 'chunks' ? 'Thêm cụm từ từ ý riêng của bạn' : `${feedback.collocations.length} cụm đáng giữ lại`}
+          <T kind="heading">Thêm cụm từ ý riêng của bạn</T>
+          <T kind="small" color="textSecondary">
+            Mỗi cụm nâng cấp một ý bạn vừa nói, nên sẽ dễ nhớ hơn. Các cụm này cũng vào sổ tay và tab Ôn tập.
           </T>
-          <T color="textSecondary">
-            {feedback.collocations.some((c) => c.fromYou)
-              ? 'Mỗi cụm nâng cấp một ý bạn vừa nói. Vì là ý của bạn nên sẽ dễ nhớ hơn. Bấm để xem nghĩa và cách nói khác.'
-              : 'Bài của bạn khá ngắn nên đây là cụm gợi ý thêm cho câu hỏi này. Bấm để xem cách dùng.'}
-          </T>
-          {feedback.collocations.map((c, i) => (
+          {extraPhrases.map((c, i) => (
             <PhraseCard key={c.phrase} item={c} startOpen={i === 0} />
           ))}
-        </>
-      ) : null;
-      footer =
-        mode === 'chunks' ? (
-          <Button label="Sang bước ghép câu" onPress={() => go('builder')} />
-        ) : (
-          <Button label="Thử nhớ nhanh" onPress={() => go('quiz')} />
-        );
-      break;
-
-    case 'quiz':
-      body = feedback ? (
-        <>
-          <T kind="heading">Chọn từ phù hợp</T>
-          <QuizCard quiz={feedback.quiz} onAnswered={() => setQuizDone(true)} />
-        </>
-      ) : null;
-      footer = (
-        <>
-          <Button label="Tiếp tục" onPress={() => go('builder')} disabled={!quizDone} />
-          {quizDone ? null : <Button label="Bỏ qua" variant="ghost" onPress={() => go('builder', 0)} />}
-        </>
+        </>,
+        <Button label="Sang bước ghép câu" onPress={() => advance()} />,
       );
-      break;
 
     case 'builder':
-      body = feedback ? (
-        <>
-          <T kind="heading">Ghép hai câu thành một</T>
-          <Card>
-            <T>1. {feedback.builder.a}</T>
-            <T>2. {feedback.builder.b}</T>
-            <Row>
-              <T color="textSecondary">Nối bằng</T>
-              <Tag label={feedback.builder.connector} />
+      return frame(
+        builder ? (
+          <>
+            <T kind="heading">{fromPhrases ? 'Ghép hai cụm vào một câu' : 'Ghép hai câu thành một'}</T>
+            <Card>
+              <T>1. {builder.a}</T>
+              <T>2. {builder.b}</T>
+            </Card>
+            <Row style={styles.wrap}>
+              <T kind="small" color="textSecondary">
+                Nối bằng
+              </T>
+              {connectorChoices.map((c) => (
+                <Chip key={c} label={c} active={c === link} onPress={() => setConnector(c)} />
+              ))}
             </Row>
-          </Card>
-          <AnswerInput value={combined} onChange={setCombined} placeholder="Viết câu ghép của bạn…" lines={2} />
-          <Hint label="Xem gợi ý cấu trúc" lines={[feedback.builder.hint]} />
-        </>
-      ) : null;
-      footer = (
+            <AnswerInput value={combined} onChange={setCombined} placeholder="Viết hoặc nói câu ghép của bạn…" lines={2} />
+            <HelpLink label="Xem cách đặt từ nối" title={`Cách dùng “${link}”`}>
+              <T>{!fromPhrases && link === builder.connector && builder.hint ? builder.hint : connectorHint(link)}</T>
+              <T kind="small" color="textSecondary">
+                Giữ nguyên hai cụm, chỉ cần nối hai ý cho tự nhiên.
+              </T>
+            </HelpLink>
+          </>
+        ) : null,
         <>
           <Button label="Kiểm tra câu của mình" onPress={submitCombine} disabled={!combined.trim()} loading={busy} />
           <Button label="Bỏ qua" variant="ghost" onPress={() => go('recall', 0)} />
-        </>
+        </>,
       );
-      break;
 
     case 'builderFeedback':
-      body = combineFb ? (
-        <>
-          <T kind="heading">Câu ghép của bạn</T>
-          <Versions yours={combined.trim()} correction={combineFb} nextBand={nextBand} band={targetBand} report={{ lessonId: lesson.id, kind: 'combine' }} />
-        </>
-      ) : null;
-      footer = <Button label="Sang bước nói lại" onPress={() => go('recall')} />;
-      break;
+      return frame(
+        combineFb ? (
+          <>
+            <T kind="heading">Câu ghép của bạn</T>
+            <Versions
+              yours={combined.trim()}
+              correction={combineFb}
+              nextBand={nextBand}
+              band={targetBand}
+              report={{ lessonId: lesson.id, kind: 'combine' }}
+              showFixes
+            />
+          </>
+        ) : null,
+        <Button label="Sang bước nói lại" onPress={() => go('recall')} />,
+      );
 
     case 'recall': {
       const phrases = allPhrases();
-      body = (
+      return frame(
         <>
           <Tag label={attempt > 1 ? `Nói lại · lần ${attempt}/3` : 'Nói lại, không nhìn bài'} tone="success" />
-          <T kind="title">{lesson.question}</T>
-          <T color="textSecondary">
-            {attempt > 1
-              ? 'Cùng câu hỏi, nói lại trôi hơn một chút và thử thêm một cụm. Không cần hoàn hảo.'
-              : 'Trả lời lại cả câu hỏi theo cách của bạn. Không cần giống bài sửa, chỉ cần thử dùng lại vài cụm vừa học.'}
+          <T kind="heading">{lesson.question}</T>
+          <T kind="small" color="textSecondary">
+            {attempt > 1 ? 'Nói trôi hơn một chút, thử thêm một cụm.' : 'Trả lời lại, dùng lại vài cụm vừa luyện.'}
           </T>
           <ChunkChecklist phrases={phrases.map((c) => c.phrase)} text={recall} />
-          <AnswerInput value={recall} onChange={setRecall} placeholder="I think…" lines={5} />
-          <Hint label="Quên nghĩa? Xem lại" lines={phrases.map((c) => `${c.phrase}: ${c.meaning}`)} />
-        </>
-      );
-      footer = (
+          <AnswerInput value={recall} onChange={setRecall} placeholder="I think…" lines={3} />
+          <HelpLink label="Quên nghĩa? Xem lại" title="Các cụm vừa luyện">
+            {phrases.map((c) => (
+              <T key={c.phrase}>
+                <T kind="bodyBold">{c.phrase}</T>
+                {`: ${c.meaning}`}
+              </T>
+            ))}
+          </HelpLink>
+        </>,
         <>
           <Button label="Kiểm tra bài nói" onPress={submitRecall} disabled={!recall.trim()} loading={busy} />
           <Button label="Để lần sau, kết thúc bài" variant="ghost" onPress={finish} />
-        </>
+        </>,
       );
-      break;
     }
 
     case 'recallFeedback':
-      body = recallFb ? (
-        <>
-          <T kind="heading">
-            Bạn dùng lại được {recallFb.usedPhrases.length}/{allPhrases().length} cụm
-          </T>
-          <Versions yours={recall.trim()} correction={recallFb} nextBand={nextBand} band={targetBand} report={{ lessonId: lesson.id, kind: 'recall' }} />
-          <FrameCheck parts={checkFrame(recall, lesson.part, level)} />
-        </>
-      ) : null;
-      footer = (
+      return frame(
+        recallFb ? (
+          <>
+            <T kind="heading">
+              Bạn dùng lại được {recallFb.usedPhrases.length}/{allPhrases().length} cụm
+            </T>
+            <Versions
+              yours={recall.trim()}
+              correction={recallFb}
+              nextBand={nextBand}
+              band={targetBand}
+              report={{ lessonId: lesson.id, kind: 'recall' }}
+            />
+          </>
+        ) : null,
         <>
           <Button label="Hoàn thành bài" onPress={finish} />
           {attempt < 3 ? (
@@ -435,105 +484,74 @@ export default function LessonScreen() {
               }}
             />
           ) : null}
-        </>
+        </>,
       );
-      break;
 
-    case 'done':
-      body = feedback ? (
-        <>
-          <Confetti />
-          <View style={styles.done}>
-            <Mascot mood="cheer" size={110} />
-            <Animated.View entering={ZoomIn.springify().damping(12)}>
-              <T kind="title">Xong một bài rồi!</T>
-            </Animated.View>
-          </View>
-          <Animated.View entering={FadeInUp.delay(150).springify().damping(16)} style={styles.statRow}>
-            <Card style={styles.statCard}>
-              <Icon name="star-four-points" color="primary" />
-              <CountUp value={earned} />
-              <T kind="small" color="textSecondary">
-                XP bài này
-              </T>
-            </Card>
-            <Card style={styles.statCard}>
-              <Icon name="water" color="aqua" />
-              <T kind="title" color="primary">
-                {allPhrases().length}
-              </T>
-              <T kind="small" color="textSecondary">
-                cụm vào sổ tay
-              </T>
-            </Card>
-          </Animated.View>
-          <Animated.View entering={FadeInUp.delay(300).springify().damping(16)}>
-          <Card>
-            <T kind="caption" color="textSecondary">
-              Bạn vừa lưu vào sổ tay
-            </T>
-            {chosenItems.length > 0 ? <SavedLine icon="puzzle" text={`${chosenItems.length} cụm bạn chọn để luyện`} /> : null}
-            {feedback.collocations.length > 0 ? (
-              <SavedLine icon="pin" text={`${feedback.collocations.length} cụm rút ra từ ý của bạn`} />
-            ) : null}
-            {combineFb ? <SavedLine icon="link-variant" text={`1 mẫu câu ghép với “${feedback.builder.connector}”`} /> : null}
-            <SavedLine
-              icon="account-voice"
-              text={
-                feedback.source === 'sample'
-                  ? 'Bài mẫu để so sánh với câu của bạn'
-                  : `Bài nói bản tự nhiên và bản band ${formatBand(targetBand)}`
-              }
-            />
-          </Card>
-          </Animated.View>
-          <FixList fixes={uniqueFixes(feedback.fixes, combineFb?.fixes ?? [], recallFb?.fixes ?? [])} />
-          <T kind="small" color="textSecondary">
-            Các cụm và lỗi này sẽ quay lại ở tab Ôn tập, đúng lúc bạn sắp quên.
-          </T>
-        </>
-      ) : null;
-      footer = (
-        <>
-          <Button label="Về lộ trình" onPress={() => router.replace('/')} />
-          <Button label="Xem sổ tay" variant="ghost" onPress={() => router.replace('/notes')} />
-        </>
-      );
-      break;
-  }
-
-  return (
-    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Screen
-        footer={
-          error || footer ? (
-            <>
-              {error ? (
-                <T kind="small" color="warning" accessibilityLiveRegion="polite">
-                  {error}
-                </T>
-              ) : null}
-              {footer}
-            </>
-          ) : undefined
-        }>
-        {step === 'done' ? null : (
-          <Row>
-            <Pressable accessibilityRole="button" accessibilityLabel="Thoát bài học" onPress={() => router.back()} hitSlop={12}>
-              <T kind="heading" color="textSecondary">
-                ✕
-              </T>
-            </Pressable>
-            <View style={styles.flex}>
-              <ProgressBar value={Math.max(steps.indexOf(step), 0) / (steps.length - 1)} />
-              <XpBurst id={xpBurst.id} amount={xpBurst.amount} />
+    case 'done': {
+      const fixes = feedback ? uniqueFixes(feedback.fixes, combineFb?.fixes ?? [], recallFb?.fixes ?? []) : [];
+      return frame(
+        feedback ? (
+          <>
+            <Confetti />
+            <View style={styles.done}>
+              <Mascot mood="cheer" size={96} />
+              <Animated.View entering={ZoomIn.springify().damping(12)}>
+                <T kind="title">Xong một bài rồi!</T>
+              </Animated.View>
             </View>
-          </Row>
-        )}
-        {body}
-      </Screen>
-    </KeyboardAvoidingView>
-  );
+            <Animated.View entering={FadeInUp.delay(150).springify().damping(16)} style={styles.statRow}>
+              <Card style={styles.statCard}>
+                <Icon name="star-four-points" color="primary" />
+                <CountUp value={earned} />
+                <T kind="small" color="textSecondary">
+                  XP bài này
+                </T>
+              </Card>
+              <Card style={styles.statCard}>
+                <Icon name="water" color="aqua" />
+                <T kind="title" color="primary">
+                  {allPhrases().length}
+                </T>
+                <T kind="small" color="textSecondary">
+                  cụm vào sổ tay
+                </T>
+              </Card>
+            </Animated.View>
+            <Animated.View entering={FadeInUp.delay(300).springify().damping(16)}>
+              <Card>
+                <T kind="caption" color="textSecondary">
+                  Bạn vừa lưu vào sổ tay
+                </T>
+                {chosenItems.length > 0 ? <SavedLine icon="puzzle" text={`${chosenItems.length} cụm bạn chọn để luyện`} /> : null}
+                {(mode === 'chunks' ? extraPhrases : feedback.collocations).length > 0 ? (
+                  <SavedLine icon="pin" text={`${(mode === 'chunks' ? extraPhrases : feedback.collocations).length} cụm rút ra từ ý của bạn`} />
+                ) : null}
+                {combineFb ? <SavedLine icon="link-variant" text={`1 mẫu câu ghép với “${link}”`} /> : null}
+                {fixes.length > 0 ? <SavedLine icon="alert-circle-outline" text={`${fixes.length} điểm cần nhớ (lỗi của bạn)`} /> : null}
+                <SavedLine
+                  icon="account-voice"
+                  text={
+                    feedback.source === 'sample'
+                      ? 'Bài mẫu để so sánh với câu của bạn'
+                      : `Bài nói bản tự nhiên và bản band ${formatBand(targetBand)}`
+                  }
+                />
+              </Card>
+            </Animated.View>
+            <T kind="small" color="textSecondary">
+              {missed.length > 0
+                ? `Cụm cần ôn thêm: ${missed.join(', ')}. Tab Ôn tập sẽ nhắc lại, đúng lúc bạn sắp quên.`
+                : 'Các cụm và lỗi này sẽ quay lại ở tab Ôn tập, đúng lúc bạn sắp quên.'}
+            </T>
+          </>
+        ) : null,
+        <>
+          <Button label="Về hành trình" onPress={() => router.dismissTo('/')} />
+          <Button label="Xem sổ tay" variant="ghost" onPress={() => router.dismissTo('/notes')} />
+        </>,
+      );
+    }
+  }
 }
 
 function SavedLine({ icon, text }: { icon: IconName; text: string }) {
@@ -573,9 +591,9 @@ function ChosenUsage({ chosen, text }: { chosen: BankPhrase[]; text: string }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   between: { justifyContent: 'space-between', alignItems: 'flex-start' },
+  wrap: { flexWrap: 'wrap' },
   gapTop: { paddingTop: Spacing.two },
-  learnBlock: { gap: Spacing.two },
-  done: { alignItems: 'center', gap: Spacing.two, paddingTop: Spacing.four },
+  done: { alignItems: 'center', gap: Spacing.two, paddingTop: Spacing.three },
   heroRow: { alignItems: 'center', gap: Spacing.three },
   statRow: { flexDirection: 'row', gap: Spacing.three },
   statCard: { flex: 1, alignItems: 'center', gap: Spacing.half },

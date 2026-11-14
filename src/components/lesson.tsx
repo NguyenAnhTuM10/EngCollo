@@ -1,23 +1,21 @@
 import * as Speech from 'expo-speech';
-import { useEffect, useState } from 'react';
-import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { Radius, Spacing } from '@/constants/theme';
+import { Radius, softShadow, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { EXPECT, formatBand, type Band, type FramePart, type Level } from '@/lib/logic';
 import { usesPhrase } from '@/lib/offline';
 import { sendReport, REPORT_REASONS, type ReportReason } from '@/services/reports';
-import { FIX_CATEGORIES, type TurnRequest, type BankPhrase, type Collocation, type Correction, type Fix, type Lesson, type LessonMode, type Quiz } from '@/lib/types';
-import { feel, Springs } from '@/lib/motion';
+import { FIX_CATEGORIES, type TurnRequest, type BankPhrase, type Collocation, type Correction, type Fix, type Lesson, type LessonMode } from '@/lib/types';
 import { dictationAvailable, useDictation, type Heard } from '@/lib/voice';
 
-import { FeedbackBanner } from './fun';
-import { Button, Card, Icon, Row, T, Tag, usePressScale, type IconName } from './ui';
+import { Button, Card, Icon, Row, Sheet, T, Tag, type IconName } from './ui';
 
-export function speak(text: string) {
+/** Reads English aloud; `rate` 0.5 is the slow version for listening exercises. */
+export function speak(text: string, rate = 0.95) {
   Speech.stop();
-  Speech.speak(text, { language: 'en-US', rate: 0.95 });
+  Speech.speak(text, { language: 'en-US', rate });
 }
 
 export function SpeakButton({ text, label = 'Nghe' }: { text: string; label?: string }) {
@@ -69,6 +67,8 @@ export function AnswerInput({
           styles.input,
           {
             minHeight: lines * 24 + 28,
+            // A long talk scrolls inside the box instead of pushing the screen down.
+            maxHeight: (lines + 3) * 24 + 28,
             color: theme.text,
             backgroundColor: theme.card,
             borderColor: listening ? theme.primary : theme.border,
@@ -105,13 +105,13 @@ export function AnswerInput({
             <ListeningStatus heard={heard} />
           ) : (
             <T kind="small" color="textSecondary">
-              Nói bằng tiếng Anh hoặc gõ đều được. Bạn sửa lại chữ trước khi gửi nhé.
+              Nói hoặc gõ, rồi sửa chữ trước khi gửi.
             </T>
           )}
         </>
       ) : (
         <T kind="small" color="textSecondary">
-          Gõ, hoặc bấm biểu tượng micro trên bàn phím để nói.
+          Gõ, hoặc bấm micro trên bàn phím để nói.
         </T>
       )}
     </View>
@@ -148,32 +148,37 @@ function ListeningStatus({ heard }: { heard: Heard }) {
   }
 }
 
-export function Hint({ label = 'Bí ý? Xem gợi ý', lines }: { label?: string; lines: string[] }) {
+/** A small link that opens optional help in a bottom sheet, so the task itself never moves. */
+export function HelpLink({
+  label,
+  title,
+  icon = 'lightbulb-on-outline',
+  children,
+}: {
+  label: string;
+  title: string;
+  icon?: IconName;
+  children: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   return (
-    <View style={{ gap: Spacing.two }}>
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} hitSlop={8}>
+    <>
+      <Pressable accessibilityRole="button" onPress={() => setOpen(true)} hitSlop={8} style={styles.link}>
         <Row style={styles.tight}>
-          <Icon name="lightbulb-on-outline" size="sm" color="primary" />
+          <Icon name={icon} size="sm" color="primary" />
           <T kind="small" color="primary" style={styles.bold}>
-            {open ? 'Ẩn gợi ý' : label}
+            {label}
           </T>
         </Row>
       </Pressable>
-      {open ? (
-        <Card tone="primarySoft">
-          {lines.map((line) => (
-            <T key={line} kind="small">
-              • {line}
-            </T>
-          ))}
-        </Card>
-      ) : null}
-    </View>
+      <Sheet open={open} title={title} onClose={() => setOpen(false)}>
+        {children}
+      </Sheet>
+    </>
   );
 }
 
-export type VersionEntry = { label: string; text: string; tone: 'success' | 'primary'; later?: boolean };
+export type VersionEntry = { label: string; short: string; text: string; tone: 'success' | 'primary'; later?: boolean };
 
 /**
  * The model versions to show, without duplicates.
@@ -189,29 +194,36 @@ export function versionList(
   const nextStep = v.nextStep ?? v.target;
   if (v.source === 'sample') {
     const texts = [...new Set([v.natural, nextStep, v.target])];
-    if (texts.length === 1) return [{ label: 'Bài mẫu', text: texts[0], tone: 'success' }];
+    if (texts.length === 1) return [{ label: 'Bài mẫu', short: 'Bài mẫu', text: texts[0], tone: 'success' }];
     return [
-      { label: 'Bài mẫu dễ · khoảng 5.5', text: texts[0], tone: 'success' },
-      { label: 'Bài mẫu nâng cao · khoảng 7.0', text: texts[1], tone: 'primary', later: nextStep === v.natural },
+      { label: 'Bài mẫu dễ · khoảng 5.5', short: 'Mẫu dễ', text: texts[0], tone: 'success' },
+      { label: 'Bài mẫu nâng cao · khoảng 7.0', short: 'Mẫu khó', text: texts[1], tone: 'primary', later: nextStep === v.natural },
     ];
   }
-  const list: VersionEntry[] = [{ label: 'Bản tự nhiên', text: v.natural, tone: 'success' }];
-  if (nextStep !== v.natural) list.push({ label: `Bước tiếp theo · khoảng ${formatBand(nextBand)}`, text: nextStep, tone: 'primary' });
+  const list: VersionEntry[] = [{ label: 'Bản tự nhiên', short: 'Tự nhiên', text: v.natural, tone: 'success' }];
+  if (nextStep !== v.natural) {
+    list.push({ label: `Bước tiếp theo · khoảng ${formatBand(nextBand)}`, short: `Bước tiếp ${formatBand(nextBand)}`, text: nextStep, tone: 'primary' });
+  }
   if (targetBand > nextBand && v.target !== nextStep && v.target !== v.natural) {
-    list.push({ label: `Mục tiêu band ${formatBand(targetBand)}`, text: v.target, tone: 'primary', later: true });
+    list.push({ label: `Mục tiêu band ${formatBand(targetBand)}`, short: `Mục tiêu ${formatBand(targetBand)}`, text: v.target, tone: 'primary', later: true });
   }
   return list;
 }
 
 export function SampleNotice() {
   return (
-    <Card tone="warningSoft">
-      <T kind="small" color="warning">
-        Chưa kết nối AI nên đây là bài mẫu để bạn so sánh, chưa phải bản sửa câu của bạn.
+    <Row style={styles.alignStart}>
+      <Icon name="information-outline" size="sm" color="warning" />
+      <T kind="small" color="warning" style={styles.grow}>
+        Chưa có AI: đây là bài mẫu để so sánh, chưa phải bản sửa câu của bạn.
       </T>
-    </Card>
+    </Row>
   );
 }
+
+/** Long texts (Part 2 talks) show a preview; the whole text opens in a sheet, so the screen never scrolls. */
+const PREVIEW_WORDS = 70;
+const PREVIEW_LINES = 6;
 
 export function VersionCards({ entries }: { entries: VersionEntry[] }) {
   const [showLater, setShowLater] = useState(false);
@@ -240,13 +252,66 @@ export function VersionCards({ entries }: { entries: VersionEntry[] }) {
   );
 }
 
-/** Your version → natural version → next step (→ goal, folded), with praise first and at most two fixes. */
+/**
+ * One card, one text at a time: "Của bạn" | "Tự nhiên" | "Bước tiếp" | "Mục tiêu". Opens on the
+ * natural version; the learner flips tabs to compare instead of scrolling past stacked cards.
+ */
+export function VersionTabs({ yours, entries }: { yours: string; entries: VersionEntry[] }) {
+  const theme = useTheme();
+  const tabs = [{ label: 'Câu của bạn', short: 'Của bạn', text: yours, tone: 'neutral' as const, later: false }, ...entries];
+  const [at, setAt] = useState(tabs.length > 1 ? 1 : 0);
+  const tab = tabs[Math.min(at, tabs.length - 1)];
+  const long = tab.text.trim().split(/\s+/).length > PREVIEW_WORDS;
+  return (
+    <Card>
+      <View accessibilityRole="tablist" style={[styles.segments, { backgroundColor: theme.backgroundElement }]}>
+        {tabs.map((t, i) => {
+          const active = i === at;
+          return (
+            <Pressable
+              key={t.label}
+              accessibilityRole="tab"
+              accessibilityLabel={t.label}
+              accessibilityState={{ selected: active }}
+              onPress={() => setAt(i)}
+              style={[styles.segment, active && { backgroundColor: theme.card, boxShadow: softShadow(theme.shadow) }]}>
+              <T kind="small" color={active ? 'primary' : 'textSecondary'} style={[styles.bold, styles.centerText]}>
+                {t.short}
+              </T>
+            </Pressable>
+          );
+        })}
+      </View>
+      <Row style={styles.between}>
+        <Tag label={tab.label} tone={tab.tone} />
+        {at > 0 ? <SpeakButton text={tab.text} /> : null}
+      </Row>
+      <T color={at === 0 ? 'textSecondary' : 'text'} numberOfLines={long ? PREVIEW_LINES : undefined}>
+        {tab.text}
+      </T>
+      {long ? (
+        <HelpLink label="Đọc cả bài" title={tab.label} icon="text-box-outline">
+          {at > 0 ? <SpeakButton text={tab.text} /> : null}
+          <T>{tab.text}</T>
+        </HelpLink>
+      ) : null}
+      {tab.later ? (
+        <T kind="small" color="textSecondary">
+          Để dành cho sau, chưa cần nói được ngay.
+        </T>
+      ) : null}
+    </Card>
+  );
+}
+
+/** Praise first, then the versions as tabs. Fixes go on their own screen unless `showFixes`. */
 export function Versions({
   yours,
   correction,
   nextBand,
   band,
   report,
+  showFixes = false,
 }: {
   yours: string;
   correction: Correction;
@@ -254,6 +319,7 @@ export function Versions({
   band: Band;
   /** Where this feedback came from, so an AI answer can be reported (Google Play policy). */
   report?: { lessonId: string; kind: TurnRequest['kind'] };
+  showFixes?: boolean;
 }) {
   return (
     <View style={{ gap: Spacing.three }}>
@@ -268,14 +334,9 @@ export function Versions({
         </Row>
       </Card>
 
-      <Card tone="backgroundElement">
-        <Tag label="Câu của bạn" tone="neutral" />
-        <T color="textSecondary">{yours}</T>
-      </Card>
+      <VersionTabs yours={yours} entries={versionList(correction, nextBand, band)} />
 
-      <VersionCards entries={versionList(correction, nextBand, band)} />
-
-      <FixList fixes={correction.fixes} />
+      {showFixes ? <FixList fixes={correction.fixes} /> : null}
 
       {correction.source === 'ai' && report ? (
         <ReportAi
@@ -339,13 +400,22 @@ function ReportAi({ lessonId, kind, aiText }: { lessonId: string; kind: TurnRequ
 }
 
 /**
- * Part 2 cue card: the points to cover, a length goal that grows with the learner's level
+ * Part 2 preparation screen: the points to cover, a length goal that grows with the learner's level
  * (the real test is 1–2 minutes), and an optional one-minute preparation with notes, as in the exam.
  */
-export function CueCard({ bullets, level }: { bullets: string[]; level: Level }) {
+export function CueCard({
+  bullets,
+  level,
+  notes,
+  onNotes,
+}: {
+  bullets: string[];
+  level: Level;
+  notes: string;
+  onNotes: (text: string) => void;
+}) {
   const theme = useTheme();
   const [left, setLeft] = useState<number | null>(null);
-  const [notes, setNotes] = useState('');
   const goal = EXPECT[level];
 
   useEffect(() => {
@@ -355,34 +425,54 @@ export function CueCard({ bullets, level }: { bullets: string[]; level: Level })
   }, [left]);
 
   return (
-    <Card tone="primarySoft">
-      <T kind="caption" color="textSecondary">
-        You should say:
-      </T>
-      {bullets.map((b) => (
-        <T key={b}>• {b}</T>
-      ))}
+    <>
+      <Card tone="primarySoft">
+        <T kind="caption" color="textSecondary">
+          You should say:
+        </T>
+        {bullets.map((b) => (
+          <T key={b}>• {b}</T>
+        ))}
+      </Card>
       <T kind="small" color="textSecondary">
         Mục tiêu cho trình độ của bạn: khoảng {goal.part2Words} từ ({goal.part2Seconds} nói). Bài thi thật là 1–2 phút, mình tăng dần nhé.
       </T>
       {left === null ? (
-        <Button label="⏱ Chuẩn bị 1 phút (không bắt buộc)" variant="secondary" onPress={() => setLeft(60)} />
+        <Button label="Bấm giờ chuẩn bị 1 phút" icon="timer-outline" variant="secondary" onPress={() => setLeft(60)} />
       ) : (
-        <View style={{ gap: Spacing.two }}>
-          <T kind="bodyBold" color={left > 0 ? 'primary' : 'success'} accessibilityLiveRegion="polite">
-            {left > 0 ? `Còn ${left} giây để ghi ý` : 'Hết giờ chuẩn bị. Bắt đầu nói nhé!'}
-          </T>
-          <TextInput
-            accessibilityLabel="Ghi chú chuẩn bị"
-            value={notes}
-            onChangeText={setNotes}
-            multiline
-            placeholder="Ghi 3–5 từ khoá cho mỗi ý (tiếng Anh hay tiếng Việt đều được)"
-            placeholderTextColor={theme.textSecondary}
-            style={[styles.input, { minHeight: 90, color: theme.text, backgroundColor: theme.card, borderColor: theme.border }]}
-          />
-        </View>
+        <T kind="bodyBold" color={left > 0 ? 'primary' : 'success'} accessibilityLiveRegion="polite">
+          {left > 0 ? `Còn ${left} giây để ghi ý` : 'Hết giờ chuẩn bị. Bắt đầu nói nhé!'}
+        </T>
       )}
+      <TextInput
+        accessibilityLabel="Ghi chú chuẩn bị"
+        value={notes}
+        onChangeText={onNotes}
+        multiline
+        placeholder="Ghi 3–5 từ khoá cho mỗi ý (tiếng Anh hay tiếng Việt đều được)"
+        placeholderTextColor={theme.textSecondary}
+        textAlignVertical="top"
+        style={[styles.input, { minHeight: 96, color: theme.text, backgroundColor: theme.card, borderColor: theme.border }]}
+      />
+    </>
+  );
+}
+
+/** The cue card points on one compact line, plus the learner's notes, while answering Part 2. */
+export function CueBullets({ bullets, notes }: { bullets: string[]; notes: string }) {
+  return (
+    <Card tone="primarySoft">
+      <T kind="small">
+        <T kind="small" style={styles.bold}>
+          You should say:{' '}
+        </T>
+        {bullets.join(' · ')}
+      </T>
+      {notes.trim() ? (
+        <T kind="small" color="textSecondary">
+          Ghi chú: {notes.trim()}
+        </T>
+      ) : null}
     </Card>
   );
 }
@@ -419,34 +509,32 @@ export function FrameCheck({ parts }: { parts: FramePart[] }) {
 }
 
 /**
- * Help shown before the learner answers: idea prompts, phrases that suit this question,
- * and model answers. Everything is optional and tucked away, so trying first stays the default.
+ * Help shown before the learner answers: idea prompts, phrases that suit this question and model
+ * answers. Everything opens in a bottom sheet, so trying first stays the default and the answer
+ * box never moves.
  */
 export function QuestionHelp({ lesson, phrases, band }: { lesson: Lesson; phrases: BankPhrase[]; band: Band }) {
   const [open, setOpen] = useState<'ideas' | 'sample' | null>(null);
   const focus = lesson.focus
     .map((name) => phrases.find((p) => p.phrase === name))
     .filter((p): p is BankPhrase => Boolean(p));
-  const toggle = (which: 'ideas' | 'sample') => setOpen(open === which ? null : which);
+  const close = () => setOpen(null);
 
   return (
-    <View style={{ gap: Spacing.two }}>
+    <>
       <Row style={styles.wrap}>
-        <HelpChip icon="lightbulb-on-outline" label="Gợi ý ý tưởng" active={open === 'ideas'} onPress={() => toggle('ideas')} />
-        <HelpChip icon="book-open-variant" label="Xem bài mẫu" active={open === 'sample'} onPress={() => toggle('sample')} />
+        <HelpChip icon="lightbulb-on-outline" label="Gợi ý ý tưởng" onPress={() => setOpen('ideas')} />
+        <HelpChip icon="book-open-variant" label="Xem bài mẫu" onPress={() => setOpen('sample')} />
       </Row>
 
-      {open === 'ideas' ? (
+      <Sheet open={open === 'ideas'} title="Gợi ý ý tưởng" onClose={close}>
+        <View style={{ gap: Spacing.one }}>
+          {lesson.hints.map((line) => (
+            <T key={line}>• {line}</T>
+          ))}
+        </View>
         <Card tone="primarySoft">
           <T kind="caption" color="textSecondary">
-            Một vài hướng trả lời
-          </T>
-          {lesson.hints.map((line) => (
-            <T key={line} kind="small">
-              • {line}
-            </T>
-          ))}
-          <T kind="caption" color="textSecondary" style={{ paddingTop: Spacing.two }}>
             Cụm từ hợp với câu hỏi này
           </T>
           {focus.map((p) => (
@@ -457,34 +545,36 @@ export function QuestionHelp({ lesson, phrases, band }: { lesson: Lesson; phrase
               {`: ${p.meaning}`}
             </T>
           ))}
-          <T kind="small" color="textSecondary">
-            Chỉ dùng cụm nào hợp với ý của bạn thôi nhé. Không cần dùng hết.
-          </T>
         </Card>
-      ) : null}
+        <T kind="small" color="textSecondary">
+          {lesson.part === 2
+            ? 'Chỉ dùng cụm nào hợp với câu chuyện của bạn thôi nhé.'
+            : 'Trả lời 2–3 câu bằng vốn tiếng Anh hiện tại là đủ. Chỉ dùng cụm nào hợp với ý của bạn.'}
+        </T>
+      </Sheet>
 
-      {open === 'sample' ? (
-        <Card tone="primarySoft">
-          <T kind="small" color="textSecondary">
-            Đọc để lấy ý, rồi trả lời theo cách của bạn. Không cần giống bài mẫu.
-          </T>
+      <Sheet open={open === 'sample'} title="Bài mẫu" onClose={close}>
+        <T kind="small" color="textSecondary">
+          Đọc để lấy ý, rồi trả lời theo cách của bạn. Không cần giống bài mẫu.
+        </T>
+        <Card>
           <Row style={styles.between}>
             <Tag label="Mẫu dễ · khoảng 5.5" tone="success" />
             <SpeakButton text={lesson.sample.simple} />
           </Row>
-          <T kind="small">{lesson.sample.simple}</T>
-          {band >= 6 ? (
-            <>
-              <Row style={[styles.between, { paddingTop: Spacing.two }]}>
-                <Tag label="Mẫu nâng cao · khoảng 7.0" />
-                <SpeakButton text={lesson.sample.strong} />
-              </Row>
-              <T kind="small">{lesson.sample.strong}</T>
-            </>
-          ) : null}
+          <T>{lesson.sample.simple}</T>
         </Card>
-      ) : null}
-    </View>
+        {band >= 6 ? (
+          <Card>
+            <Row style={styles.between}>
+              <Tag label="Mẫu nâng cao · khoảng 7.0" />
+              <SpeakButton text={lesson.sample.strong} />
+            </Row>
+            <T>{lesson.sample.strong}</T>
+          </Card>
+        ) : null}
+      </Sheet>
+    </>
   );
 }
 
@@ -535,7 +625,10 @@ function ModeCard(props: { icon: IconName; title: string; tag?: string; body: st
 
 export const MAX_CHOSEN = 3;
 
-/** Lets the learner choose up to three phrases. Phrases that suit this question come first. */
+/**
+ * Lets the learner choose up to three phrases. The ones that suit this question come first; the
+ * rest of the topic stays one tap away, so the list fits on one screen.
+ */
 export function ChunkPicker({
   phrases,
   focus,
@@ -547,53 +640,66 @@ export function ChunkPicker({
   chosen: string[];
   onToggle: (phrase: string) => void;
 }) {
-  const theme = useTheme();
-  const ordered = [...phrases].sort((a, b) => Number(!focus.includes(a.phrase)) - Number(!focus.includes(b.phrase)));
+  const suited = phrases.filter((p) => focus.includes(p.phrase));
+  const rest = phrases.filter((p) => !focus.includes(p.phrase));
+  const [more, setMore] = useState(rest.some((p) => chosen.includes(p.phrase)));
   const full = chosen.length >= MAX_CHOSEN;
+  const row = (p: BankPhrase) => (
+    <ChunkRow key={p.phrase} item={p} selected={chosen.includes(p.phrase)} disabled={full && !chosen.includes(p.phrase)} onPress={() => onToggle(p.phrase)} />
+  );
   return (
     <View style={{ gap: Spacing.two }}>
-      {ordered.map((p) => {
-        const selected = chosen.includes(p.phrase);
-        const disabled = full && !selected;
-        return (
-          <Pressable
-            key={p.phrase}
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: selected, disabled }}
-            aria-checked={selected}
-            disabled={disabled}
-            onPress={() => onToggle(p.phrase)}
-            style={[
-              styles.chunk,
-              {
-                backgroundColor: selected ? theme.primarySoft : theme.card,
-                borderColor: selected ? theme.primary : theme.border,
-                opacity: disabled ? 0.5 : 1,
-              },
-            ]}>
-            <View style={[styles.check, { borderColor: theme.primary, backgroundColor: selected ? theme.primary : 'transparent' }]}>
-              {selected ? (
-                <T kind="small" color="onPrimary" style={styles.bold}>
-                  ✓
-                </T>
-              ) : null}
-            </View>
-            <View style={styles.chunkText}>
-              <Row style={styles.wrap}>
-                <T kind="bodyBold" color={selected ? 'primary' : 'text'}>
-                  {p.phrase}
-                </T>
-                {focus.includes(p.phrase) ? <Tag label="Hợp câu này" tone="neutral" /> : null}
-              </Row>
-              <T kind="small">{p.meaning}</T>
-              <T kind="small" color="textSecondary">
-                “{p.example}”
-              </T>
-            </View>
-          </Pressable>
-        );
-      })}
+      <T kind="caption" color="textSecondary">
+        Hợp với câu hỏi này
+      </T>
+      {suited.map(row)}
+      {rest.length === 0 ? null : more ? (
+        <>
+          <T kind="caption" color="textSecondary" style={{ paddingTop: Spacing.two }}>
+            Cụm khác của chủ đề
+          </T>
+          {rest.map(row)}
+        </>
+      ) : (
+        <Pressable accessibilityRole="button" onPress={() => setMore(true)} hitSlop={8} style={styles.link}>
+          <T kind="small" color="primary" style={styles.bold}>
+            Xem thêm {rest.length} cụm khác của chủ đề
+          </T>
+        </Pressable>
+      )}
     </View>
+  );
+}
+
+function ChunkRow({ item, selected, disabled, onPress }: { item: BankPhrase; selected: boolean; disabled: boolean; onPress: () => void }) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: selected, disabled }}
+      aria-checked={selected}
+      disabled={disabled}
+      onPress={onPress}
+      style={[
+        styles.chunk,
+        {
+          backgroundColor: selected ? theme.primarySoft : theme.card,
+          borderColor: selected ? theme.primary : theme.border,
+          opacity: disabled ? 0.5 : 1,
+        },
+      ]}>
+      <View style={[styles.check, { borderColor: theme.primary, backgroundColor: selected ? theme.primary : 'transparent' }]}>
+        {selected ? <Icon name="check-bold" size="sm" color="onPrimary" /> : null}
+      </View>
+      <View style={styles.chunkText}>
+        <T kind="bodyBold" color={selected ? 'primary' : 'text'}>
+          {item.phrase}
+        </T>
+        <T kind="small" color="textSecondary">
+          {item.meaning}
+        </T>
+      </View>
+    </Pressable>
   );
 }
 
@@ -602,10 +708,10 @@ export function ChunkChecklist({ phrases, text }: { phrases: string[]; text: str
   const theme = useTheme();
   const used = phrases.filter((p) => usesPhrase(text, p)).length;
   return (
-    <Card tone="backgroundElement">
+    <View style={{ gap: Spacing.two }}>
       <Row style={styles.between}>
         <T kind="caption" color="textSecondary">
-          Cụm bạn chọn
+          Thử dùng các cụm này
         </T>
         <T kind="small" color={used > 0 ? 'success' : 'textSecondary'}>
           Đã dùng {used}/{phrases.length}
@@ -629,27 +735,20 @@ export function ChunkChecklist({ phrases, text }: { phrases: string[]; text: str
           );
         })}
       </View>
-      <T kind="small" color="textSecondary">
-        Ý vẫn là của bạn. Dùng được một cụm cũng tốt rồi, cụm nào không hợp thì bỏ qua.
-      </T>
-    </Card>
+    </View>
   );
 }
 
-function HelpChip({ icon, label, active, onPress }: { icon: IconName; label: string; active: boolean; onPress: () => void }) {
+function HelpChip({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
   const theme = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ expanded: active }}
       onPress={onPress}
-      style={[
-        styles.chip,
-        { backgroundColor: active ? theme.primarySoft : theme.card, borderColor: active ? theme.primary : theme.border },
-      ]}>
+      style={({ pressed }) => [styles.chip, { backgroundColor: theme.card, borderColor: theme.border, opacity: pressed ? 0.8 : 1 }]}>
       <Row style={styles.tight}>
-        <Icon name={icon} size="sm" color={active ? 'primary' : 'textSecondary'} />
-        <T kind="small" color={active ? 'primary' : 'text'} style={styles.bold}>
+        <Icon name={icon} size="sm" color="primary" />
+        <T kind="small" color="text" style={styles.bold}>
           {label}
         </T>
       </Row>
@@ -737,100 +836,6 @@ export function PhraseCard({ item, startOpen = false }: { item: Collocation; sta
   );
 }
 
-export function QuizCard({ quiz, onAnswered }: { quiz: Quiz; onAnswered: () => void }) {
-  const [picked, setPicked] = useState<number | null>(null);
-  const [attempt, setAttempt] = useState(0);
-  const correct = picked === quiz.answerIndex;
-
-  const pick = (index: number) => {
-    setPicked(index);
-    setAttempt((a) => a + 1);
-    if (index === quiz.answerIndex) onAnswered();
-  };
-
-  return (
-    <View style={{ gap: Spacing.three }}>
-      <Card>
-        <T kind="heading">{quiz.sentence}</T>
-        <View accessibilityRole="radiogroup" style={{ gap: Spacing.two }}>
-          {quiz.options.map((option, index) => (
-            <QuizOption
-              key={option}
-              label={option}
-              state={picked !== index ? 'idle' : correct ? 'right' : 'wrong'}
-              attempt={attempt}
-              onPress={() => pick(index)}
-            />
-          ))}
-        </View>
-      </Card>
-      {picked === null ? null : (
-        <FeedbackBanner key={attempt} good={correct} title={correct ? 'Tuyệt vời!' : 'Gần đúng rồi!'}>
-          <T kind="small" color={correct ? 'success' : 'warning'}>
-            {correct ? quiz.explain : `Thử đáp án khác nhé. Gợi ý: ${quiz.explain}`}
-          </T>
-        </FeedbackBanner>
-      )}
-    </View>
-  );
-}
-
-/** A quiz choice: pops when right, gives a small head-shake when wrong (never a punishment). */
-function QuizOption({
-  label,
-  state,
-  attempt,
-  onPress,
-}: {
-  label: string;
-  state: 'idle' | 'right' | 'wrong';
-  attempt: number;
-  onPress: () => void;
-}) {
-  const theme = useTheme();
-  const press = usePressScale();
-  const x = useSharedValue(0);
-  const pop = useSharedValue(1);
-
-  useEffect(() => {
-    if (state === 'wrong') {
-      x.value = withSequence(
-        withTiming(-8, { duration: 50 }),
-        withTiming(8, { duration: 70 }),
-        withTiming(-5, { duration: 60 }),
-        withTiming(0, { duration: 60 }),
-      );
-    } else if (state === 'right') {
-      pop.value = withSequence(withTiming(1.06, { duration: 120 }), withSpring(1, Springs.pop));
-    }
-  }, [attempt, pop, state, x]);
-
-  const motion = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }, { scale: pop.value }] }));
-  const bg = state === 'right' ? theme.successSoft : state === 'wrong' ? theme.warningSoft : theme.backgroundElement;
-  const border = state === 'right' ? theme.success : state === 'wrong' ? theme.warning : 'transparent';
-
-  return (
-    <Animated.View style={[motion, press.style]}>
-      <Pressable
-        accessibilityRole="radio"
-        accessibilityState={{ selected: state !== 'idle' }}
-        onPressIn={press.onPressIn}
-        onPressOut={press.onPressOut}
-        onPress={() => {
-          feel('select');
-          onPress();
-        }}
-        style={[styles.option, { backgroundColor: bg, borderColor: border }]}>
-        <Row style={{ justifyContent: 'space-between' }}>
-          <T kind="bodyBold">{label}</T>
-          {state === 'right' ? <Icon name="check-circle" color="success" /> : null}
-          {state === 'wrong' ? <Icon name="close-circle-outline" color="warning" /> : null}
-        </Row>
-      </Pressable>
-    </Animated.View>
-  );
-}
-
 const styles = StyleSheet.create({
   speak: { paddingHorizontal: Spacing.two, paddingVertical: Spacing.one, borderRadius: Radius.pill },
   input: { borderWidth: 1, borderRadius: Radius.md, padding: Spacing.three, fontSize: 16, lineHeight: 24 },
@@ -846,13 +851,14 @@ const styles = StyleSheet.create({
   mode: { borderWidth: 1.5, borderRadius: Radius.md, padding: Spacing.three, gap: Spacing.two },
   chunk: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     gap: Spacing.three,
     borderWidth: 1.5,
     borderRadius: Radius.md,
-    padding: Spacing.three,
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.two + 2,
   },
-  check: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
+  check: { width: 26, height: 26, borderRadius: 7, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   usedChip: { borderWidth: 1.5, borderRadius: Radius.pill, paddingHorizontal: Spacing.three, paddingVertical: Spacing.one },
   bold: { fontWeight: '700' },
   chip: { borderWidth: 1.5, borderRadius: Radius.pill, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
@@ -860,5 +866,8 @@ const styles = StyleSheet.create({
   fix: { borderLeftWidth: 3, paddingLeft: Spacing.three, gap: Spacing.half },
   strike: { textDecorationLine: 'line-through' },
   phrase: { borderWidth: 1.5, borderRadius: Radius.md, padding: Spacing.three, gap: Spacing.two },
-  option: { borderWidth: 1.5, borderRadius: Radius.md, padding: Spacing.three },
+  link: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
+  centerText: { textAlign: 'center' },
+  segments: { flexDirection: 'row', borderRadius: Radius.md, padding: Spacing.one, gap: Spacing.one },
+  segment: { flex: 1, minHeight: 44, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.one },
 });

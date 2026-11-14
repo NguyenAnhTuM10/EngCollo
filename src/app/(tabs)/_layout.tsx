@@ -38,7 +38,8 @@ export default function TabsLayout() {
         tabBarLabelStyle: { fontSize: 12, fontFamily: Fonts.bodyBold },
         tabBarBadgeStyle: { backgroundColor: theme.aqua, color: '#FFFFFF', fontFamily: Fonts.bodyBold },
       }}>
-      <Tabs.Screen name="index" options={{ title: 'Học', tabBarIcon: icon('map-marker-path', 'map-marker-path') }} />
+      <Tabs.Screen name="index" options={{ title: 'IELTS', tabBarIcon: icon('image-filter-hdr', 'image-filter-hdr') }} />
+      <Tabs.Screen name="talk" options={{ title: 'Giao tiếp', tabBarIcon: icon('forum', 'forum-outline') }} />
       <Tabs.Screen
         name="review"
         options={{

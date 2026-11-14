@@ -11,7 +11,7 @@ import {
   type Band,
   type Level,
 } from './logic';
-import type { Note, ReviewCard } from './types';
+import type { Collocation, Note, ReviewCard } from './types';
 
 type State = {
   hydrated: boolean;
@@ -24,6 +24,8 @@ type State = {
   completed: Record<string, string>;
   notes: Record<string, Note>;
   cards: ReviewCard[];
+  /** Conversation lessons (tab "Giao tiếp") finished, by lesson id → day. */
+  talkDone: Record<string, string>;
   /**
    * Explicit permission to send the learner's answers to the AI service (Apple guideline 5.1.2(i)).
    * null = not asked yet. Without "granted", lessons run offline and nothing leaves the phone.
@@ -42,6 +44,8 @@ type Actions = {
   setWeeklyGoal: (goal: number) => void;
   addXp: (amount: number) => void;
   completeLesson: (note: Note) => void;
+  /** A conversation lesson is done: its phrases become review cards. */
+  completeTalk: (lessonId: string, phrases: Collocation[]) => void;
   rateCard: (id: string, remembered: boolean) => void;
   reset: () => void;
 };
@@ -57,13 +61,14 @@ const initial: State = {
   completed: {},
   notes: {},
   cards: [],
+  talkDone: {},
   aiConsent: null,
 };
 
-function cardsFromNote(note: Note, today: string): ReviewCard[] {
-  const phraseCards = note.collocations.map<ReviewCard>((c) => ({
-    id: `${note.lessonId}:phrase:${c.phrase}`,
-    lessonId: note.lessonId,
+function phraseCards(lessonId: string, collocations: Collocation[], today: string): ReviewCard[] {
+  return collocations.map<ReviewCard>((c) => ({
+    id: `${lessonId}:phrase:${c.phrase}`,
+    lessonId,
     kind: 'phrase',
     front: c.meaning,
     back: c.phrase,
@@ -71,6 +76,9 @@ function cardsFromNote(note: Note, today: string): ReviewCard[] {
     box: 1,
     due: today,
   }));
+}
+
+function cardsFromNote(note: Note, today: string): ReviewCard[] {
   const fixCards = note.fixes.map<ReviewCard>((f) => ({
     id: `${note.lessonId}:fix:${f.wrong}`,
     lessonId: note.lessonId,
@@ -81,7 +89,7 @@ function cardsFromNote(note: Note, today: string): ReviewCard[] {
     box: 1,
     due: today,
   }));
-  return [...phraseCards, ...fixCards];
+  return [...phraseCards(note.lessonId, note.collocations, today), ...fixCards];
 }
 
 export const useStore = create<State & Actions>()(
@@ -103,6 +111,18 @@ export const useStore = create<State & Actions>()(
           return {
             notes: { ...s.notes, [note.lessonId]: note },
             completed: { ...s.completed, [note.lessonId]: today },
+            activeDays: s.activeDays.includes(today) ? s.activeDays : [...s.activeDays, today],
+            cards: [...s.cards, ...fresh],
+            xp: s.xp + XP_LESSON_BONUS,
+          };
+        }),
+      completeTalk: (lessonId, phrases) =>
+        set((s) => {
+          const today = dayKey();
+          const known = new Set(s.cards.map((c) => c.id));
+          const fresh = phraseCards(lessonId, phrases, today).filter((c) => !known.has(c.id));
+          return {
+            talkDone: { ...s.talkDone, [lessonId]: today },
             activeDays: s.activeDays.includes(today) ? s.activeDays : [...s.activeDays, today],
             cards: [...s.cards, ...fresh],
             xp: s.xp + XP_LESSON_BONUS,
