@@ -11,11 +11,14 @@ import {
   type Band,
   type Level,
 } from './logic';
+import { isUserId, newUserId } from './id';
 import { migratePersisted, STORE_VERSION, withDefaults } from './persist';
 import type { Collocation, Note, ReviewCard } from './types';
 
 type State = {
   hydrated: boolean;
+  /** Anonymous id of this install (`lib/id.ts`). Later attached to an account so progress follows. */
+  userId: string;
   onboarded: boolean;
   level: Level;
   targetBand: Band;
@@ -53,6 +56,7 @@ type Actions = {
 
 const initial: State = {
   hydrated: false,
+  userId: newUserId(),
   onboarded: false,
   level: 'l5',
   targetBand: suggestTarget('l5'),
@@ -67,6 +71,11 @@ const initial: State = {
 };
 
 const { hydrated: _hydrated, ...savedDefaults } = initial;
+
+/** Data saved before ids existed (or a broken id) keeps its progress and gets a fresh id. */
+function withUserId<T extends { userId: string }>(state: T): T {
+  return isUserId(state.userId) ? state : { ...state, userId: newUserId() };
+}
 
 function phraseCards(lessonId: string, collocations: Collocation[], today: string): ReviewCard[] {
   return collocations.map<ReviewCard>((c) => ({
@@ -143,15 +152,16 @@ export const useStore = create<State & Actions>()(
             activeDays: s.activeDays.includes(today) ? s.activeDays : [...s.activeDays, today],
           };
         }),
-      reset: () => set({ ...initial, hydrated: true }),
+      // "Xoá dữ liệu" also forgets the id: the phone starts as a new, unlinked learner.
+      reset: () => set({ ...initial, userId: newUserId(), hydrated: true }),
     }),
     {
       name: 'engcollo-v1',
       storage: createJSONStorage(() => AsyncStorage),
       // Without `migrate`, zustand throws saved data away when the version changes.
       version: STORE_VERSION,
-      migrate: (saved, fromVersion) => migratePersisted(saved, fromVersion, savedDefaults),
-      merge: (saved, current) => ({ ...current, ...withDefaults(saved, savedDefaults) }),
+      migrate: (saved, fromVersion) => withUserId(migratePersisted(saved, fromVersion, savedDefaults)),
+      merge: (saved, current) => ({ ...current, ...withUserId(withDefaults(saved, savedDefaults)) }),
       partialize: ({ hydrated: _h, ...rest }) => rest,
       onRehydrateStorage: () => () => {
         useStore.setState({ hydrated: true });

@@ -95,7 +95,7 @@ Hướng giữ nguyên: **offline-first**. Phần học, chấm bài, luyện c�
 **Trước bản phát hành đầu tiên** (sau khi phát hành, dữ liệu người dùng thật làm việc đổi khó hơn nhiều):
 
 1. ✅ Dữ liệu trên máy có phiên bản và cách nâng cấp (ở trên).
-2. Mỗi máy có một `userId` ẩn danh ngay từ đầu, không bắt đăng nhập. Sau này đăng nhập chỉ cần gắn id đó vào tài khoản.
+2. ✅ Mỗi máy có một `userId` ẩn danh ngay từ đầu, không bắt đăng nhập (`src/lib/id.ts`, UUID v4, lưu trong store). Dữ liệu cũ chưa có id được cấp id mới mà giữ nguyên tiến độ; "Xoá dữ liệu" cấp id mới. Sau này đăng nhập chỉ cần gắn id đó vào tài khoản. Hiện id **chưa gửi đi đâu**; khi bắt đầu gửi lên server, phải khai báo trong privacy manifest (`app.json`), mục Data safety của Google Play và chính sách riêng tư.
 3. Một lớp kho dữ liệu (`progressRepository`) giữa màn hình và nơi lưu. Hôm nay lưu trên máy; khi có đồng bộ chỉ sửa lớp này.
 4. Thư mục `shared/` cho kiểu dữ liệu + schema Zod dùng chung giữa app và server.
 5. Bài học có id cố định và `contentVersion`; tiến độ gắn với id bài, không với vị trí trong danh sách.
