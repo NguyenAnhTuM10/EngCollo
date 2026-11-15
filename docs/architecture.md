@@ -11,6 +11,16 @@ App (Expo / React Native)  ──POST /v1/feedback──▶  API (Node + Hono)  
 - App **chỉ gọi AI khi người học đã đồng ý** (`aiConsent = granted`) và bản build có `EXPO_PUBLIC_API_URL`. Ngược lại, hoặc khi API lỗi, app dùng ngân hàng cụm từ và bài mẫu (`src/lib/offline.ts`).
 - API key của Anthropic **chỉ nằm ở server**, không bao giờ nằm trong app.
 
+## Hợp đồng chung (`shared/api.ts`)
+
+Một file định nghĩa mọi thứ app và server nói với nhau: đường dẫn API, các bộ giá trị (trình độ, band, loại lỗi, loại bài, lý do báo cáo), giới hạn độ dài, kiểu request/response, và `isFeedbackResponse` (app kiểm tra response trước khi dùng).
+
+- **Không phụ thuộc thư viện nào** (kể cả Zod), không import `src/` hay `server/`. Vì vậy Metro, Node và `node --test` đều đọc được mà không cần cài thêm; triển khai server chỉ cần thư mục `shared/` nằm cạnh `server/` (không cần `node_modules` của app). `shared/package.json` chỉ có `"type": "module"`.
+- Server giữ schema Zod (`server/src/schemas`), dựng từ hằng số trong `shared/`, và **trình biên dịch kiểm tra schema khớp đúng từng trường** với kiểu trong `shared/` (`Expect<Same<…>>`). App kiểm tra kiểu của mình với `shared/` ở cuối `src/lib/types.ts`. Lệch một bên là `typecheck` báo lỗi.
+- App import bằng `@shared/api`; file thuần được test bằng node (`logic.ts`) dùng đường dẫn tương đối có đuôi `.ts`.
+- Đổi hợp đồng theo kiểu bản app cũ không đọc được → mở `/v2`, không sửa tại chỗ.
+- **Khi triển khai server:** host phải có cả `shared/` (vd. Render: Root Directory để trống, build `npm --prefix server ci`, start `npm --prefix server start`; Docker: build context là thư mục app, không phải `server/`).
+
 ## Backend (`server/`): kiến trúc theo tầng
 
 Mỗi tầng một việc, và chỉ phụ thuộc vào tầng bên trong nó:
@@ -33,7 +43,7 @@ main.ts: nơi DUY NHẤT chọn cài đặt cụ thể (Claude, log, bộ đếm
 | `src/services/` | Use case: chữa bài (`feedback.service`), nhận báo cáo (`report.service`) | Biết HTTP (Context, status code) |
 | `src/domain/` | Quy tắc thuần (tối đa 2 lỗi, 2 cụm, quiz 3 đáp án…) và các lỗi nghiệp vụ có mã | I/O bất kỳ |
 | `src/prompts/` | Prompt hệ thống + cách dựng phần prompt theo từng request | Gọi mạng |
-| `src/schemas/` | Hợp đồng dữ liệu: request từ app, output bắt buộc của AI, báo cáo | Logic |
+| `src/schemas/` | Schema Zod cho request từ app, output bắt buộc của AI, báo cáo; dựng từ `shared/api.ts` và được kiểm tra khớp với nó | Logic |
 | `src/providers/llm/` | `LlmProvider` (interface) + `claude.provider` (Anthropic SDK, đổi lỗi SDK thành lỗi domain) | Biết về bài học |
 | `src/repositories/` | `ReportRepository` (interface) + bản ghi ra log | Logic |
 | `src/infra/` | Hạ tầng thay được: `RateLimiter` (bản RAM) | |
@@ -115,7 +125,7 @@ Hướng giữ nguyên: **offline-first**. Phần học, chấm bài, luyện c�
 1. ✅ Dữ liệu trên máy có phiên bản và cách nâng cấp (ở trên).
 2. ✅ Mỗi máy có một `userId` ẩn danh ngay từ đầu, không bắt đăng nhập (`src/lib/id.ts`, UUID v4, lưu trong store). Dữ liệu cũ chưa có id được cấp id mới mà giữ nguyên tiến độ; "Xoá dữ liệu" cấp id mới. Sau này đăng nhập chỉ cần gắn id đó vào tài khoản. Hiện id **chưa gửi đi đâu**; khi bắt đầu gửi lên server, phải khai báo trong privacy manifest (`app.json`), mục Data safety của Google Play và chính sách riêng tư.
 3. ✅ Lớp kho dữ liệu giữa màn hình và nơi lưu (xem "Tiến độ đi qua những lớp nào" ở trên). Khi có đồng bộ chỉ viết thêm một `ProgressRepository` mới.
-4. Thư mục `shared/` cho kiểu dữ liệu + schema Zod dùng chung giữa app và server.
+4. ✅ `shared/api.ts`: hợp đồng chung giữa app và server, không phụ thuộc thư viện (xem "Hợp đồng chung" ở trên). App kiểm tra response bằng `isFeedbackResponse`, sai dạng thì dùng bài mẫu.
 5. Bài học có id cố định và `contentVersion`; tiến độ gắn với id bài, không với vị trí trong danh sách.
 6. CI (lint, typecheck, test mỗi lần push), Sentry bắt lỗi crash, kênh EAS Update.
 

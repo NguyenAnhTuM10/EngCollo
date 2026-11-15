@@ -7,6 +7,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { EXPECT, formatBand, type Band, type FramePart, type Level } from '@/lib/logic';
 import { usesPhrase } from '@/lib/offline';
 import { sendReport, REPORT_REASONS, type ReportReason } from '@/services/reports';
+import { LIMITS } from '@shared/api';
 import { FIX_CATEGORIES, type TurnRequest, type BankPhrase, type Collocation, type Correction, type Fix, type Lesson, type LessonMode } from '@/lib/types';
 import { dictationAvailable, useDictation, type Heard } from '@/lib/voice';
 
@@ -60,7 +61,7 @@ export function AnswerInput({
         placeholder={placeholder}
         placeholderTextColor={theme.textSecondary}
         multiline
-        maxLength={2500}
+        maxLength={LIMITS.answer}
         autoCapitalize="sentences"
         textAlignVertical="top"
         style={[

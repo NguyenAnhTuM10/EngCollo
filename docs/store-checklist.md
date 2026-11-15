@@ -29,7 +29,7 @@ Cập nhật 14/11/2026. ✅ đã làm trong code · ⬜ cần làm · 👤 bạ
 
 ## Máy chủ (bắt buộc trước khi nộp)
 
-- ⬜ Triển khai `server/` lên host có **HTTPS** (Render / Railway / Fly.io; hoặc Cloudflare Workers sau khi đổi rate limiter). App production phải trỏ tới URL HTTPS.
+- ⬜ Triển khai `server/` lên host có **HTTPS** (Render / Railway / Fly.io; hoặc Cloudflare Workers sau khi đổi rate limiter). App production phải trỏ tới URL HTTPS. Server cần cả thư mục `shared/` bên cạnh (xem `docs/architecture.md`, "Hợp đồng chung").
 - ⬜ Đặt `ALLOWED_ORIGINS`, `TRUST_PROXY=true` (nếu sau proxy của host), theo dõi `/health`.
 - 👤 Tạo API key Anthropic, đặt hạn mức chi tiêu (spend limit) trong Console.
 - ⬜ Đo chất lượng và chi phí mỗi bài; quyết định model (`AI_MODEL`).

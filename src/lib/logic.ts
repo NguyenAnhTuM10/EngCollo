@@ -1,8 +1,9 @@
 // Pure learning logic: bands, day streaks, weekly goal, spaced repetition.
-// No imports on purpose, so it runs under plain `node --test`.
+// Imports only the dependency-free API contract, so it runs under plain `node --test`.
 
-export const BANDS = [5, 5.5, 6, 6.5, 7, 7.5, 8] as const;
-export type Band = (typeof BANDS)[number];
+import type { Level as ApiLevel, Band, Expect, Same } from '../../shared/api.ts';
+
+export { BANDS, type Band } from '../../shared/api.ts';
 
 // Levels are described in CEFR and plain words: most learners know "A2/B1" from reading and listening
 // tests better than their speaking band. `band` is the rough IELTS Speaking equivalent.
@@ -13,6 +14,8 @@ export const LEVELS = [
   { id: 'l7', cefr: 'B2+', band: 6.5, label: 'B2+ · khoảng 6.5 trở lên', hint: 'Muốn nói tự nhiên và chính xác hơn để lên 7+' },
 ] as const;
 export type Level = (typeof LEVELS)[number]['id'];
+// Fails to compile if the app's levels and the API's levels drift apart.
+export type _LevelCheck = Expect<Same<Level, ApiLevel>>;
 
 export function levelBand(level: Level): number {
   return LEVELS.find((l) => l.id === level)?.band ?? 5;

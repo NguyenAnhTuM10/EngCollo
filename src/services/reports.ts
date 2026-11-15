@@ -1,11 +1,13 @@
 // In-app reporting of AI answers (Google Play AI-generated content policy).
 
+import { API_PATHS, LIMITS, type ReportReason, type ReportRequest } from '@shared/api';
+
 import { AppConfig } from '@/config/app';
 import type { TurnRequest } from '@/lib/types';
 
 import { postJson } from './api/client';
 
-export type ReportReason = 'incorrect' | 'inappropriate' | 'other';
+export type { ReportReason };
 
 export const REPORT_REASONS: { value: ReportReason; label: string }[] = [
   { value: 'incorrect', label: 'Sửa sai hoặc không chính xác' },
@@ -19,5 +21,10 @@ export async function sendReport(input: {
   reason: ReportReason;
   aiText: string;
 }): Promise<void> {
-  await postJson('/v1/reports', { ...input, aiText: input.aiText.slice(0, 4000), appVersion: AppConfig.version });
+  const body: ReportRequest = {
+    ...input,
+    aiText: input.aiText.slice(0, LIMITS.aiText),
+    appVersion: AppConfig.version.slice(0, LIMITS.appVersion),
+  };
+  await postJson(API_PATHS.reports, body);
 }

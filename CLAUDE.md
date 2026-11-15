@@ -57,6 +57,7 @@ Vietnamese learners at listening/reading A2–B1 practise IELTS Speaking toward 
 | `src/repositories` | Where progress is kept: `ProgressRepository` interface + local (AsyncStorage) version; `index.ts` is the one place that picks it. Screens never import this |
 | `src/services` | Outside world: `api/client.ts` (HTTP + timeout), `feedback.ts` (AI only with consent, else offline), `reports.ts` |
 | `src/config/app.ts` | `EXPO_PUBLIC_*` settings (API, privacy/terms URLs, support email). No secrets |
+| `shared/api.ts` | App ↔ API contract: paths, levels, bands, fix categories, limits, request/response types, `isFeedbackResponse`. No dependencies (not even Zod), so Metro and Node both load it; the server's Zod schemas and the app's types are compile-checked against it (`Expect<Same<…>>`). App imports `@shared/api`; pure files use `../../shared/api.ts`. Deploying the server needs `shared/` next to `server/` |
 | `server/` | TypeScript + Hono, layered: routes → controllers → services → domain; `providers/llm` (Claude), `repositories`, `middleware`, `main.ts` wires it. See [docs/architecture.md](docs/architecture.md) |
 | `tests/` | `node --test` on pure logic (imports `.ts` directly). Pure files (`logic.ts`, `offline.ts`, `drill.ts`, `lessons.ts`) import values from each other only with the explicit `.ts` extension (`allowImportingTsExtensions` is on) and never import React Native |
 | `docs/` | `architecture.md`, `store-checklist.md`, `legal/` (privacy + terms drafts), IELTS research, collocation practice research |
@@ -66,7 +67,7 @@ Vietnamese learners at listening/reading A2–B1 practise IELTS Speaking toward 
 
 ```bash
 npx expo start          # Expo Go on iPhone (same Wi-Fi), press w for web
-npm test                # 75 tests
+npm test                # 78 tests
 npm run typecheck
 npm run lint
 npm --prefix server run check   # backend typecheck + tests
@@ -81,7 +82,7 @@ Done and verified on web: learning features above; journey maps (IELTS mountain,
 
 Not verified yet: real AI end to end (no Anthropic key yet), running on the owner's iPhone, any EAS build, haptics on device, reduced-motion behaviour, scrolling smoothness of the journey maps on a real phone.
 
-Architecture plan for commercial release (15/11/2026, details in `docs/architecture.md` "Lộ trình để thương mại hoá"): stay offline-first; before the first release add `shared/` types, stable lesson ids + `contentVersion`, CI + Sentry. Done on branch `chore/data-versioning`: saved-data versioning, anonymous `userId`, progress repository layer. After launch: Supabase auth/sync, RevenueCat, remote content.
+Architecture plan for commercial release (15/11/2026, details in `docs/architecture.md` "Lộ trình để thương mại hoá"): stay offline-first; before the first release add stable lesson ids + `contentVersion`, CI + Sentry. Done on branch `chore/data-versioning`: saved-data versioning, anonymous `userId`, progress repository layer, `shared/` contract. After launch: Supabase auth/sync, RevenueCat, remote content.
 
 Next, roughly in order (one per session works best):
 1. Run on the owner's iPhone via Expo Go; fix what breaks.

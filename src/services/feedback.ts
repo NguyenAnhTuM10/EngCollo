@@ -1,12 +1,14 @@
 // Feedback for a learner's attempt: from the EngCollo API when the learner agreed to AI processing,
 // otherwise (or when the API fails) from the built-in phrase bank and model answers.
 
+import { API_PATHS, isFeedbackResponse, type FeedbackResponse } from '@shared/api';
+
 import { findLesson } from '@/data/lessons';
 import { offlineTurn } from '@/lib/offline';
 import { useStore } from '@/lib/store';
 import type { AnswerFeedback, Collocation, TurnRequest, TurnResponse } from '@/lib/types';
 
-import { apiAvailable, postJson } from './api/client';
+import { ApiError, apiAvailable, postJson } from './api/client';
 
 /** Whether an AI backend is configured in this build. */
 export const aiConnected = apiAvailable();
@@ -42,11 +44,13 @@ export async function requestTurn<R extends TurnRequest>(req: R): Promise<TurnRe
 
   try {
     // The topic bank is a suggestion list: the AI only uses a phrase when it fits what the learner said.
-    const data = await postJson<Omit<TurnResponse<R['kind']>, 'source'>>('/v1/feedback', {
+    const data = await postJson<unknown>(API_PATHS.feedback, {
       ...req,
       topicPhrases: found.unit.phrases.map((p) => p.phrase),
     });
-    return withSource(req.kind, data) as TurnResponse<R['kind']>;
+    // A server that is newer, older or broken must not crash the lesson.
+    if (!isFeedbackResponse(req.kind, data)) throw new ApiError(200, 'bad_response', 'Unexpected feedback shape');
+    return withSource<R['kind']>(req.kind, data as FeedbackResponse<R['kind']> & Omit<TurnResponse<R['kind']>, 'source'>);
   } catch (error) {
     // Keep the lesson going: fall back to the phrase bank and model answers (shown as such in the UI).
     console.warn('AI unavailable, using built-in samples:', error);
