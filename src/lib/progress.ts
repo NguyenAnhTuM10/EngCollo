@@ -15,6 +15,8 @@ export type AiConsent = { status: 'granted' | 'declined'; at: string; version: n
 export type Progress = {
   /** Anonymous id of this install (`lib/id.ts`). Later attached to an account so progress follows. */
   userId: string;
+  /** Content version (`data/content.ts`) the lesson ids below belong to. */
+  contentVersion: number;
   onboarded: boolean;
   level: Level;
   targetBand: Band;
@@ -33,9 +35,10 @@ export type Progress = {
   aiConsent: AiConsent | null;
 };
 
-export function newProgress(userId: string): Progress {
+export function newProgress(userId: string, contentVersion = 1): Progress {
   return {
     userId,
+    contentVersion,
     onboarded: false,
     level: 'l5',
     targetBand: suggestTarget('l5'),
@@ -131,6 +134,36 @@ export function rateCard(
     }),
     activeDays: withDay(p.activeDays, today),
   };
+}
+
+const renameKeys = <V>(record: Record<string, V>, renames: Record<string, string>): Record<string, V> =>
+  Object.fromEntries(Object.entries(record).map(([id, v]) => [renames[id] ?? id, v]));
+
+/**
+ * Moves saved progress to renamed lesson ids (`data/content.ts`): done marks, notebook entries and
+ * review cards keep their history. A card that already exists under the new id is not duplicated.
+ */
+export function renameLessons<P extends Pick<Progress, 'completed' | 'talkDone' | 'notes' | 'cards'>>(
+  p: P,
+  renames: Record<string, string>,
+): P {
+  if (Object.keys(renames).length === 0) return p;
+  const notes = Object.fromEntries(
+    Object.entries(p.notes).map(([id, note]) => {
+      const to = renames[id] ?? id;
+      return [to, to === id ? note : { ...note, lessonId: to }];
+    }),
+  );
+  const seen = new Set<string>();
+  const cards: ReviewCard[] = [];
+  for (const card of p.cards) {
+    const to = renames[card.lessonId];
+    const moved = to ? { ...card, lessonId: to, id: `${to}${card.id.slice(card.lessonId.length)}` } : card;
+    if (seen.has(moved.id)) continue;
+    seen.add(moved.id);
+    cards.push(moved);
+  }
+  return { ...p, completed: renameKeys(p.completed, renames), talkDone: renameKeys(p.talkDone, renames), notes, cards };
 }
 
 export function giveConsent(status: AiConsent['status'], at: Date = new Date()): AiConsent {

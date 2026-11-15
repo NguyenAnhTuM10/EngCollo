@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist, type PersistStorage } from 'zustand/middleware';
 
+import { CONTENT_VERSION, lessonRenamesSince } from '@/data/content';
 import { progressRepository } from '@/repositories';
 
 import { isUserId, newUserId } from './id';
@@ -32,12 +33,21 @@ type Actions = {
   reset: () => void;
 };
 
-const savedDefaults = progress.newProgress(newUserId());
+const savedDefaults = progress.newProgress(newUserId(), CONTENT_VERSION);
 
 /** Data saved before ids existed (or a broken id) keeps its progress and gets a fresh id. */
 function withUserId<T extends { userId: string }>(state: T): T {
   return isUserId(state.userId) ? state : { ...state, userId: newUserId() };
 }
+
+/** Progress saved against older content moves to renamed lesson ids (`data/content.ts`). */
+function withContent<T extends Progress>(state: T): T {
+  if (state.contentVersion >= CONTENT_VERSION) return state;
+  return { ...progress.renameLessons(state, lessonRenamesSince(state.contentVersion)), contentVersion: CONTENT_VERSION };
+}
+
+/** Every repair run on saved data, in order. */
+const repair = <T extends Progress>(state: T): T => withContent(withUserId(state));
 
 const storage: PersistStorage<Progress> = {
   getItem: () => progressRepository.load(),
@@ -60,15 +70,15 @@ export const useStore = create<State & Actions>()(
       completeTalk: (lessonId, phrases) => set((s) => progress.completeTalk(s, lessonId, phrases, dayKey())),
       rateCard: (id, remembered) => set((s) => progress.rateCard(s, id, remembered, dayKey())),
       // "Xoá dữ liệu" also forgets the id: the phone starts as a new, unlinked learner.
-      reset: () => set({ ...progress.newProgress(newUserId()), hydrated: true }),
+      reset: () => set({ ...progress.newProgress(newUserId(), CONTENT_VERSION), hydrated: true }),
     }),
     {
       name: 'progress',
       storage,
       // Without `migrate`, zustand throws saved data away when the version changes.
       version: STORE_VERSION,
-      migrate: (saved, fromVersion) => withUserId(migratePersisted(saved, fromVersion, savedDefaults)),
-      merge: (saved, current) => ({ ...current, ...withUserId(withDefaults(saved, savedDefaults)) }),
+      migrate: (saved, fromVersion) => repair(migratePersisted(saved, fromVersion, savedDefaults)),
+      merge: (saved, current) => ({ ...current, ...repair(withDefaults(saved, savedDefaults)) }),
       // Actions are functions, which JSON (the repository's format) leaves out.
       partialize: ({ hydrated: _h, ...rest }): Progress => rest,
       onRehydrateStorage: () => () => {

@@ -126,7 +126,11 @@ Hướng giữ nguyên: **offline-first**. Phần học, chấm bài, luyện c�
 2. ✅ Mỗi máy có một `userId` ẩn danh ngay từ đầu, không bắt đăng nhập (`src/lib/id.ts`, UUID v4, lưu trong store). Dữ liệu cũ chưa có id được cấp id mới mà giữ nguyên tiến độ; "Xoá dữ liệu" cấp id mới. Sau này đăng nhập chỉ cần gắn id đó vào tài khoản. Hiện id **chưa gửi đi đâu**; khi bắt đầu gửi lên server, phải khai báo trong privacy manifest (`app.json`), mục Data safety của Google Play và chính sách riêng tư.
 3. ✅ Lớp kho dữ liệu giữa màn hình và nơi lưu (xem "Tiến độ đi qua những lớp nào" ở trên). Khi có đồng bộ chỉ viết thêm một `ProgressRepository` mới.
 4. ✅ `shared/api.ts`: hợp đồng chung giữa app và server, không phụ thuộc thư viện (xem "Hợp đồng chung" ở trên). App kiểm tra response bằng `isFeedbackResponse`, sai dạng thì dùng bài mẫu.
-5. Bài học có id cố định và `contentVersion`; tiến độ gắn với id bài, không với vị trí trong danh sách.
+5. ✅ Id bài cố định + `CONTENT_VERSION` (`src/data/content.ts`). Tiến độ, sổ tay, thẻ ôn vốn đã gắn theo id; giờ thêm luật bảo vệ:
+   - `tests/content.test.mjs` giữ danh sách mọi id đã phát hành (36 id). Id nào biến mất mà không khai báo đổi tên là test báo lỗi; bài mới phải thêm id vào danh sách.
+   - Muốn đổi id: đổi trong dữ liệu, tăng `CONTENT_VERSION`, thêm cặp cũ → mới vào `CONTENT_CHANGES`. Lần mở app sau, `renameLessons` chuyển dấu xong bài, sổ tay, thẻ ôn sang id mới.
+   - Sửa câu chữ (câu hỏi, bài mẫu, gợi ý) không cần làm gì.
+   - Còn lại: id thẻ ôn có chứa nguyên văn cụm từ (`lessonId:phrase:<cụm>`), nên sửa chính tả một cụm sẽ tạo thẻ mới và thẻ cũ vẫn nằm đó. Nên xử lý khi chuyển nội dung lên server.
 6. CI (lint, typecheck, test mỗi lần push), Sentry bắt lỗi crash, kênh EAS Update.
 
 **Sau khi ra mắt:**
