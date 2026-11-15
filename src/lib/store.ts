@@ -1,44 +1,22 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
-import { createJSONStorage, persist } from 'zustand/middleware';
+import { persist, type PersistStorage } from 'zustand/middleware';
 
-import {
-  dayKey,
-  nextBox,
-  nextDue,
-  suggestTarget,
-  XP_LESSON_BONUS,
-  type Band,
-  type Level,
-} from './logic';
+import { progressRepository } from '@/repositories';
+
 import { isUserId, newUserId } from './id';
+import { dayKey, type Band, type Level } from './logic';
 import { migratePersisted, STORE_VERSION, withDefaults } from './persist';
-import type { Collocation, Note, ReviewCard } from './types';
+import * as progress from './progress';
+import type { AiConsent, Progress } from './progress';
+import type { Collocation, Note } from './types';
 
-type State = {
-  hydrated: boolean;
-  /** Anonymous id of this install (`lib/id.ts`). Later attached to an account so progress follows. */
-  userId: string;
-  onboarded: boolean;
-  level: Level;
-  targetBand: Band;
-  weeklyGoal: number;
-  xp: number;
-  activeDays: string[];
-  completed: Record<string, string>;
-  notes: Record<string, Note>;
-  cards: ReviewCard[];
-  /** Conversation lessons (tab "Giao tiếp") finished, by lesson id → day. */
-  talkDone: Record<string, string>;
-  /**
-   * Explicit permission to send the learner's answers to the AI service (Apple guideline 5.1.2(i)).
-   * null = not asked yet. Without "granted", lessons run offline and nothing leaves the phone.
-   */
-  aiConsent: AiConsent | null;
-};
+export { CONSENT_VERSION, type AiConsent } from './progress';
 
-export const CONSENT_VERSION = 1;
-export type AiConsent = { status: 'granted' | 'declined'; at: string; version: number };
+/**
+ * What screens use. Rules live in `progress.ts` (pure, tested); saving goes through
+ * `progressRepository` (`repositories/`), so screens never know where data is kept.
+ */
+type State = Progress & { hydrated: boolean };
 
 type Actions = {
   finishOnboarding: (level: Level, targetBand: Band, weeklyGoal: number) => void;
@@ -54,115 +32,45 @@ type Actions = {
   reset: () => void;
 };
 
-const initial: State = {
-  hydrated: false,
-  userId: newUserId(),
-  onboarded: false,
-  level: 'l5',
-  targetBand: suggestTarget('l5'),
-  weeklyGoal: 3,
-  xp: 0,
-  activeDays: [],
-  completed: {},
-  notes: {},
-  cards: [],
-  talkDone: {},
-  aiConsent: null,
-};
-
-const { hydrated: _hydrated, ...savedDefaults } = initial;
+const savedDefaults = progress.newProgress(newUserId());
 
 /** Data saved before ids existed (or a broken id) keeps its progress and gets a fresh id. */
 function withUserId<T extends { userId: string }>(state: T): T {
   return isUserId(state.userId) ? state : { ...state, userId: newUserId() };
 }
 
-function phraseCards(lessonId: string, collocations: Collocation[], today: string): ReviewCard[] {
-  return collocations.map<ReviewCard>((c) => ({
-    id: `${lessonId}:phrase:${c.phrase}`,
-    lessonId,
-    kind: 'phrase',
-    front: c.meaning,
-    back: c.phrase,
-    extra: [...(c.fromYou ? [`Từ ý của bạn: “${c.fromYou}”`] : []), c.example, ...c.variations],
-    box: 1,
-    due: today,
-  }));
-}
-
-function cardsFromNote(note: Note, today: string): ReviewCard[] {
-  const fixCards = note.fixes.map<ReviewCard>((f) => ({
-    id: `${note.lessonId}:fix:${f.wrong}`,
-    lessonId: note.lessonId,
-    kind: 'fix',
-    front: f.wrong,
-    back: f.right,
-    extra: [f.why],
-    box: 1,
-    due: today,
-  }));
-  return [...phraseCards(note.lessonId, note.collocations, today), ...fixCards];
-}
+const storage: PersistStorage<Progress> = {
+  getItem: () => progressRepository.load(),
+  setItem: (_name, value) => progressRepository.save(value),
+  removeItem: () => progressRepository.clear(),
+};
 
 export const useStore = create<State & Actions>()(
   persist(
     (set) => ({
-      ...initial,
-      finishOnboarding: (level, targetBand, weeklyGoal) =>
-        set({ onboarded: true, level, targetBand, weeklyGoal }),
+      ...savedDefaults,
+      hydrated: false,
+      finishOnboarding: (level, targetBand, weeklyGoal) => set({ onboarded: true, level, targetBand, weeklyGoal }),
       setLevel: (level) => set({ level }),
-      setAiConsent: (status) => set({ aiConsent: { status, at: new Date().toISOString(), version: CONSENT_VERSION } }),
+      setAiConsent: (status) => set({ aiConsent: progress.giveConsent(status) }),
       setTargetBand: (targetBand) => set({ targetBand }),
       setWeeklyGoal: (weeklyGoal) => set({ weeklyGoal }),
       addXp: (amount) => set((s) => ({ xp: s.xp + amount })),
-      completeLesson: (note) =>
-        set((s) => {
-          const today = dayKey();
-          const known = new Set(s.cards.map((c) => c.id));
-          const fresh = cardsFromNote(note, today).filter((c) => !known.has(c.id));
-          return {
-            notes: { ...s.notes, [note.lessonId]: note },
-            completed: { ...s.completed, [note.lessonId]: today },
-            activeDays: s.activeDays.includes(today) ? s.activeDays : [...s.activeDays, today],
-            cards: [...s.cards, ...fresh],
-            xp: s.xp + XP_LESSON_BONUS,
-          };
-        }),
-      completeTalk: (lessonId, phrases) =>
-        set((s) => {
-          const today = dayKey();
-          const known = new Set(s.cards.map((c) => c.id));
-          const fresh = phraseCards(lessonId, phrases, today).filter((c) => !known.has(c.id));
-          return {
-            talkDone: { ...s.talkDone, [lessonId]: today },
-            activeDays: s.activeDays.includes(today) ? s.activeDays : [...s.activeDays, today],
-            cards: [...s.cards, ...fresh],
-            xp: s.xp + XP_LESSON_BONUS,
-          };
-        }),
-      rateCard: (id, remembered) =>
-        set((s) => {
-          const today = dayKey();
-          return {
-            cards: s.cards.map((c) => {
-              if (c.id !== id) return c;
-              const box = nextBox(c.box, remembered);
-              return { ...c, box, due: nextDue(box, today) };
-            }),
-            activeDays: s.activeDays.includes(today) ? s.activeDays : [...s.activeDays, today],
-          };
-        }),
+      completeLesson: (note) => set((s) => progress.completeLesson(s, note, dayKey())),
+      completeTalk: (lessonId, phrases) => set((s) => progress.completeTalk(s, lessonId, phrases, dayKey())),
+      rateCard: (id, remembered) => set((s) => progress.rateCard(s, id, remembered, dayKey())),
       // "Xoá dữ liệu" also forgets the id: the phone starts as a new, unlinked learner.
-      reset: () => set({ ...initial, userId: newUserId(), hydrated: true }),
+      reset: () => set({ ...progress.newProgress(newUserId()), hydrated: true }),
     }),
     {
-      name: 'engcollo-v1',
-      storage: createJSONStorage(() => AsyncStorage),
+      name: 'progress',
+      storage,
       // Without `migrate`, zustand throws saved data away when the version changes.
       version: STORE_VERSION,
       migrate: (saved, fromVersion) => withUserId(migratePersisted(saved, fromVersion, savedDefaults)),
       merge: (saved, current) => ({ ...current, ...withUserId(withDefaults(saved, savedDefaults)) }),
-      partialize: ({ hydrated: _h, ...rest }) => rest,
+      // Actions are functions, which JSON (the repository's format) leaves out.
+      partialize: ({ hydrated: _h, ...rest }): Progress => rest,
       onRehydrateStorage: () => () => {
         useStore.setState({ hydrated: true });
       },

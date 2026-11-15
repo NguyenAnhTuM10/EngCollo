@@ -53,7 +53,8 @@ Vietnamese learners at listening/reading A2–B1 practise IELTS Speaking toward 
 | `src/components` | `ui.tsx` kit (incl. `Sheet`, `Chip`), `lesson.tsx` lesson parts, `lesson-frame.tsx` (exit + progress + bottom bar), `drill.tsx` practice screens, `step-motion.tsx` (drill transitions, default "Gợn nước"), `journey.tsx` + `journey-header.tsx` (maps), `fun.tsx` mascot/animations, `choice.tsx` |
 | `src/data/lessons.ts` | IELTS topics, questions, phrase bank, samples, Part 2 cards, path order |
 | `src/data/talk.ts` | Everyday conversation collocations: topics, lessons, scenes |
-| `src/lib` | `logic.ts` (pure: levels, bands, streak, Leitner, frame check), `offline.ts` (pure: phrase matching, offline feedback, joining sentences), `drill.ts` (pure: practice runs), `journey.ts` (pure: map layout), `store.ts` (zustand + AsyncStorage, incl. `aiConsent`), `persist.ts` (pure: saved-data version + migrations; bump `STORE_VERSION` and add a step whenever the saved shape changes), `id.ts` (pure: anonymous `userId` per install, not sent anywhere yet), `voice.ts`, `motion.ts`, `types.ts` |
+| `src/lib` | `logic.ts` (pure: levels, bands, streak, Leitner, frame check), `offline.ts` (pure: phrase matching, offline feedback, joining sentences), `drill.ts` (pure: practice runs), `journey.ts` (pure: map layout), `progress.ts` (pure: `Progress` type + every change to it: lesson done, talk done, card rated, consent), `store.ts` (zustand API for screens; calls `progress.ts`, saves through `src/repositories`), `persist.ts` (pure: saved-data version + migrations; bump `STORE_VERSION` and add a step whenever the saved shape changes), `id.ts` (pure: anonymous `userId` per install, not sent anywhere yet), `voice.ts`, `motion.ts`, `types.ts` |
+| `src/repositories` | Where progress is kept: `ProgressRepository` interface + local (AsyncStorage) version; `index.ts` is the one place that picks it. Screens never import this |
 | `src/services` | Outside world: `api/client.ts` (HTTP + timeout), `feedback.ts` (AI only with consent, else offline), `reports.ts` |
 | `src/config/app.ts` | `EXPO_PUBLIC_*` settings (API, privacy/terms URLs, support email). No secrets |
 | `server/` | TypeScript + Hono, layered: routes → controllers → services → domain; `providers/llm` (Claude), `repositories`, `middleware`, `main.ts` wires it. See [docs/architecture.md](docs/architecture.md) |
@@ -65,7 +66,7 @@ Vietnamese learners at listening/reading A2–B1 practise IELTS Speaking toward 
 
 ```bash
 npx expo start          # Expo Go on iPhone (same Wi-Fi), press w for web
-npm test                # 70 tests
+npm test                # 75 tests
 npm run typecheck
 npm run lint
 npm --prefix server run check   # backend typecheck + tests
@@ -80,7 +81,7 @@ Done and verified on web: learning features above; journey maps (IELTS mountain,
 
 Not verified yet: real AI end to end (no Anthropic key yet), running on the owner's iPhone, any EAS build, haptics on device, reduced-motion behaviour, scrolling smoothness of the journey maps on a real phone.
 
-Architecture plan for commercial release (15/11/2026, details in `docs/architecture.md` "Lộ trình để thương mại hoá"): stay offline-first; before the first release add a `progressRepository` layer, `shared/` types, stable lesson ids + `contentVersion`, CI + Sentry. Done on branch `chore/data-versioning`: saved-data versioning and anonymous `userId`. After launch: Supabase auth/sync, RevenueCat, remote content.
+Architecture plan for commercial release (15/11/2026, details in `docs/architecture.md` "Lộ trình để thương mại hoá"): stay offline-first; before the first release add `shared/` types, stable lesson ids + `contentVersion`, CI + Sentry. Done on branch `chore/data-versioning`: saved-data versioning, anonymous `userId`, progress repository layer. After launch: Supabase auth/sync, RevenueCat, remote content.
 
 Next, roughly in order (one per session works best):
 1. Run on the owner's iPhone via Expo Go; fix what breaks.

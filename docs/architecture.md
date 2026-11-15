@@ -79,9 +79,27 @@ main.ts: nơi DUY NHẤT chọn cài đặt cụ thể (Claude, log, bộ đếm
 
 Quy ước: màn hình không gọi `fetch` trực tiếp mà đi qua `services/`; logic thuần nằm trong `lib/` để test được bằng `node --test`.
 
+### Tiến độ đi qua những lớp nào
+
+```
+màn hình ─▶ useStore (lib/store.ts) ─▶ quy tắc thuần (lib/progress.ts)
+                    │
+                    └─▶ ProgressRepository (repositories/progress.repository.ts)
+                              ▲ chọn cài đặt cụ thể ở repositories/index.ts (hôm nay: AsyncStorage)
+```
+
+| File | Trách nhiệm | Không được làm |
+|---|---|---|
+| `lib/progress.ts` | Kiểu `Progress` và mọi thay đổi (xong bài, xong bài Giao tiếp, chấm thẻ, cho phép AI) dưới dạng hàm thuần, có test | Biết React Native hay nơi lưu |
+| `lib/store.ts` | API cho màn hình (state + action), gọi `progress.ts`, nâng phiên bản dữ liệu | Tự viết quy tắc; gọi AsyncStorage |
+| `repositories/progress.repository.ts` | Interface `ProgressRepository` (load / save / clear) + bản lưu trên máy, chịu được dữ liệu hỏng | Logic nghiệp vụ |
+| `repositories/index.ts` | Nơi DUY NHẤT chọn cài đặt (giống `server/src/main.ts`) | |
+
+Màn hình chỉ import `useStore`. Khi có đồng bộ: viết `createSyncedProgressRepository` (giữ bản trên máy để học offline, đẩy/kéo bản trên server), đổi một dòng trong `repositories/index.ts`. Server có thể dùng lại nguyên `progress.ts`.
+
 ### Dữ liệu lưu trên máy có phiên bản
 
-`store.ts` lưu dưới khoá `engcollo-v1` kèm `version: STORE_VERSION` (`src/lib/persist.ts`). Khi đọc lại:
+Repository lưu dưới khoá `engcollo-v1` (không bao giờ đổi tên khoá) kèm `version: STORE_VERSION` (`src/lib/persist.ts`). Khi đọc lại:
 
 - khác phiên bản → `migratePersisted` nâng dữ liệu qua từng bước `STEPS[n]` (n → n+1), rồi sửa theo giá trị mặc định;
 - cùng phiên bản → `merge` vẫn sửa theo mặc định: trường thiếu hoặc sai kiểu dùng mặc định, trường lạ (từ bản mới hơn) được giữ lại.
@@ -96,7 +114,7 @@ Hướng giữ nguyên: **offline-first**. Phần học, chấm bài, luyện c�
 
 1. ✅ Dữ liệu trên máy có phiên bản và cách nâng cấp (ở trên).
 2. ✅ Mỗi máy có một `userId` ẩn danh ngay từ đầu, không bắt đăng nhập (`src/lib/id.ts`, UUID v4, lưu trong store). Dữ liệu cũ chưa có id được cấp id mới mà giữ nguyên tiến độ; "Xoá dữ liệu" cấp id mới. Sau này đăng nhập chỉ cần gắn id đó vào tài khoản. Hiện id **chưa gửi đi đâu**; khi bắt đầu gửi lên server, phải khai báo trong privacy manifest (`app.json`), mục Data safety của Google Play và chính sách riêng tư.
-3. Một lớp kho dữ liệu (`progressRepository`) giữa màn hình và nơi lưu. Hôm nay lưu trên máy; khi có đồng bộ chỉ sửa lớp này.
+3. ✅ Lớp kho dữ liệu giữa màn hình và nơi lưu (xem "Tiến độ đi qua những lớp nào" ở trên). Khi có đồng bộ chỉ viết thêm một `ProgressRepository` mới.
 4. Thư mục `shared/` cho kiểu dữ liệu + schema Zod dùng chung giữa app và server.
 5. Bài học có id cố định và `contentVersion`; tiến độ gắn với id bài, không với vị trí trong danh sách.
 6. CI (lint, typecheck, test mỗi lần push), Sentry bắt lỗi crash, kênh EAS Update.
