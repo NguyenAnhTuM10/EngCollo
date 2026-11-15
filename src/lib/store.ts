@@ -11,6 +11,7 @@ import {
   type Band,
   type Level,
 } from './logic';
+import { migratePersisted, STORE_VERSION, withDefaults } from './persist';
 import type { Collocation, Note, ReviewCard } from './types';
 
 type State = {
@@ -64,6 +65,8 @@ const initial: State = {
   talkDone: {},
   aiConsent: null,
 };
+
+const { hydrated: _hydrated, ...savedDefaults } = initial;
 
 function phraseCards(lessonId: string, collocations: Collocation[], today: string): ReviewCard[] {
   return collocations.map<ReviewCard>((c) => ({
@@ -145,7 +148,11 @@ export const useStore = create<State & Actions>()(
     {
       name: 'engcollo-v1',
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: ({ hydrated: _hydrated, ...rest }) => rest,
+      // Without `migrate`, zustand throws saved data away when the version changes.
+      version: STORE_VERSION,
+      migrate: (saved, fromVersion) => migratePersisted(saved, fromVersion, savedDefaults),
+      merge: (saved, current) => ({ ...current, ...withDefaults(saved, savedDefaults) }),
+      partialize: ({ hydrated: _h, ...rest }) => rest,
       onRehydrateStorage: () => () => {
         useStore.setState({ hydrated: true });
       },

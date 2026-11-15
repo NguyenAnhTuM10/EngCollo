@@ -78,3 +78,33 @@ main.ts: nơi DUY NHẤT chọn cài đặt cụ thể (Claude, log, bộ đếm
 | `constants/theme.ts` | Màu, font, khoảng cách |
 
 Quy ước: màn hình không gọi `fetch` trực tiếp mà đi qua `services/`; logic thuần nằm trong `lib/` để test được bằng `node --test`.
+
+### Dữ liệu lưu trên máy có phiên bản
+
+`store.ts` lưu dưới khoá `engcollo-v1` kèm `version: STORE_VERSION` (`src/lib/persist.ts`). Khi đọc lại:
+
+- khác phiên bản → `migratePersisted` nâng dữ liệu qua từng bước `STEPS[n]` (n → n+1), rồi sửa theo giá trị mặc định;
+- cùng phiên bản → `merge` vẫn sửa theo mặc định: trường thiếu hoặc sai kiểu dùng mặc định, trường lạ (từ bản mới hơn) được giữ lại.
+
+**Quy tắc:** đổi hình dạng dữ liệu đã lưu (đổi tên, tách trường, đổi nghĩa) thì tăng `STORE_VERSION` và thêm một bước mới kèm test trong `tests/persist.test.mjs`. Không sửa bước cũ. Không có `migrate`, zustand sẽ **bỏ hết** dữ liệu cũ khi phiên bản đổi.
+
+## Lộ trình để thương mại hoá (quyết định 15/11/2026)
+
+Hướng giữ nguyên: **offline-first**. Phần học, chấm bài, luyện cụm, lịch ôn chạy trên máy. Server giữ những gì cần tin cậy hoặc tốn tiền: AI, tài khoản, bản chính của tiến độ, quyền gói trả phí. Không viết lại, không tách microservices.
+
+**Trước bản phát hành đầu tiên** (sau khi phát hành, dữ liệu người dùng thật làm việc đổi khó hơn nhiều):
+
+1. ✅ Dữ liệu trên máy có phiên bản và cách nâng cấp (ở trên).
+2. Mỗi máy có một `userId` ẩn danh ngay từ đầu, không bắt đăng nhập. Sau này đăng nhập chỉ cần gắn id đó vào tài khoản.
+3. Một lớp kho dữ liệu (`progressRepository`) giữa màn hình và nơi lưu. Hôm nay lưu trên máy; khi có đồng bộ chỉ sửa lớp này.
+4. Thư mục `shared/` cho kiểu dữ liệu + schema Zod dùng chung giữa app và server.
+5. Bài học có id cố định và `contentVersion`; tiến độ gắn với id bài, không với vị trí trong danh sách.
+6. CI (lint, typecheck, test mỗi lần push), Sentry bắt lỗi crash, kênh EAS Update.
+
+**Sau khi ra mắt:**
+
+1. Tài khoản + đồng bộ: Supabase (đăng nhập Apple/Google/email + Postgres, có gói miễn phí). Giữ server Hono cho AI; Hono kiểm token Supabase và đếm lượt AI theo người thay vì theo IP. Cần sửa màn đồng ý AI và chính sách riêng tư, vì đồng bộ sổ tay nghĩa là lưu câu đã sửa của người học.
+2. Gói trả phí qua RevenueCat (kiểm hoá đơn App Store/Google Play, gửi webhook về server). Miễn phí tới một mức doanh thu, cần xem lại giá trước khi dùng.
+3. Nội dung bài học tải từ server, lưu đệm theo `contentVersion`.
+
+Yêu cầu store khi có tài khoản: nút **xoá tài khoản trong app** (Apple); có đăng nhập Google thì phải có **Sign in with Apple**.

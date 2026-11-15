@@ -53,7 +53,7 @@ Vietnamese learners at listening/reading A2–B1 practise IELTS Speaking toward 
 | `src/components` | `ui.tsx` kit (incl. `Sheet`, `Chip`), `lesson.tsx` lesson parts, `lesson-frame.tsx` (exit + progress + bottom bar), `drill.tsx` practice screens, `step-motion.tsx` (drill transitions, default "Gợn nước"), `journey.tsx` + `journey-header.tsx` (maps), `fun.tsx` mascot/animations, `choice.tsx` |
 | `src/data/lessons.ts` | IELTS topics, questions, phrase bank, samples, Part 2 cards, path order |
 | `src/data/talk.ts` | Everyday conversation collocations: topics, lessons, scenes |
-| `src/lib` | `logic.ts` (pure: levels, bands, streak, Leitner, frame check), `offline.ts` (pure: phrase matching, offline feedback, joining sentences), `drill.ts` (pure: practice runs), `journey.ts` (pure: map layout), `store.ts` (zustand + AsyncStorage, incl. `aiConsent`), `voice.ts`, `motion.ts`, `types.ts` |
+| `src/lib` | `logic.ts` (pure: levels, bands, streak, Leitner, frame check), `offline.ts` (pure: phrase matching, offline feedback, joining sentences), `drill.ts` (pure: practice runs), `journey.ts` (pure: map layout), `store.ts` (zustand + AsyncStorage, incl. `aiConsent`), `persist.ts` (pure: saved-data version + migrations; bump `STORE_VERSION` and add a step whenever the saved shape changes), `voice.ts`, `motion.ts`, `types.ts` |
 | `src/services` | Outside world: `api/client.ts` (HTTP + timeout), `feedback.ts` (AI only with consent, else offline), `reports.ts` |
 | `src/config/app.ts` | `EXPO_PUBLIC_*` settings (API, privacy/terms URLs, support email). No secrets |
 | `server/` | TypeScript + Hono, layered: routes → controllers → services → domain; `providers/llm` (Claude), `repositories`, `middleware`, `main.ts` wires it. See [docs/architecture.md](docs/architecture.md) |
@@ -65,7 +65,7 @@ Vietnamese learners at listening/reading A2–B1 practise IELTS Speaking toward 
 
 ```bash
 npx expo start          # Expo Go on iPhone (same Wi-Fi), press w for web
-npm test                # 62 tests
+npm test                # 67 tests
 npm run typecheck
 npm run lint
 npm --prefix server run check   # backend typecheck + tests
@@ -79,6 +79,8 @@ Before saying a change is done: typecheck, lint and tests pass; for UI, check it
 Done and verified on web: learning features above; journey maps (IELTS mountain, conversation river) and the Giao tiếp tab with 12 lessons; light-only UI; collocation drill and one-screen lesson layout (branch `feat/collocation-practice-ux`: every lesson step and the Profile tab fit 375×812, chunks and freestyle, Part 1/3 and Part 2); rename to EngCollo; store config (`app.json`, `eas.json`); AI consent screen, privacy screen, in-app AI report; layered TypeScript backend with 14 tests; docs (architecture, store checklist, legal drafts).
 
 Not verified yet: real AI end to end (no Anthropic key yet), running on the owner's iPhone, any EAS build, haptics on device, reduced-motion behaviour, scrolling smoothness of the journey maps on a real phone.
+
+Architecture plan for commercial release (15/11/2026, details in `docs/architecture.md` "Lộ trình để thương mại hoá"): stay offline-first; before the first release add anonymous `userId`, a `progressRepository` layer, `shared/` types, stable lesson ids + `contentVersion`, CI + Sentry. Saved-data versioning is done (branch `chore/data-versioning`). After launch: Supabase auth/sync, RevenueCat, remote content.
 
 Next, roughly in order (one per session works best):
 1. Run on the owner's iPhone via Expo Go; fix what breaks.
