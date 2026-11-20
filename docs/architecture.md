@@ -131,7 +131,9 @@ Hướng giữ nguyên: **offline-first**. Phần học, chấm bài, luyện c�
    - Muốn đổi id: đổi trong dữ liệu, tăng `CONTENT_VERSION`, thêm cặp cũ → mới vào `CONTENT_CHANGES`. Lần mở app sau, `renameLessons` chuyển dấu xong bài, sổ tay, thẻ ôn sang id mới.
    - Sửa câu chữ (câu hỏi, bài mẫu, gợi ý) không cần làm gì.
    - Còn lại: id thẻ ôn có chứa nguyên văn cụm từ (`lessonId:phrase:<cụm>`), nên sửa chính tả một cụm sẽ tạo thẻ mới và thẻ cũ vẫn nằm đó. Nên xử lý khi chuyển nội dung lên server.
-6. CI (lint, typecheck, test mỗi lần push), Sentry bắt lỗi crash, kênh EAS Update.
+6. ✅ CI: `.github/workflows/ci.yml` chạy typecheck, lint, test của app và `server run check` mỗi lần push / PR (hai job riêng; job server không cài gói của app). `src/expo-types.d.ts` để bản checkout mới typecheck được mà không cần `expo start`.
+   ✅ Sentry đã gắn sẵn (`src/lib/monitoring.ts`) nhưng **tắt** cho tới khi có `EXPO_PUBLIC_SENTRY_DSN`, và luôn tắt khi dev. Không quay màn hình, không chụp ảnh, không gửi thông tin cá nhân hay `userId`, bỏ log console. Các bước bật: `docs/store-checklist.md`, mục "Báo lỗi crash (Sentry)".
+   ⬜ Kênh EAS Update: làm khi có bản build EAS đầu tiên.
 
 **Sau khi ra mắt:**
 

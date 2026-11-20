@@ -57,7 +57,9 @@ Vietnamese learners at listening/reading A2–B1 practise IELTS Speaking toward 
 | `src/lib` | `logic.ts` (pure: levels, bands, streak, Leitner, frame check), `offline.ts` (pure: phrase matching, offline feedback, joining sentences), `drill.ts` (pure: practice runs), `journey.ts` (pure: map layout), `progress.ts` (pure: `Progress` type + every change to it: lesson done, talk done, card rated, consent), `store.ts` (zustand API for screens; calls `progress.ts`, saves through `src/repositories`), `persist.ts` (pure: saved-data version + migrations; bump `STORE_VERSION` and add a step whenever the saved shape changes), `id.ts` (pure: anonymous `userId` per install, not sent anywhere yet), `voice.ts`, `motion.ts`, `types.ts` |
 | `src/repositories` | Where progress is kept: `ProgressRepository` interface + local (AsyncStorage) version; `index.ts` is the one place that picks it. Screens never import this |
 | `src/services` | Outside world: `api/client.ts` (HTTP + timeout), `feedback.ts` (AI only with consent, else offline), `reports.ts` |
-| `src/config/app.ts` | `EXPO_PUBLIC_*` settings (API, privacy/terms URLs, support email). No secrets |
+| `src/config/app.ts` | `EXPO_PUBLIC_*` settings (API, privacy/terms URLs, support email, Sentry DSN, app env). No secrets |
+| `src/lib/monitoring.ts` | Sentry crash reports: off without `EXPO_PUBLIC_SENTRY_DSN` and in dev; no replay/screenshots/PII/userId. Turning it on needs privacy declarations (`docs/store-checklist.md`) |
+| `.github/workflows/ci.yml` | CI on every push/PR: app typecheck + lint + test, server check (separate jobs) |
 | `shared/api.ts` | App ↔ API contract: paths, levels, bands, fix categories, limits, request/response types, `isFeedbackResponse`. No dependencies (not even Zod), so Metro and Node both load it; the server's Zod schemas and the app's types are compile-checked against it (`Expect<Same<…>>`). App imports `@shared/api`; pure files use `../../shared/api.ts`. Deploying the server needs `shared/` next to `server/` |
 | `server/` | TypeScript + Hono, layered: routes → controllers → services → domain; `providers/llm` (Claude), `repositories`, `middleware`, `main.ts` wires it. See [docs/architecture.md](docs/architecture.md) |
 | `tests/` | `node --test` on pure logic (imports `.ts` directly). Pure files (`logic.ts`, `offline.ts`, `drill.ts`, `lessons.ts`) import values from each other only with the explicit `.ts` extension (`allowImportingTsExtensions` is on) and never import React Native |
@@ -83,7 +85,7 @@ Done and verified on web: learning features above; journey maps (IELTS mountain,
 
 Not verified yet: real AI end to end (no Anthropic key yet), running on the owner's iPhone, any EAS build, haptics on device, reduced-motion behaviour, scrolling smoothness of the journey maps on a real phone.
 
-Architecture plan for commercial release (15/11/2026, details in `docs/architecture.md` "Lộ trình để thương mại hoá"): stay offline-first; before the first release add CI + Sentry. Done on branch `chore/data-versioning`: saved-data versioning, anonymous `userId`, progress repository layer, `shared/` contract, stable lesson ids + `CONTENT_VERSION`. After launch: Supabase auth/sync, RevenueCat, remote content.
+Architecture plan for commercial release (15/11/2026, details in `docs/architecture.md` "Lộ trình để thương mại hoá"): stay offline-first; before the first release: turn on Sentry once there is an account (steps in `docs/store-checklist.md`), EAS Update channel with the first EAS build. Done on branch `chore/data-versioning`: saved-data versioning, anonymous `userId`, progress repository layer, `shared/` contract, stable lesson ids + `CONTENT_VERSION`, CI, Sentry wired (off). After launch: Supabase auth/sync, RevenueCat, remote content.
 
 Next, roughly in order (one per session works best):
 1. Run on the owner's iPhone via Expo Go; fix what breaks.
