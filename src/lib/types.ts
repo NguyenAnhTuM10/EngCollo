@@ -121,6 +121,15 @@ export type Lesson = {
   questionVi: string;
   /** Idea prompts in Vietnamese. */
   hints: string[];
+  /** Live hints while recording (SPEAKING.md §3). */
+  guide: {
+    /** 3–4 open questions in Vietnamese that spark an idea (tray level 1, "Ý"). Each ends with "?". */
+    ideas: string[];
+    /** Frame for the reason (Part 1/3) or the feeling (Part 2), with "___" blanks. */
+    reason: string;
+    /** Frame that starts an example or a concrete detail, ending with "…". */
+    example: string;
+  };
   starter: string;
   /** Bank phrases (by `phrase`) that suit this question best. */
   focus: string[];

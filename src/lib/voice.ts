@@ -53,10 +53,19 @@ export type Heard = 'waiting' | 'silent' | 'sound' | 'words';
 
 const SILENCE_WARNING_MS = 5000;
 
+/** The message shown when the recogniser heard nothing for a while: the learner may simply not have spoken yet. */
+export const SILENCE_ERROR = ERRORS['no-speech'];
+
+/** iOS and Android report the input level roughly from -2 to 10; map it to 0–1 for a level bar. */
+export function normaliseLevel(value: number): number {
+  return Math.max(0, Math.min(1, (value + 2) / 12));
+}
+
 export function useDictation(onText: (text: string) => void) {
   const [listening, setListening] = useState(false);
   const [heard, setHeard] = useState<Heard>('waiting');
   const [error, setError] = useState<string | null>(null);
+  const [level, setLevel] = useState(0);
   const subs = useRef<Subscription[]>([]);
   const committed = useRef('');
   const onTextRef = useRef(onText);
@@ -82,6 +91,7 @@ export function useDictation(onText: (text: string) => void) {
     subs.current.forEach((s) => s.remove());
     subs.current = [];
     setListening(false);
+    setLevel(0);
   };
 
   useEffect(
@@ -129,6 +139,7 @@ export function useDictation(onText: (text: string) => void) {
       mod.addListener('soundstart', () => markHeard('sound')),
       mod.addListener('speechstart', () => markHeard('sound')),
       mod.addListener('volumechange', (event) => {
+        setLevel(normaliseLevel(event.value));
         if (event.value > 0) markHeard('sound');
       }),
       mod.addListener('nomatch', () =>
@@ -172,5 +183,15 @@ export function useDictation(onText: (text: string) => void) {
     }
   };
 
-  return { listening, heard, error, start, stop };
+  /** Drops the take: stops recognition and ignores any words still on their way. */
+  const abort = () => {
+    cleanup();
+    try {
+      lib?.ExpoSpeechRecognitionModule.abort();
+    } catch {
+      // Nothing to abort.
+    }
+  };
+
+  return { listening, heard, error, level, start, stop, abort };
 }

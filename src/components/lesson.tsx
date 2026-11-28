@@ -19,15 +19,17 @@ export function speak(text: string, rate = 0.95) {
   Speech.speak(text, { language: 'en-US', rate });
 }
 
-export function SpeakButton({ text, label = 'Nghe' }: { text: string; label?: string }) {
+export function SpeakButton({ text, label = 'Nghe', disabled = false }: { text: string; label?: string; disabled?: boolean }) {
   const theme = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${label}: ${text}`}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       onPress={() => speak(text)}
       hitSlop={8}
-      style={[styles.speak, { backgroundColor: theme.backgroundElement }]}>
+      style={[styles.speak, { backgroundColor: theme.backgroundElement, opacity: disabled ? 0.5 : 1 }]}>
       <Row style={styles.tight}>
         <Icon name="volume-high" size="sm" color="primary" />
         <T kind="small" color="primary" style={styles.bold}>

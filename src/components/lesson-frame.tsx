@@ -32,6 +32,7 @@ export function LessonFrame({
   error = null,
   footer,
   header = true,
+  fixed = false,
   children,
 }: {
   /** Omitted (conversation lessons): ✕ and a progress bar of `progress`. */
@@ -43,12 +44,15 @@ export function LessonFrame({
   error?: string | null;
   footer: ReactNode;
   header?: boolean;
+  /** The body fills the screen and does not scroll (the recording screen manages its own scrolling). */
+  fixed?: boolean;
   children: ReactNode;
 }) {
   const nav: LessonNav = navProp ?? { buttons: 'exit', progress };
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Screen
+        scroll={!fixed}
         footer={
           error || footer ? (
             <>

@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams, usePreventRemove } from 'expo-router';
 import * as Speech from 'expo-speech';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { DrillRun } from '@/components/drill';
@@ -8,10 +8,8 @@ import {
   AnswerInput,
   ChunkChecklist,
   ChunkPicker,
-  CueSummary,
   HelpLink,
   IdeasNotes,
-  IdeasPeek,
   MAX_CHOSEN,
   PathChoice,
   QuestionHelp,
@@ -20,6 +18,7 @@ import {
   type FreePath,
 } from '@/components/lesson';
 import { LessonFrame, type LessonNav } from '@/components/lesson-frame';
+import { RecordingScreen, type HintLog, type RecordingGuard } from '@/components/recording';
 import { ResultBody, SampleSheet } from '@/components/result';
 import { SpokenBody } from '@/components/spoken';
 import { Button, Card, Chip, Row, Screen, T, Tag } from '@/components/ui';
@@ -29,6 +28,7 @@ import { requestTurn } from '@/services/feedback';
 import { feel } from '@/lib/motion';
 import { CONNECTOR_CHOICES, drillItems, toDrillItem } from '@/lib/drill';
 import { compareTurns, suggestExtras } from '@/lib/extras';
+import { hintedPhrasesUsed } from '@/lib/hints';
 import { dayKey, nextStepBand, XP_LESSON_BONUS, XP_PER_STEP } from '@/lib/logic';
 import { connectorHint } from '@/lib/offline';
 import { questionSummary } from '@/lib/progress';
@@ -67,7 +67,16 @@ export default function LessonScreen() {
 }
 
 type Compare = ReturnType<typeof compareTurns>;
-type Shown = { transcript: string; correction: Correction; attempt: number; xp: number; compare: Compare | null };
+type Shown = {
+  transcript: string;
+  correction: Correction;
+  attempt: number;
+  xp: number;
+  compare: Compare | null;
+  /** Hints the learner opened while recording this turn, and the ones they only said after seeing them. */
+  hintsUsed: number;
+  hintPhrases: string[];
+};
 
 function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
   const level = useStore((s) => s.level);
@@ -151,7 +160,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
   };
 
   /** One step back: Học thêm → result; otherwise the previous step of the path, never inside the drill. */
-  const back = () => {
+  const goBack = () => {
     setError(null);
     if (isExtra(step)) return setStep(origin === 'spoken' ? 'spoken' : 'result');
     if (step === 'drill') return setStep('pick');
@@ -159,12 +168,22 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
     const prev = path[path.indexOf(step) - 1];
     if (prev) setStep(prev);
   };
+  // The recording screen can hold Back and ✕ (open hint tray, take in progress): it registers a guard here.
+  const guard = useRef<RecordingGuard | null>(null);
+  const back = () => {
+    if (step === 'question' && guard.current?.('back', goBack)) return;
+    goBack();
+  };
   // Android Back, the browser Back and the iOS swipe do the same as ‹; on mode and result they leave.
   const disablePrevention = usePreventRemove(step !== 'mode' && step !== 'result' && step !== 'spoken', () => back());
   /** ✕ = save and exit. Nothing is lost: the turn was saved when the result appeared. */
   const exit = () => {
-    disablePrevention();
-    router.back();
+    const leave = () => {
+      disablePrevention();
+      router.back();
+    };
+    if (step === 'question' && guard.current?.('exit', leave)) return;
+    leave();
   };
 
   /** Runs an AI turn, keeping the learner on the same screen with a friendly message if it fails. */
@@ -213,7 +232,8 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
   const link = connector && connectorChoices.includes(connector) ? connector : (builder?.connector ?? 'and');
 
   /** The turn is saved the moment the result appears, before anything is tapped (SPEAKING.md §2.1). */
-  const saveTurn = (n: number, transcript: string, correction: Correction, chosenNow: Collocation[], goal?: string) => {
+  const saveTurn = (n: number, transcript: string, correction: Correction, chosenNow: Collocation[], goal?: string, hints?: HintLog) => {
+    const hintsUsed = hints?.hintsUsed ?? 0;
     const turn: Turn = {
       date: dayKey(),
       mode,
@@ -224,7 +244,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
       nextStep: correction.nextStep,
       target: correction.target,
       fixes: correction.fixes,
-      hintsUsed: 0,
+      hintsUsed,
       ...(goal ? { goal } : {}),
     };
     recordTurn({ lessonId: lesson.id, question: lesson.question, targetBand, nextBand }, turn, chosenNow);
@@ -239,7 +259,15 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
             phrases: [...chosenItems.map((p) => p.phrase), ...known.map((c) => c.phrase)],
           })
         : null;
-    setLast({ transcript, correction, attempt: n, xp: n === 1 ? XP_LESSON_BONUS : XP_PER_STEP, compare });
+    setLast({
+      transcript,
+      correction,
+      attempt: n,
+      xp: n === 1 ? XP_LESSON_BONUS : XP_PER_STEP,
+      compare,
+      hintsUsed,
+      hintPhrases: hints ? hintedPhrasesUsed(hints.phrases, transcript) : [],
+    });
     feel('success');
   };
 
@@ -252,13 +280,13 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
           transcript: last.transcript,
           chosen: chosenItems.map((p) => p.phrase),
           correctionPhrases: known.map((c) => c.phrase),
-          hintPhrases: [],
+          hintPhrases: last.hintPhrases,
         })
       : null;
 
-  const submitAnswer = () =>
+  const submitAnswer = (spoken?: string, hints?: HintLog) =>
     run(async () => {
-      const text = answer.trim();
+      const text = (spoken ?? answer).trim();
       const fb = await requestTurn({
         ...common,
         kind: 'answer',
@@ -269,7 +297,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
         ...(mode === 'chunks' ? { chosenPhrases: chosen } : {}),
       });
       setFeedback(fb);
-      saveTurn(1, text, fb, chosenItems.map(asPicked));
+      saveTurn(1, text, fb, chosenItems.map(asPicked), undefined, hints);
       go('result', 0);
     });
 
@@ -303,19 +331,6 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
     <LessonFrame nav={navFor(step, fraction)} onBack={back} onExit={exit} xp={xpBurst} error={error} footer={footer}>
       {body}
     </LessonFrame>
-  );
-
-  const questionHeader = (
-    <>
-      <Tag label={`${unit.title} · Part ${lesson.part}${lesson.part === 2 ? ' · Cue card' : ''}`} />
-      <T kind="heading">{lesson.question}</T>
-      <Row style={styles.between}>
-        <T kind="small" color="textSecondary" style={styles.flex}>
-          {lesson.questionVi}
-        </T>
-        <SpeakButton text={lesson.question} label="Nghe câu hỏi" />
-      </Row>
-    </>
   );
 
   switch (step) {
@@ -395,6 +410,8 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
                 attempt: 1,
                 xp: 0,
                 compare: null,
+                hintsUsed: 0,
+                hintPhrases: [],
               });
               setAttempt(1);
               setRecall('');
@@ -465,24 +482,23 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
       );
 
     case 'question':
-      return frame(
-        <>
-          {questionHeader}
-          {lesson.bullets ? <CueSummary bullets={lesson.bullets} /> : null}
-          <IdeasPeek ideas={ideas} />
-          {mode === 'chunks' ? <ChunkChecklist phrases={chosen} text={answer} /> : null}
-          <AnswerInput
-            value={answer}
-            onChange={setAnswer}
-            placeholder={lesson.starter}
-            lines={lesson.part === 2 ? 5 : mode === 'chunks' ? 3 : 4}
-          />
-          <QuestionHelp lesson={lesson} phrases={unit.phrases} />
-        </>,
-        <>
-          <Button label="Gửi để chữa bài" onPress={submitAnswer} disabled={!answer.trim()} loading={busy} />
-          {mode === 'chunks' ? <Button label="Đổi cụm khác" variant="ghost" onPress={() => go('pick', 0)} /> : null}
-        </>,
+      return (
+        <RecordingScreen
+          frame={{ nav: navFor(step), onBack: back, onExit: exit, xp: xpBurst, error }}
+          lesson={lesson}
+          unit={unit}
+          level={level}
+          chosen={chosenItems.map((p) => p.phrase)}
+          chunks={mode === 'chunks'}
+          value={answer}
+          onChange={setAnswer}
+          ideasNote={ideas}
+          busy={busy}
+          onSubmit={submitAnswer}
+          onGuard={(g) => {
+            guard.current = g;
+          }}
+        />
       );
 
     case 'result': {
@@ -502,6 +518,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
           mode={mode}
           chosen={chosenItems.map((p) => p.phrase)}
           stuck={extras?.stuck ?? []}
+          hintsUsed={last.hintsUsed}
           canPractice={practised.length > 0}
           onPractice={() => {
             setOrigin('result');

@@ -84,7 +84,7 @@ export function Screen({
   footer?: ReactNode;
 }) {
   const theme = useTheme();
-  const body = <View style={styles.content}>{children}</View>;
+  const body = <View style={[styles.content, !scroll && styles.bodyFill]}>{children}</View>;
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: theme.background }]} edges={['top', 'left', 'right']}>
       {scroll ? (
@@ -302,6 +302,7 @@ export function Row({ children, style }: { children: ReactNode; style?: StylePro
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   scroll: { flexGrow: 1, alignItems: 'center' },
+  bodyFill: { flex: 1, minHeight: 0 },
   content: {
     width: '100%',
     maxWidth: MaxContentWidth,
