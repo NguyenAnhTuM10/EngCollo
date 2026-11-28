@@ -9,7 +9,7 @@ import { dayKey, type Band, type Level } from './logic';
 import { migratePersisted, STORE_VERSION, withDefaults } from './persist';
 import * as progress from './progress';
 import type { AiConsent, Progress } from './progress';
-import type { Collocation, Note } from './types';
+import type { Collocation, Note, Turn } from './types';
 
 export { CONSENT_VERSION, type AiConsent } from './progress';
 
@@ -26,9 +26,13 @@ type Actions = {
   setTargetBand: (band: Band) => void;
   setWeeklyGoal: (goal: number) => void;
   addXp: (amount: number) => void;
-  completeLesson: (note: Note) => void;
   /** A conversation lesson is done: its phrases become review cards. */
   completeTalk: (lessonId: string, phrases: Collocation[]) => void;
+  /** A speaking turn is done (result screen shown): see `progress.recordTurn`. */
+  recordTurn: (lesson: progress.TurnLesson, turn: Turn, chosen: Collocation[]) => void;
+  savePhrase: (lessonId: string, phrase: Collocation) => void;
+  finishDrill: (lessonId: string, pattern: Note['pattern']) => void;
+  pickPhrases: (lessonId: string, phrases: string[]) => void;
   rateCard: (id: string, remembered: boolean) => void;
   reset: () => void;
 };
@@ -66,8 +70,11 @@ export const useStore = create<State & Actions>()(
       setTargetBand: (targetBand) => set({ targetBand }),
       setWeeklyGoal: (weeklyGoal) => set({ weeklyGoal }),
       addXp: (amount) => set((s) => ({ xp: s.xp + amount })),
-      completeLesson: (note) => set((s) => progress.completeLesson(s, note, dayKey())),
       completeTalk: (lessonId, phrases) => set((s) => progress.completeTalk(s, lessonId, phrases, dayKey())),
+      recordTurn: (lesson, turn, chosen) => set((s) => progress.recordTurn(s, lesson, turn, chosen, dayKey())),
+      savePhrase: (lessonId, phrase) => set((s) => progress.savePhrase(s, lessonId, phrase, dayKey())),
+      finishDrill: (lessonId, pattern) => set((s) => progress.finishDrill(s, lessonId, pattern, dayKey())),
+      pickPhrases: (lessonId, phrases) => set((s) => progress.pickPhrases(s, lessonId, phrases)),
       rateCard: (id, remembered) => set((s) => progress.rateCard(s, id, remembered, dayKey())),
       // "Xoá dữ liệu" also forgets the id: the phone starts as a new, unlinked learner.
       reset: () => set({ ...progress.newProgress(newUserId(), CONTENT_VERSION), hydrated: true }),

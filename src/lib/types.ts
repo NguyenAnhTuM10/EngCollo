@@ -151,6 +151,25 @@ export type Note = {
   fixes: Fix[];
 };
 
+/** One speaking turn on a question, saved the moment the result screen (K-01) appears. */
+export type Turn = {
+  date: string; // dayKey()
+  mode: LessonMode;
+  /** 1 = a new turn; 2–3 = "Nói lại" (say it again with a goal). */
+  attempt: number;
+  /** What the learner said or typed. */
+  transcript: string;
+  source: Correction['source'];
+  natural: string;
+  nextStep: string;
+  target: string;
+  fixes: Fix[];
+  /** Always 0 until live hints exist (plan item G3). */
+  hintsUsed: number;
+  /** The goal shown for a "Nói lại" turn. */
+  goal?: string;
+};
+
 export type ReviewCard = {
   id: string;
   lessonId: string;
