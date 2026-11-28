@@ -357,7 +357,7 @@ export function Versions({
 }
 
 /** Lets the learner flag an AI answer as wrong or inappropriate, right where it appears. */
-function ReportAi({ lessonId, kind, aiText }: { lessonId: string; kind: TurnRequest['kind']; aiText: string }) {
+export function ReportAi({ lessonId, kind, aiText }: { lessonId: string; kind: TurnRequest['kind']; aiText: string }) {
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
 
@@ -510,12 +510,12 @@ export function FrameCheck({ parts }: { parts: FramePart[] }) {
 }
 
 /**
- * Help shown before the learner answers: idea prompts, phrases that suit this question and model
- * answers. Everything opens in a bottom sheet, so trying first stays the default and the answer
+ * Help shown before the learner answers: idea prompts and phrases that suit this question (no model
+ * answers before speaking: SPEAKING.md §2). Everything opens in a bottom sheet, so trying first stays the default and the answer
  * box never moves.
  */
-export function QuestionHelp({ lesson, phrases, band }: { lesson: Lesson; phrases: BankPhrase[]; band: Band }) {
-  const [open, setOpen] = useState<'ideas' | 'sample' | null>(null);
+export function QuestionHelp({ lesson, phrases }: { lesson: Lesson; phrases: BankPhrase[] }) {
+  const [open, setOpen] = useState<'ideas' | null>(null);
   const focus = lesson.focus
     .map((name) => phrases.find((p) => p.phrase === name))
     .filter((p): p is BankPhrase => Boolean(p));
@@ -525,7 +525,6 @@ export function QuestionHelp({ lesson, phrases, band }: { lesson: Lesson; phrase
     <>
       <Row style={styles.wrap}>
         <HelpChip icon="lightbulb-on-outline" label="Gợi ý ý tưởng" onPress={() => setOpen('ideas')} />
-        <HelpChip icon="book-open-variant" label="Xem bài mẫu" onPress={() => setOpen('sample')} />
       </Row>
 
       <Sheet open={open === 'ideas'} title="Gợi ý ý tưởng" onClose={close}>
@@ -552,28 +551,6 @@ export function QuestionHelp({ lesson, phrases, band }: { lesson: Lesson; phrase
             ? 'Chỉ dùng cụm nào hợp với câu chuyện của bạn thôi nhé.'
             : 'Trả lời 2–3 câu bằng vốn tiếng Anh hiện tại là đủ. Chỉ dùng cụm nào hợp với ý của bạn.'}
         </T>
-      </Sheet>
-
-      <Sheet open={open === 'sample'} title="Bài mẫu" onClose={close}>
-        <T kind="small" color="textSecondary">
-          Đọc để lấy ý, rồi trả lời theo cách của bạn. Không cần giống bài mẫu.
-        </T>
-        <Card>
-          <Row style={styles.between}>
-            <Tag label="Mẫu dễ · khoảng 5.5" tone="success" />
-            <SpeakButton text={lesson.sample.simple} />
-          </Row>
-          <T>{lesson.sample.simple}</T>
-        </Card>
-        {band >= 6 ? (
-          <Card>
-            <Row style={styles.between}>
-              <Tag label="Mẫu nâng cao · khoảng 7.0" />
-              <SpeakButton text={lesson.sample.strong} />
-            </Row>
-            <T>{lesson.sample.strong}</T>
-          </Card>
-        ) : null}
       </Sheet>
     </>
   );

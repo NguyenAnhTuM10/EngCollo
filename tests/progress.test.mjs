@@ -1,30 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { completeLesson, completeTalk, newProgress, rateCard } from '../src/lib/progress.ts';
+import { completeTalk, newProgress, rateCard } from '../src/lib/progress.ts';
 import { createLocalProgressRepository, PROGRESS_KEY } from '../src/repositories/progress.repository.ts';
 
 const phrase = (p) => ({ phrase: p, meaning: `nghĩa ${p}`, example: `I ${p}.`, variations: [] });
-const note = (lessonId, phrases, fixes = []) => ({ lessonId, collocations: phrases.map(phrase), fixes });
-
-test('finishing a lesson saves the note, marks the day, adds cards and XP', () => {
-  const p = newProgress('id');
-  const out = completeLesson(p, note('l1', ['make friends'], [{ wrong: 'make a party', right: 'have a party', why: 'x' }]), '2026-11-15');
-  assert.equal(out.completed.l1, '2026-11-15');
-  assert.deepEqual(out.activeDays, ['2026-11-15']);
-  assert.deepEqual(out.cards.map((c) => c.id), ['l1:phrase:make friends', 'l1:fix:make a party']);
-  assert.ok(out.xp > p.xp);
-});
-
-test('redoing a lesson keeps the progress of cards already in the deck', () => {
-  let p = { ...newProgress('id'), ...completeLesson(newProgress('id'), note('l1', ['make friends']), '2026-11-15') };
-  p = { ...p, ...rateCard(p, 'l1:phrase:make friends', true, '2026-11-15') };
-  const box = p.cards[0].box;
-  p = { ...p, ...completeLesson(p, note('l1', ['make friends', 'catch up']), '2026-11-16') };
-  assert.equal(p.cards.length, 2);
-  assert.equal(p.cards[0].box, box);
-  assert.deepEqual(p.activeDays, ['2026-11-15', '2026-11-16']);
-});
 
 test('a conversation lesson adds its phrases once', () => {
   const p = newProgress('id');
@@ -53,4 +33,90 @@ test('local repository saves, clears, and survives corrupt data', async () => {
   assert.equal((await repo.load()).state.userId, 'id');
   await repo.clear();
   assert.equal(await repo.load(), null);
+});
+
+// ---- speaking turns ----
+import { finishDrill, isPhraseSaved, pickPhrases, recordTurn, savePhrase } from '../src/lib/progress.ts';
+import { XP_LESSON_BONUS, XP_PER_STEP } from '../src/lib/logic.ts';
+
+const lesson = { lessonId: 'l1', question: 'Q?', targetBand: 6.5, nextBand: 6 };
+const turn = (attempt, extra = {}) => ({
+  date: '2026-11-15',
+  mode: 'free',
+  attempt,
+  transcript: 'I said it',
+  source: 'ai',
+  natural: 'nat',
+  nextStep: 'next',
+  target: 'tg',
+  fixes: [{ wrong: 'study good', right: 'do well at school', why: 'x' }],
+  hintsUsed: 0,
+  ...extra,
+});
+const apply = (p, change) => ({ ...p, ...change });
+
+test('first turn: XP, done day, fix and chosen cards, no card for answer phrases', () => {
+  const p = newProgress('id');
+  const out = apply(p, recordTurn(p, lesson, turn(1), [phrase('make friends')], '2026-11-15'));
+  assert.equal(out.xp, XP_LESSON_BONUS);
+  assert.equal(out.completed.l1, '2026-11-15');
+  assert.deepEqual(out.activeDays, ['2026-11-15']);
+  assert.deepEqual(out.cards.map((c) => c.id), ['l1:phrase:make friends', 'l1:fix:study good']);
+  assert.equal(out.turns.l1.length, 1);
+  assert.deepEqual(out.notes.l1.collocations.map((c) => c.phrase), ['make friends']);
+  assert.equal(out.notes.l1.pattern, null);
+  assert.deepEqual(out.extras, {});
+});
+
+test('second turn keeps the first day, adds step XP, counts the retry, keeps card boxes', () => {
+  let p = newProgress('id');
+  p = apply(p, recordTurn(p, lesson, turn(1), [phrase('make friends')], '2026-11-15'));
+  p = apply(p, rateCard(p, 'l1:phrase:make friends', true, '2026-11-15'));
+  const box = p.cards[0].box;
+  const xp = p.xp;
+  p = apply(p, recordTurn(p, lesson, turn(2, { goal: 'g' }), [phrase('make friends')], '2026-11-16'));
+  assert.equal(p.completed.l1, '2026-11-15');
+  assert.equal(p.xp, xp + XP_PER_STEP);
+  assert.equal(p.extras.l1.retry, 1);
+  assert.equal(p.cards.length, 2);
+  assert.equal(p.cards[0].box, box);
+  assert.equal(p.notes.l1.collocations.length, 1);
+  assert.equal(p.notes.l1.fixes.length, 1);
+});
+
+test('only the latest 20 turns are kept', () => {
+  let p = newProgress('id');
+  for (let i = 0; i < 25; i++) p = apply(p, recordTurn(p, lesson, turn(1, { transcript: `t${i}` }), [], '2026-11-15'));
+  assert.equal(p.turns.l1.length, 20);
+  assert.equal(p.turns.l1[0].transcript, 't5');
+  assert.equal(p.turns.l1[19].transcript, 't24');
+});
+
+test('savePhrase twice gives one card and one note entry; isPhraseSaved follows', () => {
+  let p = newProgress('id');
+  p = apply(p, recordTurn(p, lesson, turn(1, { fixes: [] }), [], '2026-11-15'));
+  assert.equal(isPhraseSaved(p, 'l1', 'do well at school'), false);
+  p = apply(p, savePhrase(p, 'l1', phrase('do well at school'), '2026-11-15'));
+  p = apply(p, savePhrase(p, 'l1', phrase('do well at school'), '2026-11-15'));
+  assert.equal(isPhraseSaved(p, 'l1', 'do well at school'), true);
+  assert.equal(p.cards.length, 1);
+  assert.equal(p.notes.l1.collocations.length, 1);
+});
+
+test('finishDrill counts runs, marks the day and keeps a built pattern', () => {
+  let p = newProgress('id');
+  p = apply(p, recordTurn(p, lesson, turn(1), [], '2026-11-15'));
+  p = apply(p, finishDrill(p, 'l1', null, '2026-11-16'));
+  assert.equal(p.extras.l1.drill, 1);
+  assert.equal(p.notes.l1.pattern, null);
+  assert.deepEqual(p.activeDays, ['2026-11-15', '2026-11-16']);
+  const pattern = { connector: 'because', sentence: 'A because B.' };
+  p = apply(p, finishDrill(p, 'l1', pattern, '2026-11-16'));
+  assert.equal(p.extras.l1.drill, 2);
+  assert.deepEqual(p.notes.l1.pattern, pattern);
+});
+
+test('pickPhrases saves the chosen phrases per lesson', () => {
+  const p = newProgress('id');
+  assert.deepEqual(pickPhrases(p, 'l1', ['a', 'b']).picked, { l1: ['a', 'b'] });
 });

@@ -136,3 +136,25 @@ test('the simple Part 2 sample is long enough for an A2 learner', async () => {
     assert.ok(checkFrame(card.sample.simple, 2, 'l4').every((p) => p.done), card.id);
   }
 });
+
+// ---- highlightSegments (result screen K-01, example E6) ----
+import { highlightSegments } from '../src/lib/offline.ts';
+
+test('E6: the phrase is highlighted as the learner said it, the rest stays plain', () => {
+  const text = 'I rarely buy gifts for my parents. I think doing well at school is the best gift for them.';
+  const segs = highlightSegments(text, ['do well at school', 'make someone proud']);
+  assert.deepEqual(segs.filter((s) => s.phrase), [{ text: 'doing well at school', phrase: 'do well at school' }]);
+  assert.equal(segs.map((s) => s.text).join(''), text);
+});
+
+test('highlightSegments: no match gives one plain segment', () => {
+  assert.deepEqual(highlightSegments('Hello there.', ['make friends']), [{ text: 'Hello there.' }]);
+  assert.deepEqual(highlightSegments('', ['x']), []);
+});
+
+test('highlightSegments: two phrases in one text, in order', () => {
+  const text = 'I try to do well at school because I want to make my parents proud.';
+  const segs = highlightSegments(text, ['make someone proud', 'do well at school']);
+  assert.deepEqual(segs.filter((s) => s.phrase).map((s) => s.phrase), ['do well at school', 'make someone proud']);
+  assert.equal(segs.map((s) => s.text).join(''), text);
+});

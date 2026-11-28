@@ -13,6 +13,9 @@ const defaults = {
   aiConsent: null,
 };
 
+// Fields added by the 1 → 2 step; the older tests below do not care about them.
+const withoutV2 = ({ turns: _t, extras: _e, picked: _p, ...rest }) => rest;
+
 test('data saved before versioning (v0) keeps all progress', () => {
   const v0 = {
     onboarded: true,
@@ -23,7 +26,7 @@ test('data saved before versioning (v0) keeps all progress', () => {
     cards: [{ id: 'a', box: 2 }],
     aiConsent: { status: 'granted', at: '2026-11-14T00:00:00Z', version: 1 },
   };
-  assert.deepEqual(migratePersisted(v0, 0, defaults), v0);
+  assert.deepEqual(withoutV2(migratePersisted(v0, 0, defaults)), v0);
 });
 
 test('fields added in a later build get their defaults', () => {
@@ -43,12 +46,34 @@ test('broken fields fall back to defaults instead of crashing the app', () => {
 });
 
 test('nothing saved, or garbage, gives a fresh state', () => {
-  assert.deepEqual(migratePersisted(undefined, 0, defaults), defaults);
-  assert.deepEqual(migratePersisted('oops', 0, defaults), defaults);
+  assert.deepEqual(withoutV2(migratePersisted(undefined, 0, defaults)), defaults);
+  assert.deepEqual(withoutV2(migratePersisted('oops', 0, defaults)), defaults);
 });
 
 test('fields from a newer build survive a rollback', () => {
   const out = migratePersisted({ xp: 5, userId: 'u1' }, STORE_VERSION + 1, defaults);
   assert.equal(out.userId, 'u1');
   assert.equal(out.xp, 5);
+});
+
+test('v1 notes become v2 turns; extras and picked start empty', () => {
+  const note = (n) => ({ lessonId: n, mode: 'chunks', date: '2026-11-14', natural: 'nat', nextStep: 'ns', target: 'tg', source: 'ai', fixes: [{ wrong: 'a', right: 'b', why: 'c' }] });
+  const old = { notes: { a: note('a'), b: { lessonId: 'b', date: '2026-11-15', natural: 'n2', target: 't2', fixes: [] } } };
+  const out = migratePersisted(old, 1, { notes: {}, turns: {}, extras: {}, picked: {} });
+  assert.equal(STORE_VERSION, 2);
+  assert.deepEqual(Object.keys(out.turns), ['a', 'b']);
+  assert.deepEqual(out.turns.a, [
+    { date: '2026-11-14', mode: 'chunks', attempt: 1, transcript: '', source: 'ai', natural: 'nat', nextStep: 'ns', target: 'tg', fixes: old.notes.a.fixes, hintsUsed: 0 },
+  ]);
+  assert.deepEqual(out.turns.b[0], { date: '2026-11-15', mode: 'free', attempt: 1, transcript: '', source: 'sample', natural: 'n2', nextStep: 't2', target: 't2', fixes: [], hintsUsed: 0 });
+  assert.deepEqual(out.extras, {});
+  assert.deepEqual(out.picked, {});
+});
+
+test('broken v1 data migrates to v2 without throwing', () => {
+  const d = { notes: {}, turns: {}, extras: {}, picked: {} };
+  assert.deepEqual(migratePersisted({ notes: 'x' }, 1, d).turns, {});
+  const out = migratePersisted({ notes: { a: { lessonId: 'a' }, b: null } }, 1, d);
+  assert.deepEqual(Object.keys(out.turns), ['a']);
+  assert.deepEqual(out.turns.a[0].fixes, []);
 });

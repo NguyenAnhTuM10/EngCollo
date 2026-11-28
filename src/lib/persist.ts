@@ -7,7 +7,7 @@
  */
 
 /** Version written next to the saved data. Builds before 1 saved without a version (zustand reads 0). */
-export const STORE_VERSION = 1;
+export const STORE_VERSION = 2;
 
 type Data = Record<string, unknown>;
 type Step = (state: Data) => Data;
@@ -16,6 +16,36 @@ type Step = (state: Data) => Data;
 const STEPS: Record<number, Step> = {
   // 0 → 1: same shape, versioning only starts here. Gaps are filled by withDefaults.
   0: (s) => s,
+  // 1 → 2: speaking turns. Every notebook entry becomes one turn (no transcript was kept before).
+  1: (s) => {
+    const notes = kind(s.notes) === 'object' ? (s.notes as Record<string, unknown>) : {};
+    const turns: Record<string, unknown[]> = {};
+    for (const [id, raw] of Object.entries(notes)) {
+      if (kind(raw) !== 'object') continue;
+      const n = raw as Record<string, unknown>;
+      const target = typeof n.target === 'string' ? n.target : '';
+      turns[id] = [
+        {
+          date: typeof n.date === 'string' ? n.date : '',
+          mode: n.mode === 'chunks' ? 'chunks' : 'free',
+          attempt: 1,
+          transcript: '',
+          source: n.source === 'ai' ? 'ai' : 'sample',
+          natural: typeof n.natural === 'string' ? n.natural : '',
+          nextStep: typeof n.nextStep === 'string' ? n.nextStep : target,
+          target,
+          fixes: Array.isArray(n.fixes) ? n.fixes : [],
+          hintsUsed: 0,
+        },
+      ];
+    }
+    return {
+      ...s,
+      turns: kind(s.turns) === 'object' ? s.turns : turns,
+      extras: kind(s.extras) === 'object' ? s.extras : {},
+      picked: kind(s.picked) === 'object' ? s.picked : {},
+    };
+  },
 };
 
 function kind(v: unknown): string {

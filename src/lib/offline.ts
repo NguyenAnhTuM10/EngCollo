@@ -128,6 +128,28 @@ export function usesPhrase(text: string, phrase: string): boolean {
   return phraseSpan(text, phrase) !== null;
 }
 
+/**
+ * Splits `text` into plain and highlighted pieces: each phrase found in the text (as the learner may
+ * say it: "doing well at school" for "do well at school") becomes a piece with `phrase` set.
+ * The pieces joined give back `text`. Overlapping matches keep the earlier one.
+ */
+export function highlightSegments(text: string, phrases: string[]): { text: string; phrase?: string }[] {
+  const spans = phrases
+    .map((phrase) => ({ phrase, span: phraseSpan(text, phrase) }))
+    .flatMap((m) => (m.span ? [{ phrase: m.phrase, ...m.span }] : []))
+    .sort((a, b) => a.start - b.start);
+  const out: { text: string; phrase?: string }[] = [];
+  let at = 0;
+  for (const s of spans) {
+    if (s.start < at) continue;
+    if (s.start > at) out.push({ text: text.slice(at, s.start) });
+    out.push({ text: text.slice(s.start, s.end), phrase: s.phrase });
+    at = s.end;
+  }
+  if (at < text.length) out.push({ text: text.slice(at) });
+  return out;
+}
+
 type Match = { item: BankPhrase; fromYou?: string };
 
 /**

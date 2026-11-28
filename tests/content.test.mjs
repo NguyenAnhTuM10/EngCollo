@@ -8,7 +8,7 @@ import {
   lessonRenamesSince,
   TALK_LESSON_IDS,
 } from '../src/data/content.ts';
-import { completeLesson, completeTalk, newProgress, renameLessons } from '../src/lib/progress.ts';
+import { completeTalk, recordTurn, newProgress, renameLessons } from '../src/lib/progress.ts';
 
 /**
  * Every lesson id ever shipped. Learners' progress is stored under these, so:
@@ -65,7 +65,8 @@ const phrase = (p) => ({ phrase: p, meaning: 'm', example: 'e', variations: [] }
 
 test('renaming a lesson keeps its done mark, notebook entry and review cards', () => {
   let p = newProgress('id');
-  p = { ...p, ...completeLesson(p, { lessonId: 'edu-1', collocations: [phrase('learn by doing')], fixes: [] }, '2026-11-15') };
+  const turn = { date: '2026-11-15', mode: 'free', attempt: 1, transcript: 't', source: 'ai', natural: 'n', nextStep: 'n', target: 'n', fixes: [], hintsUsed: 0 };
+  p = { ...p, ...recordTurn(p, { lessonId: 'edu-1', question: 'q', targetBand: 6.5, nextBand: 6 }, turn, [phrase('learn by doing')], '2026-11-15') };
   p = { ...p, ...completeTalk(p, 'food-1', [phrase('grab a bite')], '2026-11-15') };
   const out = renameLessons(p, { 'edu-1': 'edu-learn', 'food-1': 'food-a' });
   assert.deepEqual(Object.keys(out.completed), ['edu-learn']);
@@ -85,4 +86,12 @@ test('a card already under the new id is not duplicated; "edu-1" never touches "
 test('no renames leaves progress untouched', () => {
   const p = newProgress('id');
   assert.equal(renameLessons(p, {}), p);
+});
+
+test('renaming a lesson also moves turns, extras and picked', () => {
+  const p = { ...newProgress('id'), turns: { 'edu-1': [{ attempt: 1 }] }, extras: { 'edu-1': { retry: 1, drill: 2 } }, picked: { 'edu-1': ['a'] } };
+  const out = renameLessons(p, { 'edu-1': 'edu-learn' });
+  assert.deepEqual(Object.keys(out.turns), ['edu-learn']);
+  assert.deepEqual(out.extras['edu-learn'], { retry: 1, drill: 2 });
+  assert.deepEqual(out.picked, { 'edu-learn': ['a'] });
 });

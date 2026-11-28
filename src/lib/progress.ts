@@ -5,8 +5,11 @@
  * Keeping the rules here means they are tested with node --test and the server can reuse them
  * when progress is synced.
  */
-import { nextBox, nextDue, suggestTarget, XP_LESSON_BONUS, type Band, type Level } from './logic.ts';
-import type { Collocation, Note, ReviewCard } from './types';
+import { nextBox, nextDue, suggestTarget, XP_LESSON_BONUS, XP_PER_STEP, type Band, type Level } from './logic.ts';
+import type { Collocation, Note, ReviewCard, Turn } from './types';
+
+/** Most speaking turns kept per lesson. */
+export const MAX_TURNS = 20;
 
 export const CONSENT_VERSION = 1;
 export type AiConsent = { status: 'granted' | 'declined'; at: string; version: number };
@@ -28,6 +31,12 @@ export type Progress = {
   cards: ReviewCard[];
   /** Conversation lessons (tab "Giao tiếp") finished, by lesson id → day. */
   talkDone: Record<string, string>;
+  /** Speaking turns by lesson id, oldest first (latest `MAX_TURNS` kept). */
+  turns: Record<string, Turn[]>;
+  /** How many times each "Học thêm" part was finished, by lesson id. */
+  extras: Record<string, { retry: number; drill: number }>;
+  /** Phrases chosen in chunks mode before speaking, by lesson id. */
+  picked: Record<string, string[]>;
   /**
    * Explicit permission to send the learner's answers to the AI service (Apple guideline 5.1.2(i)).
    * null = not asked yet. Without "granted", lessons run offline and nothing leaves the phone.
@@ -49,6 +58,9 @@ export function newProgress(userId: string, contentVersion = 1): Progress {
     notes: {},
     cards: [],
     talkDone: {},
+    turns: {},
+    extras: {},
+    picked: {},
     aiConsent: null,
   };
 }
@@ -70,20 +82,6 @@ export function phraseCards(lessonId: string, collocations: Collocation[], today
   }));
 }
 
-export function cardsFromNote(note: Note, today: string): ReviewCard[] {
-  const fixCards = note.fixes.map<ReviewCard>((f) => ({
-    id: `${note.lessonId}:fix:${f.wrong}`,
-    lessonId: note.lessonId,
-    kind: 'fix',
-    front: f.wrong,
-    back: f.right,
-    extra: [f.why],
-    box: 1,
-    due: today,
-  }));
-  return [...phraseCards(note.lessonId, note.collocations, today), ...fixCards];
-}
-
 /** New cards only: a card the learner already has keeps its box and due day. */
 function addCards(cards: ReviewCard[], fresh: ReviewCard[]): ReviewCard[] {
   const known = new Set(cards.map((c) => c.id));
@@ -92,18 +90,102 @@ function addCards(cards: ReviewCard[], fresh: ReviewCard[]): ReviewCard[] {
 
 type Change<K extends keyof Progress> = Pick<Progress, K>;
 
-export function completeLesson(
-  p: Change<'notes' | 'completed' | 'activeDays' | 'cards' | 'xp'>,
-  note: Note,
-  today: string,
-): Change<'notes' | 'completed' | 'activeDays' | 'cards' | 'xp'> {
-  return {
-    notes: { ...p.notes, [note.lessonId]: note },
-    completed: { ...p.completed, [note.lessonId]: today },
-    activeDays: withDay(p.activeDays, today),
-    cards: addCards(p.cards, cardsFromNote(note, today)),
-    xp: p.xp + XP_LESSON_BONUS,
+export type TurnLesson = { lessonId: string; question: string; targetBand: Band; nextBand: number };
+
+const fixCards = (lessonId: string, fixes: Note['fixes'], today: string): ReviewCard[] =>
+  fixes.map<ReviewCard>((f) => ({
+    id: `${lessonId}:fix:${f.wrong}`,
+    lessonId,
+    kind: 'fix',
+    front: f.wrong,
+    back: f.right,
+    extra: [f.why],
+    box: 1,
+    due: today,
+  }));
+
+const uniqueBy = <T>(items: T[], key: (t: T) => string): T[] => {
+  const seen = new Set<string>();
+  return items.filter((i) => {
+    const k = key(i);
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+};
+
+type TurnChange = Change<'turns' | 'notes' | 'completed' | 'activeDays' | 'cards' | 'xp' | 'extras'>;
+
+/**
+ * A speaking turn is finished (result screen K-01 shows): saves it, the notebook entry, review cards
+ * for the fixes and the chosen phrases, XP and the active day. Phrases drawn from the answer are saved
+ * one by one by the learner (`savePhrase`).
+ */
+export function recordTurn(p: TurnChange, lesson: TurnLesson, turn: Turn, chosen: Collocation[], today: string): TurnChange {
+  const { lessonId } = lesson;
+  const before = p.notes[lessonId];
+  const note: Note = {
+    lessonId,
+    mode: turn.mode,
+    date: turn.date,
+    question: lesson.question,
+    targetBand: lesson.targetBand,
+    nextBand: lesson.nextBand,
+    source: turn.source,
+    natural: turn.natural,
+    nextStep: turn.nextStep,
+    target: turn.target,
+    collocations: uniqueBy([...(before?.collocations ?? []), ...chosen], (c) => c.phrase),
+    pattern: before?.pattern ?? null,
+    fixes: uniqueBy([...turn.fixes, ...(before?.fixes ?? [])], (f) => f.wrong),
   };
+  const retry = turn.attempt >= 2;
+  const counts = p.extras[lessonId] ?? { retry: 0, drill: 0 };
+  return {
+    turns: { ...p.turns, [lessonId]: [...(p.turns[lessonId] ?? []), turn].slice(-MAX_TURNS) },
+    notes: { ...p.notes, [lessonId]: note },
+    completed: { ...p.completed, [lessonId]: p.completed[lessonId] ?? today },
+    activeDays: withDay(p.activeDays, today),
+    cards: addCards(p.cards, [...phraseCards(lessonId, chosen, today), ...fixCards(lessonId, turn.fixes, today)]),
+    xp: p.xp + (retry ? XP_PER_STEP : XP_LESSON_BONUS),
+    extras: retry ? { ...p.extras, [lessonId]: { ...counts, retry: counts.retry + 1 } } : p.extras,
+  };
+}
+
+/** The learner saves one phrase from the result screen: notebook entry and review card, once. */
+export function savePhrase(p: Change<'notes' | 'cards'>, lessonId: string, phrase: Collocation, today: string): Change<'notes' | 'cards'> {
+  const note = p.notes[lessonId];
+  return {
+    notes: note
+      ? { ...p.notes, [lessonId]: { ...note, collocations: uniqueBy([...note.collocations, phrase], (c) => c.phrase) } }
+      : p.notes,
+    cards: addCards(p.cards, phraseCards(lessonId, [phrase], today)),
+  };
+}
+
+export function isPhraseSaved(p: Pick<Progress, 'cards'>, lessonId: string, phrase: string): boolean {
+  const id = `${lessonId}:phrase:${phrase}`;
+  return p.cards.some((c) => c.id === id);
+}
+
+/** A "Luyện kỹ cụm" run is finished; a sentence built there is kept as the note's pattern. */
+export function finishDrill(
+  p: Change<'extras' | 'activeDays' | 'notes'>,
+  lessonId: string,
+  pattern: Note['pattern'],
+  today: string,
+): Change<'extras' | 'activeDays' | 'notes'> {
+  const counts = p.extras[lessonId] ?? { retry: 0, drill: 0 };
+  const note = p.notes[lessonId];
+  return {
+    extras: { ...p.extras, [lessonId]: { ...counts, drill: counts.drill + 1 } },
+    activeDays: withDay(p.activeDays, today),
+    notes: pattern && note ? { ...p.notes, [lessonId]: { ...note, pattern } } : p.notes,
+  };
+}
+
+export function pickPhrases(p: Change<'picked'>, lessonId: string, phrases: string[]): Change<'picked'> {
+  return { picked: { ...p.picked, [lessonId]: phrases } };
 }
 
 export function completeTalk(
@@ -143,7 +225,7 @@ const renameKeys = <V>(record: Record<string, V>, renames: Record<string, string
  * Moves saved progress to renamed lesson ids (`data/content.ts`): done marks, notebook entries and
  * review cards keep their history. A card that already exists under the new id is not duplicated.
  */
-export function renameLessons<P extends Pick<Progress, 'completed' | 'talkDone' | 'notes' | 'cards'>>(
+export function renameLessons<P extends Pick<Progress, 'completed' | 'talkDone' | 'notes' | 'cards' | 'turns' | 'extras' | 'picked'>>(
   p: P,
   renames: Record<string, string>,
 ): P {
@@ -163,7 +245,16 @@ export function renameLessons<P extends Pick<Progress, 'completed' | 'talkDone' 
     seen.add(moved.id);
     cards.push(moved);
   }
-  return { ...p, completed: renameKeys(p.completed, renames), talkDone: renameKeys(p.talkDone, renames), notes, cards };
+  return {
+    ...p,
+    completed: renameKeys(p.completed, renames),
+    talkDone: renameKeys(p.talkDone, renames),
+    turns: renameKeys(p.turns, renames),
+    extras: renameKeys(p.extras, renames),
+    picked: renameKeys(p.picked, renames),
+    notes,
+    cards,
+  };
 }
 
 export function giveConsent(status: AiConsent['status'], at: Date = new Date()): AiConsent {
