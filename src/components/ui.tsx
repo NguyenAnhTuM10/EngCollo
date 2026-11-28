@@ -12,7 +12,7 @@ import {
   type TextProps,
   type ViewStyle,
 } from 'react-native';
-import Animated, { FadeIn, SlideInDown, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, SlideInDown, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Fonts, IconSize, MaxContentWidth, Radius, softShadow, Spacing, type ThemeColor } from '@/constants/theme';
@@ -117,7 +117,8 @@ export function Sheet({ open, title, onClose, children }: { open: boolean; title
           <Pressable accessibilityRole="button" accessibilityLabel="Đóng" style={StyleSheet.absoluteFill} onPress={onClose} />
         </Animated.View>
         <Animated.View
-          entering={SlideInDown.springify().damping(20)}
+          // Timed ease-out, not a spring: a spring overshoots on iPhone, so the sheet bobbed and showed a gap under it.
+          entering={SlideInDown.duration(260).easing(Easing.out(Easing.cubic))}
           accessibilityViewIsModal
           style={[styles.sheet, { backgroundColor: theme.background, paddingBottom: Math.max(insets.bottom, Spacing.three) }]}>
           <View style={[styles.grabber, { backgroundColor: theme.backgroundSelected }]} />

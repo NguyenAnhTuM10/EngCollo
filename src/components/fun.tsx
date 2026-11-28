@@ -175,7 +175,8 @@ export function FeedbackBanner({
   }, [good]);
   return (
     <Animated.View
-      entering={SlideInDown.springify().damping(15)}
+      // Timed, not a spring: a spring overshoots on iPhone and the banner bobs (same fix as Sheet).
+      entering={SlideInDown.duration(260).easing(Easing.out(Easing.cubic))}
       accessibilityLiveRegion="polite"
       style={[styles.banner, compact && styles.bannerCompact, { backgroundColor: good ? theme.successSoft : theme.warningSoft }]}>
       <Mascot mood={good ? 'cheer' : 'think'} size={compact ? 40 : 52} />

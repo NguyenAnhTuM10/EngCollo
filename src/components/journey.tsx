@@ -43,6 +43,8 @@ export type JourneyStop = {
   onStart: () => void;
 };
 
+export type Terrain = 'mountain' | 'river';
+
 export type JourneyStage = { id: string; title: string; place: string; icon: IconName; scene: SceneKind; stops: JourneyStop[] };
 
 const NODE = 66;
@@ -67,11 +69,15 @@ const SCENE_TOP: Record<SceneKind, string> = {
 export function Journey({
   stages,
   direction,
+  terrain,
   header,
   goal,
 }: {
   stages: JourneyStage[];
+  /** "up": the first stop is at the bottom and the page scrolls up; "down": the other way. */
   direction: Direction;
+  /** A mountain trail or a river. */
+  terrain: Terrain;
   /** Fixed above the map (stats, greeting). */
   header: ReactNode;
   /** The banner at the end of the journey: the summit (up) or the open sea (down). */
@@ -81,6 +87,7 @@ export function Journey({
   const { width: screen } = useWindowDimensions();
   const [width, setWidth] = useState(Math.min(screen, MaxContentWidth));
   const [viewport, setViewport] = useState(0);
+  const [contentH, setContentH] = useState(0);
   const [open, setOpen] = useState<JourneyStop | null>(null);
   const scroll = useRef<ScrollViewInstance>(null);
   const scrolledTo = useRef<string | null>(null);
@@ -96,13 +103,14 @@ export function Journey({
   const topScene = (direction === 'up' ? stages[stages.length - 1] : stages[0])?.scene ?? 'summit';
 
   // Bring the current stop into view: at once on first show, smoothly after a lesson moved it.
+  // Wait until the content is measured, or a native ScrollView may ignore the jump and stay at the top.
   useEffect(() => {
-    if (!current || viewport === 0) return;
+    if (!current || viewport === 0 || contentH < map.height) return;
     const first = scrolledTo.current === null;
     if (scrolledTo.current === current.stop.id) return;
     scrolledTo.current = current.stop.id;
     scroll.current?.scrollTo({ y: scrollTarget(current.at.y, viewport, map.height), animated: !first });
-  }, [current, viewport, map.height]);
+  }, [current, viewport, contentH, map.height]);
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={[styles.screen, { backgroundColor: SCENE_TOP[topScene] }]}>
@@ -113,6 +121,7 @@ export function Journey({
         scrollEventThrottle={16}
         onScroll={(e) => scrollY.set(e.nativeEvent.contentOffset.y)}
         onLayout={(e) => setViewport(e.nativeEvent.layout.height)}
+        onContentSizeChange={(_, h) => setContentH(h)}
         contentContainerStyle={styles.scroll}>
         <View
           style={{ width: '100%', maxWidth: MaxContentWidth, height: map.height }}
@@ -120,7 +129,7 @@ export function Journey({
             const w = Math.round(e.nativeEvent.layout.width);
             if (w > 0 && w !== width) setWidth(w);
           }}>
-          <Scenery map={map} stages={stages} direction={direction} />
+          <Scenery map={map} stages={stages} direction={direction} river={terrain === 'river'} />
           {clouds(map, stages).map((c, i) => (
             <Cloud key={i} cloud={c} scrollY={scrollY} viewport={viewport} />
           ))}
@@ -325,13 +334,15 @@ function Cloud({ cloud, scrollY, viewport }: { cloud: CloudSpec; scrollY: Shared
 
 // ---- Scenery (one SVG behind everything) ----
 
-function Scenery({ map, stages, direction }: { map: JourneyLayout; stages: JourneyStage[]; direction: Direction }) {
+function Scenery({ map, stages, direction, river }: { map: JourneyLayout; stages: JourneyStage[]; direction: Direction; river: boolean }) {
   const W = map.width;
   const H = map.height;
-  const id = `sky-${direction}`;
+  const id = `sky-${direction}-${river ? 'river' : 'trail'}`;
   const screenOrder = stages.map((s, i) => ({ s, box: map.stages[i], i })).sort((a, b) => a.box.top - b.box.top);
-  const river = direction === 'down';
   const trail = smoothPath(map.trail);
+  // A river walked "up" starts at a spring pool at the bottom and meets the sea on the horizon.
+  const up = direction === 'up';
+  const bottomColor = river ? (up ? SCENE_TOP.forest : Nature.seaDeep) : '#D2EEDF';
 
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -343,14 +354,14 @@ function Scenery({ map, stages, direction }: { map: JourneyLayout; stages: Journ
             ...screenOrder.map(({ s, box }) => (
               <Stop key={s.id} offset={String((box.top + box.height * 0.5) / H)} stopColor={SCENE_TOP[s.scene]} />
             )),
-            <Stop key="end" offset="1" stopColor={river ? Nature.seaDeep : '#D2EEDF'} />,
+            <Stop key="end" offset="1" stopColor={bottomColor} />,
           ]}
         </LinearGradient>
       </Defs>
       <Rect x={0} y={0} width={W} height={H} fill={`url(#${id})`} />
 
       {screenOrder.map(({ s, box, i }) => (
-        <G key={s.id}>{scene(s.scene, box, W, map.stops[i], H)}</G>
+        <G key={s.id}>{scene(s.scene, box, W, map.stops[i], H, up)}</G>
       ))}
 
       {river ? (
@@ -358,6 +369,12 @@ function Scenery({ map, stages, direction }: { map: JourneyLayout; stages: Journ
           <Path d={trail} stroke={Nature.waterDeep} strokeWidth={40} strokeLinecap="round" fill="none" />
           <Path d={trail} stroke={Nature.water} strokeWidth={30} strokeLinecap="round" fill="none" />
           <Path d={trail} stroke={Nature.waterLight} strokeWidth={4} strokeDasharray="22 30" strokeLinecap="round" fill="none" />
+          {/* The river ends at the shore: the open sea covers it, leaving only a faint current. */}
+          {up
+            ? screenOrder
+                .filter(({ s }) => s.scene === 'sea')
+                .map(({ s, box }) => <SeaUpFront key={`sea-${s.id}`} box={box} W={W} />)
+            : null}
         </>
       ) : (
         <>
@@ -371,10 +388,43 @@ function Scenery({ map, stages, direction }: { map: JourneyLayout; stages: Journ
   );
 }
 
+/** Walking a river up, the sea fills the top of the page from the horizon down to a curved shore. */
+const SEA_HORIZON = 44;
+function seaUpShape(box: StageBox, W: number): string {
+  const shore = box.top + box.height - 20;
+  return `M0 ${shore} Q ${W * 0.25} ${shore + 26} ${W * 0.5} ${shore} T ${W} ${shore} V ${SEA_HORIZON} H 0 Z`;
+}
+
+/** The sea drawn over the river's end (a faint current still shows), with its foam, waves, boats and birds. */
+function SeaUpFront({ box, W }: { box: StageBox; W: number }) {
+  const shore = box.top + box.height - 20;
+  const mid = box.top + box.height / 2;
+  return (
+    <G>
+      <Path d={seaUpShape(box, W)} fill={Nature.sea} opacity={0.82} />
+      <Rect x={0} y={SEA_HORIZON} width={W} height={3} fill={Nature.foam} opacity={0.6} />
+      <Path d={`M0 ${shore} Q ${W * 0.25} ${shore + 26} ${W * 0.5} ${shore} T ${W} ${shore}`} stroke={Nature.foam} strokeWidth={4} fill="none" opacity={0.8} />
+      {Array.from({ length: 6 }, (_, k) => (
+        <Path
+          key={k}
+          d={`M${(k % 2) * W * 0.7 + 14} ${shore - 40 - k * 46} q 14 -8 28 0 t 28 0`}
+          stroke={Nature.foam}
+          strokeWidth={2.5}
+          fill="none"
+          opacity={0.8}
+        />
+      ))}
+      <Boat x={W * 0.84} y={mid + 40} />
+      <Boat x={W * 0.16} y={box.top + 30} />
+      <Path d={`M${W * 0.62} ${SEA_HORIZON - 22} l 8 6 l 8 -6 M${W * 0.7} ${SEA_HORIZON - 34} l 6 5 l 6 -5`} stroke={Nature.trunk} strokeWidth={2} fill="none" />
+    </G>
+  );
+}
+
 /** Small deterministic jitter so repeated shapes do not look stamped. */
 const jit = (seed: number, span: number) => (((seed * 9301 + 49297) % 233280) / 233280 - 0.5) * span;
 
-function scene(kind: SceneKind, box: StageBox, W: number, stops: Point[], H: number): ReactNode {
+function scene(kind: SceneKind, box: StageBox, W: number, stops: Point[], H: number, up: boolean): ReactNode {
   const top = box.top;
   const bottom = box.top + box.height;
   const mid = top + box.height / 2;
@@ -481,7 +531,31 @@ function scene(kind: SceneKind, box: StageBox, W: number, stops: Point[], H: num
           ) : null}
         </>
       );
-    case 'spring':
+    case 'spring': {
+      if (up) {
+        // The river is born in a rocky pool at the bottom of the page and runs up the screen.
+        const px = W / 2;
+        const py = (stops[0]?.y ?? bottom) + STEP * 0.9;
+        return (
+          <>
+            <Polygon points={`0,${H} 0,${top + 150} ${W * 0.14},${top + 90} ${W * 0.26},${top + 190} ${W * 0.34},${py - 30} ${W * 0.3},${H}`} fill={Nature.rock} opacity={0.85} />
+            <Polygon points={`0,${top + 150} ${W * 0.14},${top + 90} ${W * 0.1},${top + 150}`} fill={Nature.snow} />
+            <Polygon points={`${W},${H} ${W},${top + 120} ${W * 0.86},${top + 60} ${W * 0.74},${top + 170} ${W * 0.66},${py - 30} ${W * 0.7},${H}`} fill={Nature.rock} opacity={0.85} />
+            <Polygon points={`${W},${top + 120} ${W * 0.86},${top + 60} ${W * 0.9},${top + 120}`} fill={Nature.snow} />
+            <Polygon points={`0,${py + 10} ${W * 0.12},${bottom + 20} ${W * 0.22},${py + 30} ${W * 0.3},${H} 0,${H}`} fill={Nature.rockDark} opacity={0.7} />
+            <Polygon points={`${W},${py + 6} ${W * 0.88},${bottom + 24} ${W * 0.76},${py + 34} ${W * 0.7},${H} ${W},${H}`} fill={Nature.rockDark} opacity={0.7} />
+            <Ellipse cx={px} cy={py + 6} rx={W * 0.2} ry={26} fill={Nature.waterDeep} />
+            <Ellipse cx={px} cy={py + 4} rx={W * 0.17} ry={20} fill={Nature.water} />
+            <Ellipse cx={px - 10} cy={py} rx={W * 0.08} ry={7} fill={Nature.waterLight} opacity={0.8} />
+            {[-1, 1].map((s) => (
+              <Ellipse key={s} cx={px + s * W * 0.19} cy={py + 10} rx={14} ry={9} fill={Nature.rock} />
+            ))}
+            {edges(4, top + 200, bottom - 10).map(({ x, y, k }) => (
+              <Pine key={k} x={x} y={y} s={0.85} />
+            ))}
+          </>
+        );
+      }
       return (
         <>
           <Polygon points={`0,${top + 40} ${W * 0.22},${top - 90} ${W * 0.42},${top + 20} ${W * 0.6},${top - 110} ${W * 0.8},${top + 10} ${W},${top - 60} ${W},${top + 120} 0,${top + 120}`} fill={Nature.farMountain} opacity={0.8} />
@@ -491,6 +565,7 @@ function scene(kind: SceneKind, box: StageBox, W: number, stops: Point[], H: num
           ))}
         </>
       );
+    }
     case 'bridge': {
       const a = stops[0];
       const b = stops[1] ?? stops[0];
@@ -506,7 +581,12 @@ function scene(kind: SceneKind, box: StageBox, W: number, stops: Point[], H: num
         </>
       );
     }
-    case 'sea':
+    case 'sea': {
+      if (up) {
+        // Walking up, the sea is the far horizon at the top of the page. Only its water is drawn here;
+        // waves and boats go on top of the river with `SeaUpFront`, so the river ends at the shore.
+        return <Path d={seaUpShape(box, W)} fill={Nature.sea} />;
+      }
       return (
         <>
           <Path d={`M0 ${mid} Q ${W * 0.25} ${mid - 24} ${W * 0.5} ${mid} T ${W} ${mid} V ${H} H 0 Z`} fill={Nature.sea} />
@@ -524,6 +604,7 @@ function scene(kind: SceneKind, box: StageBox, W: number, stops: Point[], H: num
           <Path d={`M${W * 0.2} ${top + 60} l 8 6 l 8 -6 M${W * 0.28} ${top + 44} l 6 5 l 6 -5`} stroke={Nature.trunk} strokeWidth={2} fill="none" />
         </>
       );
+    }
   }
 }
 

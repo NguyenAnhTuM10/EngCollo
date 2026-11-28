@@ -76,6 +76,7 @@ export default function ClimbScreen() {
     <Journey
       stages={stages}
       direction="up"
+      terrain="mountain"
       goal={{ icon: 'flag-checkered', title: `Đỉnh band ${formatBand(targetBand)}`, caption: 'Mỗi bài là một bước leo. Không bài nào bị khoá.' }}
       header={
         <JourneyHeader
