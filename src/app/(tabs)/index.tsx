@@ -53,6 +53,7 @@ export default function ClimbScreen() {
           label,
           a11y: `${unit.title}, ${label}: ${lesson.question}`,
           done,
+          reopenLabel: 'Mở lại',
           current: lesson.id === next?.lesson.id,
           title: `${unit.title} · ${label}${lesson.part === 2 ? ' · Cue card' : ''}`,
           onStart: () => router.push({ pathname: '/lesson/[id]', params: { id: lesson.id } }),

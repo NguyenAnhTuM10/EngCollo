@@ -30,11 +30,13 @@ Vietnamese learners at listening/reading A2–B1 practise IELTS Speaking toward 
 - Two ways to learn each question, learner picks: **freestyle** (answer freely → corrected → phrases drawn from their own words) or **chunks** (pick 1–3 topic phrases → quick intro + quiz → answer using them, live tick list).
 - After each answer: natural version → "next step" (~1 band above current level) → goal band (folded). Frame check (point/reason/example; Part 2: length in words/details/feeling). Max 2 fixes, tagged with Vietnamese-learner error categories ("lỗi quen tay" in Profile).
 - Lesson steps today (G1 built 28/11/2026 on branch `feat/speaking-short-lesson`; one task per screen, skipped when they do not apply):
-  - freestyle: mode → (cue, Part 2) → question → result (K-01);
-  - chunks: mode → pick → drill (until G4 replaces it with the quick recall) → (cue) → question → result;
+  - Q-01 (`mode`): card "Tự nói" with **Nói ngay** / **Ghi ý trước** ("Xem ý đã ghi" when notes exist), card "Chọn cụm";
+  - Nói ngay: mode → question → result (K-01); Ghi ý trước: mode → ideas (N-01, notes auto-saved in `ideas`) → question → result; Part 2 always passes N-01 (cue points + optional 1-minute timer + the one notes box);
+  - chunks: mode → pick → drill (until G4 replaces it with the quick recall) → (ideas, Part 2) → question → result;
+  - a question already spoken opens on Q-02 (`spoken`, G2 built 28/11/2026 on `feat/speaking-question-screen`): latest turn + history, Học thêm rows with their own counts, saved phrases, "Nói lượt mới"; the map button reads "Mở lại";
   - the turn is saved the moment K-01 shows (`recordTurn`); from K-01: Xong, Nói lại (goal from `suggestExtras`, back on K-01 with a comparison line, up to 3 turns), Luyện kỹ cụm (drill + builder, `finishDrill`), Bài mẫu sheet; tap a highlighted phrase → K-02 sheet → save to notebook.
   - Notebook + Leitner review cards.
-- **Decided 27/11/2026 (SPEAKING.md §2), G1 done; G2–G4 not built yet: a lesson is one speaking turn and is done on the result screen.** Speak now = 3 screens to the result, notes first 4, chunks 5. Everything after (say it again with a goal, full phrase drill incl. builder, sample from notes, shadowing, memorising) is "Học thêm": shown only after the turn, separate parts, each with saved progress. No model answers before speaking. Back never loses finished work. Do not add screens before the result without the owner's OK.
+- **Decided 27/11/2026 (SPEAKING.md §2), G1 and G2 done; G3–G4 not built yet: a lesson is one speaking turn and is done on the result screen.** Speak now = 3 screens to the result, notes first 4, chunks 5. Everything after (say it again with a goal, full phrase drill incl. builder, sample from notes, shadowing, memorising) is "Học thêm": shown only after the turn, separate parts, each with saved progress. No model answers before speaking. Back never loses finished work. Do not add screens before the result without the owner's OK.
 - Drill ("Luyện cụm", SPEC 1e, research in `docs/nghien-cuu-luyen-collocation.md`):
   - meet → pick by meaning → match → listen → whole phrase in its sentence → partner word → tile sentence → own sentence;
   - a missed item comes back once at the end;
@@ -87,7 +89,7 @@ Vietnamese learners at listening/reading A2–B1 practise IELTS Speaking toward 
 
 ```bash
 npx expo start          # Expo Go on iPhone (same Wi-Fi), press w for web
-npm test                # 105 tests
+npm test                # 111 tests
 npm run typecheck
 npm run lint
 npm --prefix server run check   # backend typecheck + tests

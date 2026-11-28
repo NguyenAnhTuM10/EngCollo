@@ -7,7 +7,7 @@
  */
 
 /** Version written next to the saved data. Builds before 1 saved without a version (zustand reads 0). */
-export const STORE_VERSION = 2;
+export const STORE_VERSION = 3;
 
 type Data = Record<string, unknown>;
 type Step = (state: Data) => Data;
@@ -46,6 +46,8 @@ const STEPS: Record<number, Step> = {
       picked: kind(s.picked) === 'object' ? s.picked : {},
     };
   },
+  // 2 → 3: the learner's idea notes per question.
+  2: (s) => ({ ...s, ideas: kind(s.ideas) === 'object' ? s.ideas : {} }),
 };
 
 function kind(v: unknown): string {

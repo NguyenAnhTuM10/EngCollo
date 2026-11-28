@@ -41,6 +41,8 @@ export type JourneyStop = {
   details: ReactNode;
   title: string;
   onStart: () => void;
+  /** Button text when the stop is done; default "Luyện lại". */
+  reopenLabel?: string;
 };
 
 export type Terrain = 'mountain' | 'river';
@@ -167,7 +169,7 @@ export function Journey({
           <>
             {open.details}
             <Button
-              label={open.done ? 'Luyện lại' : 'Bắt đầu'}
+              label={open.done ? (open.reopenLabel ?? 'Luyện lại') : 'Bắt đầu'}
               icon={open.done ? 'restart' : 'play'}
               variant={open.done ? 'secondary' : 'primary'}
               onPress={() => {
