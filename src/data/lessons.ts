@@ -85,6 +85,15 @@ export const UNITS: Unit[] = [
         hints: ['Thực hành giúp hiểu và nhớ lâu hơn.', 'Lý thuyết là nền tảng trước khi thực hành.', 'Kết hợp cả hai là hiệu quả nhất.'],
         starter: 'I think students learn better through... because...',
         focus: ['a solid foundation', 'go hand in hand', 'learn from mistakes', 'develop a deeper understanding'],
+        guide: {
+          ideas: [
+            'Bạn đã học điều gì tốt nhất bằng cách tự làm?',
+            'Có môn nào bạn chỉ đọc sách mà vẫn nhớ lâu không?',
+            'Theo bạn, thầy cô nên dạy lý thuyết hay cho làm bài tập trước?',
+          ],
+          reason: 'I think ___ is better because ___.',
+          example: 'For example, when I learned…',
+        },
         sample: {
           simple:
             'I think students need both theory and practice. Theory gives them the basic knowledge, and practice helps them use it. When they practise, they can learn from their mistakes.',
@@ -107,6 +116,15 @@ export const UNITS: Unit[] = [
         hints: ['Nêu tên môn và một lý do cụ thể.', 'Kể một kỷ niệm hoặc một giáo viên bạn nhớ.', 'Môn đó giúp gì cho bạn bây giờ?'],
         starter: 'The subject I enjoyed most was... because...',
         focus: ['spark my interest in', 'a solid foundation', 'develop a deeper understanding'],
+        guide: {
+          ideas: [
+            'Bạn thích môn nào nhất ở trường?',
+            'Có thầy cô hoặc kỷ niệm nào làm bạn thích môn đó?',
+            'Môn đó giúp gì cho bạn bây giờ?',
+          ],
+          reason: 'I enjoyed it most because ___.',
+          example: 'One time in class, I…',
+        },
         sample: {
           simple:
             'My favourite subject at school was English. My teacher was very kind and her lessons were fun. Now English helps me a lot in my studies.',
@@ -129,6 +147,15 @@ export const UNITS: Unit[] = [
         hints: ['Kỹ năng nghề giúp sinh viên dễ xin việc.', 'Kiến thức nền giúp thích nghi lâu dài.', 'Bạn có thể nêu ví dụ từ ngành của mình.'],
         starter: 'In my opinion, universities should...',
         focus: ['job prospects', 'hands-on experience', 'a solid foundation', 'put something into practice'],
+        guide: {
+          ideas: [
+            'Sinh viên mới ra trường thường cần gì để xin được việc?',
+            'Bạn thấy kiến thức trên lớp có dùng được ngoài đời không?',
+            'Ngành của bạn cần kỹ năng gì nhất?',
+          ],
+          reason: 'I think universities should ___ because ___.',
+          example: 'For example, in my field…',
+        },
         sample: {
           simple:
             'I think universities should teach both. Job skills help students find a job after graduation. But academic knowledge is also important because it helps them think deeply.',
@@ -224,6 +251,15 @@ export const UNITS: Unit[] = [
         hints: ['Tần suất: mỗi ngày, vài giờ…', 'Mục đích: học, làm việc, giải trí.', 'Một ứng dụng bạn dùng nhiều nhất.'],
         starter: 'I use my phone... mainly for...',
         focus: ['stay in touch with', "be glued to one's phone", 'have instant access to'],
+        guide: {
+          ideas: [
+            'Một ngày bạn dùng điện thoại khoảng mấy tiếng?',
+            'Bạn dùng điện thoại để làm gì nhiều nhất?',
+            'Ứng dụng nào bạn mở đầu tiên mỗi sáng?',
+          ],
+          reason: 'I use it a lot because ___.',
+          example: 'For example, yesterday I…',
+        },
         sample: {
           simple:
             'I use my phone every day, maybe five or six hours. I mostly use it to chat with my friends and to study English. Sometimes I watch videos to relax.',
@@ -246,6 +282,15 @@ export const UNITS: Unit[] = [
         hints: ['Tiện lợi: liên lạc, mua sắm, học tập.', 'Áp lực: luôn phải online, thông báo liên tục.', 'Bạn nghiêng về bên nào?'],
         starter: 'I think technology has made life...',
         focus: ['make life more convenient', 'a source of stress', 'strike a balance'],
+        guide: {
+          ideas: [
+            'Công nghệ giúp bạn tiết kiệm thời gian ở việc nào?',
+            'Có lúc nào thông báo liên tục làm bạn mệt không?',
+            'Bạn thấy người xung quanh dùng công nghệ có vui hơn không?',
+          ],
+          reason: 'I think it is ___ because ___.',
+          example: 'For example, last week I…',
+        },
         sample: {
           simple:
             'I think technology makes life easier. We can shop and pay online very quickly. But some people feel stressed because they check their phones all the time.',
@@ -268,6 +313,15 @@ export const UNITS: Unit[] = [
         hints: ['AI giỏi giải thích và luyện tập cá nhân hoá.', 'Giáo viên truyền cảm hứng và hiểu học sinh.', 'Có thể AI hỗ trợ chứ không thay thế.'],
         starter: "I don't think AI will completely...",
         focus: ['personalised learning', 'the human touch', 'strike a balance'],
+        guide: {
+          ideas: [
+            'AI giúp bạn học được điều gì?',
+            'Thầy cô giúp bạn điều gì mà máy khó làm được?',
+            'Bạn nghĩ lớp học sau này sẽ trông như thế nào?',
+          ],
+          reason: "I don't think so because ___.",
+          example: 'For example, my teacher once…',
+        },
         sample: {
           simple:
             "I don't think AI will replace teachers. AI can help students practise, but teachers can understand and motivate students. So both of them are useful.",
@@ -355,6 +409,15 @@ export const UNITS: Unit[] = [
         hints: ['Nêu ngành học hoặc công việc.', 'Một điều bạn thích.', 'Một điều còn khó khăn.'],
         starter: "I'm currently... What I like most is...",
         focus: ['gain experience', 'pursue my passion', 'job satisfaction'],
+        guide: {
+          ideas: [
+            'Bạn đang học ngành gì hoặc làm nghề gì?',
+            'Bạn thích điều gì nhất ở việc đó?',
+            'Có điều gì còn làm bạn thấy khó không?',
+          ],
+          reason: 'I like it because ___.',
+          example: 'For example, last week I…',
+        },
         sample: {
           simple:
             "I'm a student. I study information technology at university. I like it because I can build useful apps, but some subjects are quite difficult.",
@@ -377,6 +440,15 @@ export const UNITS: Unit[] = [
         hints: ['Yêu thích giúp gắn bó lâu dài.', 'Lương cao giúp ổn định cuộc sống.', 'Tuỳ giai đoạn của mỗi người.'],
         starter: 'Personally, I would choose...',
         focus: ['job satisfaction', 'a decent salary', 'a good work-life balance', 'pursue my passion'],
+        guide: {
+          ideas: [
+            'Bạn biết ai làm công việc họ yêu thích không?',
+            'Tiền lương quan trọng với bạn ở mức nào?',
+            'Nếu chỉ chọn một, bạn chọn gì?',
+          ],
+          reason: 'I would choose ___ because ___.',
+          example: 'For example, my friend…',
+        },
         sample: {
           simple:
             'Personally, I would choose a job I love. If I enjoy my work, I can work hard for a long time. But the salary should be enough to live on.',
@@ -399,6 +471,15 @@ export const UNITS: Unit[] = [
         hints: ['Tìm mức lương hoặc cơ hội tốt hơn.', 'Môi trường làm việc không phù hợp.', 'Muốn học thêm kỹ năng mới.'],
         starter: 'I think the main reason is...',
         focus: ['career prospects', 'a decent salary', 'a supportive working environment'],
+        guide: {
+          ideas: [
+            'Bạn biết ai hay đổi việc không? Vì sao họ đổi?',
+            'Điều gì khiến bạn muốn rời một nơi làm việc?',
+            'Đổi việc có lợi gì cho một người trẻ?',
+          ],
+          reason: 'One reason is that ___.',
+          example: 'For example, someone I know…',
+        },
         sample: {
           simple:
             "I think the main reason is money. Many people change jobs to get a higher salary. Some people also leave because they don't like their boss.",
@@ -486,6 +567,15 @@ export const UNITS: Unit[] = [
         hints: ['Vị trí: miền nào, gần thành phố nào.', 'Đặc điểm: yên tĩnh, đông đúc, gần biển…', 'Một điều nổi tiếng ở đó.'],
         starter: 'My hometown is... It is known for...',
         focus: ['be famous for', 'a peaceful atmosphere', 'local specialities'],
+        guide: {
+          ideas: [
+            'Quê bạn ở miền nào, gần thành phố nào?',
+            'Quê bạn đông đúc hay yên tĩnh?',
+            'Quê bạn có món ăn hay nơi nào nổi tiếng không?',
+          ],
+          reason: 'It is ___ because ___.',
+          example: 'For example, near my house there is…',
+        },
         sample: {
           simple:
             'My hometown is Hue, a city in central Vietnam. It is quiet and beautiful. It is famous for its old buildings and delicious food.',
@@ -508,6 +598,15 @@ export const UNITS: Unit[] = [
         hints: ['Con người, đồ ăn, không khí.', 'Một nơi bạn hay đến.', 'So sánh ngắn với nơi khác.'],
         starter: 'What I like most is...',
         focus: ['a close-knit community', 'local specialities', 'a peaceful atmosphere'],
+        guide: {
+          ideas: [
+            'Bạn thích con người ở quê mình ở điểm nào?',
+            'Món ăn nào bạn nhớ nhất khi xa nhà?',
+            'Bạn hay đến nơi nào vào cuối tuần?',
+          ],
+          reason: 'I like it most because ___.',
+          example: 'One time, I…',
+        },
         sample: {
           simple: 'What I like most is the food. It is cheap and very delicious. Also, the people there are very friendly.',
           strong:
@@ -529,6 +628,15 @@ export const UNITS: Unit[] = [
         hints: ['Cơ hội việc làm và học tập.', 'Dịch vụ, giải trí tốt hơn.', 'Mặt trái: chi phí cao, áp lực.'],
         starter: 'Many young people move to big cities because...',
         focus: ['job opportunities', 'the cost of living', 'a fast pace of life'],
+        guide: {
+          ideas: [
+            'Ở thành phố lớn có những việc làm nào mà quê không có?',
+            'Bạn bè bạn có ai chuyển lên thành phố không?',
+            'Sống ở thành phố có điều gì khó khăn?',
+          ],
+          reason: 'Many young people move there because ___.',
+          example: 'For example, a friend of mine…',
+        },
         sample: {
           simple:
             'Many young people move to big cities because there are more jobs. They can also study at good universities. But life in the city is expensive.',
@@ -616,6 +724,15 @@ export const UNITS: Unit[] = [
         hints: ['Tập thể dục, ăn uống, ngủ nghỉ.', 'Tần suất bạn làm việc đó.', 'Bạn thấy hiệu quả thế nào?'],
         starter: 'To stay healthy, I usually...',
         focus: ['stay in shape', 'a balanced diet', 'get enough sleep'],
+        guide: {
+          ideas: [
+            'Bạn có tập thể dục hay chơi thể thao không?',
+            'Bạn ăn uống và ngủ nghỉ thế nào mỗi ngày?',
+            'Thói quen nào làm bạn thấy khoẻ hơn?',
+          ],
+          reason: 'I try to ___ because I want to ___.',
+          example: 'For example, every morning I…',
+        },
         sample: {
           simple:
             'To stay healthy, I usually go jogging in the morning. I also try to eat more vegetables and sleep early. I feel more energetic now.',
@@ -638,6 +755,15 @@ export const UNITS: Unit[] = [
         hints: ['Bận công việc, thiếu thời gian.', 'Thiếu động lực hoặc bạn tập cùng.', 'Một cách để dễ duy trì hơn.'],
         starter: 'I think the biggest problem is...',
         focus: ['a sedentary lifestyle', 'lack motivation', 'make exercise a habit'],
+        guide: {
+          ideas: [
+            'Điều gì khiến bạn lười tập thể dục?',
+            'Bạn có thể tập một mình hay cần có bạn đi cùng?',
+            'Cách nào giúp bạn duy trì thói quen tập?',
+          ],
+          reason: "Many people can't ___ because ___.",
+          example: 'For example, when I am busy, I…',
+        },
         sample: {
           simple:
             'I think the biggest problem is time. People work all day and they are too tired to exercise. Some people also feel bored and give up.',
@@ -660,6 +786,15 @@ export const UNITS: Unit[] = [
         hints: ['Xây công viên, khu thể thao.', 'Tuyên truyền, giáo dục về dinh dưỡng.', 'Trách nhiệm của mỗi cá nhân.'],
         starter: 'Yes, I believe governments should...',
         focus: ['raise awareness of', 'a balanced diet', 'stay in shape'],
+        guide: {
+          ideas: [
+            'Khu bạn ở có công viên hay sân thể thao không?',
+            'Chính phủ có thể làm gì để mọi người sống khoẻ hơn?',
+            'Mỗi người tự lo cho sức khoẻ của mình được đến đâu?',
+          ],
+          reason: 'I think the government should ___ because ___.',
+          example: 'For example, in my city…',
+        },
         sample: {
           simple:
             'Yes, I believe governments should do more. They can build more parks and sports centres. They should also teach people about healthy food.',
@@ -747,6 +882,15 @@ export const UNITS: Unit[] = [
         hints: ['Giảm nhựa, tiết kiệm điện nước.', 'Đi xe buýt, xe đạp.', 'Việc nhỏ bạn làm hằng ngày.'],
         starter: 'Yes, I try to...',
         focus: ['cut down on', 'single-use plastic', 'have a huge impact on'],
+        guide: {
+          ideas: [
+            'Bạn có mang túi hoặc chai nước dùng lại không?',
+            'Bạn đi học hoặc đi làm bằng phương tiện gì?',
+            'Việc nhỏ nào ở nhà giúp tiết kiệm điện nước?',
+          ],
+          reason: 'I try to ___ because I want to ___.',
+          example: 'For example, last week I…',
+        },
         sample: {
           simple:
             'Yes, I try to use less plastic. I bring my own bottle and bag when I go shopping. I also turn off the lights when I leave the room.',
@@ -769,6 +913,15 @@ export const UNITS: Unit[] = [
         hints: ['Ô nhiễm không khí, rác thải nhựa, ngập lụt.', 'Nguyên nhân chính.', 'Ảnh hưởng đến đời sống.'],
         starter: 'I think the biggest problem is...',
         focus: ['air pollution', 'have a huge impact on', 'public transport'],
+        guide: {
+          ideas: [
+            'Ở nơi bạn sống, vấn đề nào dễ thấy nhất: không khí, rác hay ngập?',
+            'Điều gì gây ra vấn đề đó?',
+            'Vấn đề đó ảnh hưởng gì đến cuộc sống hằng ngày?',
+          ],
+          reason: 'The main problem is ___ because ___.',
+          example: 'For example, in my city…',
+        },
         sample: {
           simple:
             'I think the biggest problem is air pollution. There are too many motorbikes in big cities. It is bad for people\'s health.',
@@ -791,6 +944,15 @@ export const UNITS: Unit[] = [
         hints: ['Chính phủ có luật và ngân sách.', 'Cá nhân thay đổi thói quen hằng ngày.', 'Cả hai cần phối hợp.'],
         starter: 'I believe both...',
         focus: ['take responsibility for', 'strict regulations', 'public transport'],
+        guide: {
+          ideas: [
+            'Chính phủ có thể làm gì mà một người không làm được?',
+            'Mỗi người có thể đổi thói quen nào trong ngày?',
+            'Hai bên có cần phối hợp với nhau không?',
+          ],
+          reason: 'I think ___ should take responsibility because ___.',
+          example: 'For example, in my neighbourhood…',
+        },
         sample: {
           simple:
             'I believe both are responsible. The government can make laws to stop pollution. And each person can recycle and use less plastic.',
@@ -825,6 +987,16 @@ const PART2: Record<string, Lesson> = {
     ],
     starter: "I'd like to talk about…",
     focus: ['a peaceful atmosphere', 'be famous for', 'local specialities'],
+    guide: {
+      ideas: [
+        'Nơi đó nằm ở đâu trong quê bạn?',
+        'Bạn nhìn thấy và nghe thấy gì ở đó?',
+        'Bạn hay đến đó với ai và làm gì?',
+        'Vì sao nơi đó quan trọng với bạn?',
+      ],
+      reason: 'I felt really ___ because ___.',
+      example: 'It is about ___ minutes from my house, and I usually…',
+    },
     sample: {
       simple:
         'I want to talk about the Perfume River in my hometown, Hue. It is in the centre of the city. The river is long and very beautiful, especially in the evening. I usually go there with my friends. We walk along the river and eat street food. I like this place because it is quiet and it makes me feel relaxed.',
@@ -852,6 +1024,16 @@ const PART2: Record<string, Lesson> = {
     ],
     starter: "I'd like to talk about my teacher…",
     focus: ['spark my interest in', 'a solid foundation', 'learn from mistakes'],
+    guide: {
+      ideas: [
+        'Thầy cô đó dạy bạn môn gì, vào năm nào?',
+        'Thầy cô đó khác các thầy cô khác ở điểm nào?',
+        'Có câu nói hay việc làm nào của thầy cô bạn còn nhớ?',
+        'Thầy cô đó thay đổi bạn như thế nào?',
+      ],
+      reason: 'I felt really ___ because ___.',
+      example: 'It was about ___ years ago, when I…',
+    },
     sample: {
       simple:
         'I want to talk about my English teacher in high school. Her name was Ms Lan. She taught us English for three years. She was very kind and patient. In her class, we often played games and spoke English together. Before her class, I was afraid of speaking English. Now I like English very much because of her.',
@@ -879,6 +1061,16 @@ const PART2: Record<string, Lesson> = {
     ],
     starter: "In the future, I'd like to work as…",
     focus: ['pursue my passion', 'gain experience', 'job satisfaction', 'a decent salary'],
+    guide: {
+      ideas: [
+        'Công việc đó làm những gì mỗi ngày?',
+        'Người làm nghề đó cần kỹ năng gì?',
+        'Bạn đang chuẩn bị cho nghề đó như thế nào?',
+        'Vì sao bạn muốn làm công việc này?',
+      ],
+      reason: 'I would feel really ___ because ___.',
+      example: 'Right now, I am learning ___, and last month I…',
+    },
     sample: {
       simple:
         'I want to be a software developer in the future. This job needs good computer skills and good English. Now I am studying IT at university. I also practise coding every day and learn English. I like this job because I can make useful apps for people. The salary is also quite good.',
@@ -906,6 +1098,16 @@ const PART2: Record<string, Lesson> = {
     ],
     starter: "I'd like to talk about a habit…",
     focus: ['get enough sleep', 'make exercise a habit', 'stay in shape', 'a balanced diet'],
+    guide: {
+      ideas: [
+        'Thói quen đó là gì?',
+        'Bạn bắt đầu từ khi nào và vì sao?',
+        'Làm sao bạn giữ được thói quen đó?',
+        'Cuộc sống bạn thay đổi thế nào sau đó?',
+      ],
+      reason: 'I felt really ___ because ___.',
+      example: 'It was about ___ months ago, when I…',
+    },
     sample: {
       simple:
         'I want to talk about going to bed early. I started this habit last year. Before that, I often used my phone until 2 am. Now I put my phone away at 11 pm and read a book. At first it was difficult, but now it is easy. I feel more energetic in the morning and I can study better.',
@@ -933,6 +1135,16 @@ const PART2: Record<string, Lesson> = {
     ],
     starter: "I'd like to talk about an app called…",
     focus: ['have instant access to', 'make life more convenient', 'stay in touch with'],
+    guide: {
+      ideas: [
+        'Ứng dụng hoặc trang web đó tên là gì?',
+        'Bạn biết đến nó bằng cách nào?',
+        'Bạn dùng nó để làm gì mỗi ngày?',
+        'Vì sao nó hữu ích với bạn?',
+      ],
+      reason: 'It is really useful because ___.',
+      example: 'I first found it about ___ years ago, when I…',
+    },
     sample: {
       simple:
         "I want to talk about Google Maps. I use it almost every day. My friend showed it to me when I moved to Ho Chi Minh City. I use it to find places and check the traffic. It also shows me which bus to take. I think it is very useful because I don't get lost anymore.",
@@ -960,6 +1172,16 @@ const PART2: Record<string, Lesson> = {
     ],
     starter: 'Last summer, I went to…',
     focus: ['single-use plastic', 'take responsibility for', 'have a huge impact on'],
+    guide: {
+      ideas: [
+        'Chuyện xảy ra ở đâu và vào lúc nào?',
+        'Bạn đã nhìn thấy những gì?',
+        'Bạn hoặc mọi người xung quanh đã làm gì?',
+        'Lúc đó bạn cảm thấy thế nào?',
+      ],
+      reason: 'I felt really ___ because ___.',
+      example: 'It was about ___ weeks ago, when I…',
+    },
     sample: {
       simple:
         'Last summer, I went to a beach near my hometown. There was a lot of rubbish on the sand, like plastic bottles and bags. Many people left their food there after eating. My friends and I picked up some bottles and put them in the bin. I felt sad because the beach was very clean before.',

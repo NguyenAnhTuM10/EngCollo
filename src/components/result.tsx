@@ -36,6 +36,8 @@ export type ResultProps = {
   chosen: string[];
   /** "Cụm vừa bí": chosen or hinted phrases not said yet. */
   stuck: string[];
+  /** Hints opened while recording this turn (0 on turns that did not use the recording screen). */
+  hintsUsed: number;
   canPractice: boolean;
   onPractice: () => void;
   reportKind: TurnRequest['kind'];
@@ -104,6 +106,11 @@ export function ResultBody(props: ResultProps) {
           ) : null}
         </Row>
       </Pressable>
+      {props.hintsUsed > 0 ? (
+        <T kind="small" color="textSecondary">
+          Dùng {props.hintsUsed} gợi ý
+        </T>
+      ) : null}
       <Sheet open={transcriptOpen} title="Bạn đã nói" onClose={() => setTranscriptOpen(false)}>
         <T>{transcript}</T>
       </Sheet>

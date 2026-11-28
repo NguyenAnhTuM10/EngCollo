@@ -96,3 +96,20 @@ test('renaming a lesson also moves turns, extras, picked and ideas', () => {
   assert.deepEqual(out.picked, { 'edu-learn': ['a'] });
   assert.deepEqual(out.ideas, { 'edu-learn': 'my idea', 'edu-2': 'other' });
 });
+
+test('every IELTS lesson has a complete hint guide (G3)', async () => {
+  const { UNITS } = await import('../src/data/lessons.ts');
+  const lessons = UNITS.flatMap((u) => u.lessons);
+  assert.equal(lessons.length, 24);
+  for (const l of lessons) {
+    const g = l.guide;
+    assert.ok(g, `${l.id} has no guide`);
+    assert.ok(g.ideas.length >= 3 && g.ideas.length <= 4, `${l.id}: 3-4 ideas`);
+    for (const idea of g.ideas) {
+      assert.ok(idea.trim().length > 0 && idea.length <= 120, `${l.id}: idea length`);
+      assert.ok(idea.endsWith('?'), `${l.id}: idea must end with "?": ${idea}`);
+    }
+    assert.ok(g.reason.includes('___'), `${l.id}: reason needs a blank`);
+    assert.ok(g.example.trim().endsWith('…'), `${l.id}: example must end with "…"`);
+  }
+});
