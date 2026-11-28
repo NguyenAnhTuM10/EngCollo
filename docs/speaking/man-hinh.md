@@ -9,6 +9,8 @@ Cách dùng:
 
 Đổi ngày 27/11/2026 (lần 2): rút gọn luồng theo SPEAKING §2. Lượt học xong ở K-01; Học thêm chỉ hiện sau lượt nói; thêm Q-02, C-02 (nhớ nhanh), C-03 (luyện kỹ), luật Back; câu mẫu từ ghi chú tách khỏi N-01 thành N-02 (Học thêm); K-03 thành Nói lại có mục tiêu; S-01 và M-05 theo kiểu kiểm tra trước.
 
+Tick ngày 28/11/2026 sau G1–G4 (đã merge vào `main`): chỉ những ô đã kiểm trên web (375×812, 360×640) hoặc bằng `node --test`. Ô cần máy thật (Back Android, vuốt iOS, micro, âm thanh), cần AI, hoặc thuộc phần chưa làm (file ghi âm N4, xoay máy N2, N-02, S-01, M-01…M-05, L-01…L-03) vẫn để trống.
+
 ## Chung cho mọi màn
 
 - **Lớp chiều rộng** (SPEAKING §5): Gọn < 600, Vừa 600–839, Rộng ≥ 840; Thấp khi cao < 480.
@@ -37,7 +39,7 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
 - **Nghiệm thu:**
   - [ ] Back Android ở từng dòng của bảng cho đúng cột "Back sẽ".
   - [ ] Vuốt mép trái trên iOS cho cùng kết quả; khi đang ghi âm không thoát cả bài.
-  - [ ] Không có đường Back hay ✕ nào làm mất lượt nói đã có kết quả, ghi chú, cụm đã lưu hay đoạn đã thuộc.
+  - [x] Không có đường Back hay ✕ nào làm mất lượt nói đã có kết quả, ghi chú, cụm đã lưu hay đoạn đã thuộc.
 
 ## Trước lượt nói
 
@@ -48,10 +50,10 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
 - **Trạng thái:** lần đầu; đã có ghi chú (nút Ghi ý trước đổi thành "Xem ý đã ghi"); đã chọn cụm nhưng chưa nói (thẻ Chọn cụm ghi "Đã chọn 2 cụm"). Đã nói ít nhất một lượt thì mở Q-02 thay cho Q-01.
 - **Bố cục:** Gọn như thiết kế. Rộng: hai thẻ nằm cạnh nhau, ô hỗ trợ hiện Gợi ý ý.
 - **Nghiệm thu:**
-  - [ ] Ở 375×812 thấy đủ cả hai thẻ và hai nút của thẻ Tự nói mà không cuộn.
-  - [ ] Ở 360×640 hai thẻ vẫn thấy được, chỉ cuộn trong vùng nội dung.
-  - [ ] Nói ngay → R-01 (Part 2: → N-01 dạng Part 2); Ghi ý trước → N-01; Chọn cụm → C-01.
-  - [ ] Không có nút hay liên kết nào mở bài mẫu hoặc câu mẫu.
+  - [x] Ở 375×812 thấy đủ cả hai thẻ và hai nút của thẻ Tự nói mà không cuộn.
+  - [x] Ở 360×640 hai thẻ vẫn thấy được, chỉ cuộn trong vùng nội dung.
+  - [x] Nói ngay → R-01 (Part 2: → N-01 dạng Part 2); Ghi ý trước → N-01; Chọn cụm → C-01.
+  - [x] Không có nút hay liên kết nào mở bài mẫu hoặc câu mẫu.
 
 ### N-01 · Ghi ý trước
 - **Việc chính:** ghi vài ý của mình trước khi nói.
@@ -61,10 +63,10 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
 - **Trạng thái:** trống (Bắt đầu nói vẫn bật); đang gõ; đã lưu; mở lại (ghi chú cũ).
 - **Bố cục:** Gọn: ghi chú trên, hành động ở thanh dưới. Rộng: ghi chú ở ô luyện, ô hỗ trợ hiện Gợi ý ý.
 - **Nghiệm thu:**
-  - [ ] Gõ rồi thoát app, mở lại: ghi chú còn nguyên.
-  - [ ] Ô nhập chữ ≥ 16px (Safari trên iPhone không tự phóng to).
-  - [ ] Ghi chú xuất hiện lại làm gợi ý trong R-02 nấc Ý.
-  - [ ] Part 2: không phải nhập ý hai lần.
+  - [x] Gõ rồi thoát app, mở lại: ghi chú còn nguyên.
+  - [x] Ô nhập chữ ≥ 16px (Safari trên iPhone không tự phóng to).
+  - [x] Ghi chú xuất hiện lại làm gợi ý trong R-02 nấc Ý.
+  - [x] Part 2: không phải nhập ý hai lần.
 
 ### N-02 · Câu mẫu từ ý đã ghi (Học thêm)
 - **Việc chính:** xem ý mình đã ghi được nói thành câu mẫu có khung, rồi nghe hoặc nhại.
@@ -79,20 +81,20 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
 
 ### C-01 · Chọn cụm
 - Giữ `ChunkPicker` hiện có. Thêm: mỗi thẻ cụm có nút nghe và nghĩa tiếng Việt ngay trên thẻ; tối đa 3 cụm; nút chính "Học nhanh N cụm" (sang C-02).
-- **Nghiệm thu:** [ ] nghe được từng cụm mà không rời màn; [ ] chọn cụm thứ 4 không được và có lời nhắc nhẹ.
+- **Nghiệm thu:** [x] nghe được từng cụm mà không rời màn; [x] chọn cụm thứ 4 không được và có lời nhắc nhẹ.
 
 ### C-02 · Nhớ nhanh cụm
 - **Việc chính:** nhớ lại mỗi cụm một lần rồi đi nói.
 - **Bắt buộc có:** mỗi cụm đã chọn một màn: nghĩa tiếng Việt (vd. "làm bố mẹ tự hào"), nút nghe, cụm có một chỗ trống (vd. *make my parents ___*), chọn hoặc gõ phần còn thiếu. Đúng: hiện cả cụm và câu ví dụ. Sai: hiện đáp án ngay, không bắt làm lại. Nút **Dùng cụm này để nói ngay** (bỏ qua các cụm còn lại, sang R-01).
 - **Luật:** phương án sai lấy từ cụm khác (đã chọn hoặc của bài), không bao giờ là chữ viết sai của đáp án (luật luyện cụm hiện có trong `drill.ts`).
 - **Nghiệm thu:**
-  - [ ] Chọn 3 cụm → tối đa 3 màn, rồi sang R-01.
-  - [ ] Sai không phải làm lại.
-  - [ ] Ở R-02b có sẵn đúng các cụm đã chọn.
+  - [x] Chọn 3 cụm → tối đa 3 màn, rồi sang R-01.
+  - [x] Sai không phải làm lại.
+  - [x] Ở R-02b có sẵn đúng các cụm đã chọn.
 
 ### C-03 · Luyện kỹ cụm (Học thêm)
 - Tám dạng luyện cụm hiện có (`DrillRun`), gồm ghép câu. Mở từ K-01, Q-02 hoặc tab Ôn tập. Cụm vừa bí đứng đầu (E7).
-- **Nghiệm thu:** [ ] mở từ K-01 thì xong quay về K-01; [ ] tiến trình lưu khi xong một lượt; [ ] câu sai quay lại một lần ở cuối như hiện tại.
+- **Nghiệm thu:** [x] mở từ K-01 thì xong quay về K-01; [x] tiến trình lưu khi xong một lượt; [ ] câu sai quay lại một lần ở cuối như hiện tại.
 
 ## Ghi âm và gợi ý
 
@@ -104,8 +106,8 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
 - **Nghiệm thu:**
   - [ ] Mở khay, đổi nấc, đóng khay: đồng hồ không dừng, file ghi âm cuối cùng là một file liền.
   - [ ] Xoay máy hoặc đổi kích thước cửa sổ khi đang ghi: vẫn ghi tiếp, không mất chữ.
-  - [ ] Space trên bàn phím bắt đầu và dừng ghi (web, tablet có phím).
-  - [ ] Ba nút dưới cùng nằm trong 1/3 dưới của màn ở 375×812 và 360×640.
+  - [x] Space trên bàn phím bắt đầu và dừng ghi (web, tablet có phím).
+  - [x] Ba nút dưới cùng nằm trong 1/3 dưới của màn ở 375×812 và 360×640.
   - [ ] Không có âm thanh nào của app phát ra khi đang ghi.
 
 ### R-02 · Khay gợi ý (3 nấc)
@@ -117,11 +119,11 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
 - **Trạng thái:** mở từ nút Gợi ý (vào R-02a); mở từ nút Cụm từ (vào thẳng R-02b); hết gợi ý ở nấc hiện tại ("Bạn đã xem hết gợi ý cho câu này").
 - **Bố cục:** Gọn: khay rộng hết cột, cao tối đa khoảng 30% màn. Thấp: khay ở cột phải. Rộng: trong ô hỗ trợ.
 - **Nghiệm thu:**
-  - [ ] Với ví dụ chuẩn E1, ba nấc hiện đúng chữ của E1.
-  - [ ] Mỗi nấc tối đa 2 dòng hoặc 2 thẻ cụm; chữ ≥ 18px.
-  - [ ] Khay không che dòng transcript cuối cùng.
+  - [x] Với ví dụ chuẩn E1, ba nấc hiện đúng chữ của E1.
+  - [x] Mỗi nấc tối đa 2 dòng hoặc 2 thẻ cụm; chữ ≥ 18px.
+  - [x] Khay không che dòng transcript cuối cùng.
   - [ ] Back trên Android thu khay trước, không thoát bài.
-  - [ ] Màn kết quả ghi đúng số gợi ý đã mở; dùng gợi ý không trừ điểm, không mất XP.
+  - [x] Màn kết quả ghi đúng số gợi ý đã mở; dùng gợi ý không trừ điểm, không mất XP.
 
 ## Kết quả: điểm hoàn thành
 
@@ -140,12 +142,12 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
 - **Trạng thái:** có AI; không AI (nhãn "Bài mẫu để so sánh", không tô cụm như bản sửa, lượt nói vẫn được lưu); lần nói lại (từ K-03: thêm dòng so với lần trước: cụm đã dùng thêm, chỗ rõ hơn, độ dài); bài dài hơn 70 từ (xem trước + "Đọc cả bài"); đang phát.
 - **Bố cục:** Gọn như thiết kế. Rộng: ô luyện là K-01; ô hỗ trợ có tab Học thêm / Lịch sử / Bài mẫu theo band (L-01).
 - **Nghiệm thu:**
-  - [ ] Thoát app ngay khi K-01 hiện ra, không chạm gì: bài đã tính xong, bản đồ có tick, XP đã cộng.
-  - [ ] Ở 375×812 thấy dải "Đã lưu lượt nói", thẻ bản sửa với ít nhất 3 dòng, góp ý chính và nút Xong mà không cuộn trang.
-  - [ ] Chỉ một góp ý hiện sẵn; góp ý thứ hai phải chạm mới thấy.
-  - [ ] Nút nổi nhất là Xong; không có nút "Tiếp tục".
+  - [x] Thoát app ngay khi K-01 hiện ra, không chạm gì: bài đã tính xong, bản đồ có tick, XP đã cộng.
+  - [x] Ở 375×812 thấy dải "Đã lưu lượt nói", thẻ bản sửa với ít nhất 3 dòng, góp ý chính và nút Xong mà không cuộn trang.
+  - [x] Chỉ một góp ý hiện sẵn; góp ý thứ hai phải chạm mới thấy.
+  - [x] Nút nổi nhất là Xong; không có nút "Tiếp tục".
   - [ ] Shadowing bản này mở S-01 với đúng bản ở tab đang chọn.
-  - [ ] Back và ✕ ở đây về bản đồ, không hỏi lại.
+  - [x] Back và ✕ ở đây về bản đồ, không hỏi lại.
   - [ ] Cả hai bản giữ ý của người học (kiểm bằng bộ câu trả lời mẫu khi đánh giá AI).
 
 ### K-02 · Thẻ cụm
@@ -154,14 +156,14 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
 - Thay cho màn "Thêm cụm từ ý riêng của bạn" cũ (bỏ ngày 27/11/2026, lần 2).
 - **Bố cục:** Gọn: sheet từ dưới. Rộng: trong ô hỗ trợ.
 - **Nghiệm thu:**
-  - [ ] Lưu xong cụm xuất hiện ở Sổ tay và tạo thẻ ôn.
-  - [ ] Lưu lại lần hai không tạo bản trùng.
-  - [ ] Đóng thẻ thì vẫn ở K-01, đúng chỗ đang xem.
+  - [x] Lưu xong cụm xuất hiện ở Sổ tay và tạo thẻ ôn.
+  - [x] Lưu lại lần hai không tạo bản trùng.
+  - [x] Đóng thẻ thì vẫn ở K-01, đúng chỗ đang xem.
 
 ### K-03 · Nói lại có mục tiêu (Học thêm) *(chưa có bản thiết kế)*
 - Như R-01, thêm chip mục tiêu ở trên (từ `suggestExtras`, vd. "Thử dùng *do well at school*") và tag "Lần 2". Dừng → K-01 ở trạng thái lần nói lại. Tối đa 3 lần.
 - Gộp nút "Nói lại lần hai" cũ và bước "Nói lại" cuối bài cũ.
-- **Nghiệm thu:** [ ] mục tiêu đúng E7; [ ] phần so sánh nói về cụm đã dùng và chỗ rõ hơn, không chỉ một con số.
+- **Nghiệm thu:** [x] mục tiêu đúng E7; [x] phần so sánh nói về cụm đã dùng và chỗ rõ hơn, không chỉ một con số.
 
 ### K-04 · Trôi chảy, sửa lỗi dạng so sánh, band ước lượng *(chưa có bản thiết kế)*
 Band ước lượng và 4 tiêu chí dạng tab (SPEAKING §6); tab Trôi chảy gạch chân từ đệm và khoảng lặng trên transcript; xem so sánh từng từ (chữ bỏ gạch ngang màu `warning`, chữ thêm nền `successSoft`). Nằm trong K-01 dạng gập, không thêm màn vào lượt nói.
@@ -175,8 +177,8 @@ Band ước lượng và 4 tiêu chí dạng tab (SPEAKING §6); tab Trôi chả
 - **Bố cục:** Gọn: một cột. Rộng: lượt gần nhất và nút chính ở ô luyện, Học thêm ở ô hỗ trợ.
 - **Nghiệm thu:**
   - [ ] Học thuộc đang dở mở thẳng đoạn còn thiếu.
-  - [ ] Nói lượt mới không xoá lượt cũ.
-  - [ ] Ở 375×812 thấy lượt gần nhất, ít nhất 3 mục Học thêm và nút chính mà không cuộn trang.
+  - [x] Nói lượt mới không xoá lượt cũ.
+  - [x] Ở 375×812 thấy lượt gần nhất, ít nhất 3 mục Học thêm và nút chính mà không cuộn trang.
 
 ## Shadowing và học thuộc (Học thêm)
 
