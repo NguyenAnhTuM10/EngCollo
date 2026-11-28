@@ -14,6 +14,8 @@ import {
   toDrillItem,
   withRetry,
   chunkSentence,
+  quickRecall,
+  recallWord,
 } from '../src/lib/drill.ts';
 import { joinSentences } from '../src/lib/offline.ts';
 
@@ -166,4 +168,65 @@ test('the phrase is highlighted inside its example, even when inflected', () => 
   assert.deepEqual(parts.filter((p) => p.strong).map((p) => p.text.trim()), ['learn from', 'mistakes']);
   assert.equal(parts.map((p) => p.text).join(''), 'Students learn from their mistakes when they practise.');
   assert.deepEqual(highlight('My teacher sparked my interest in history.', 'spark my interest in').filter((p) => p.strong).map((p) => p.text.trim()), ['sparked', 'interest in']);
+});
+
+// ---- Nhớ nhanh (C-02) ----
+
+const di = (phrase, word) => ({ phrase, meaning: 'm', example: 'e', ...(word ? { blank: { word, wrong: ['x', 'y'], explain: '' } } : {}) });
+const wholeWord = (word, phrase) => new RegExp(`(^|[^A-Za-z-])${word}(?=$|[^A-Za-z-])`, 'i').test(phrase);
+
+test('quickRecall: canonical card, wrong options are whole words from other phrases, stable per seed', () => {
+  const chosen = [di('make my parents proud', 'proud'), di('do well at school', 'well'), di('make their day', 'day')];
+  const cards = quickRecall(chosen, [], 's1');
+  assert.equal(cards.length, 3);
+  assert.equal(cards[0].prompt, 'make my parents ___');
+  assert.equal(cards[0].answer, 'proud');
+  assert.deepEqual([...cards[0].options].sort(), ['day', 'proud', 'well']);
+  assert.deepEqual(quickRecall(chosen, [], 's1'), cards);
+});
+
+test('quickRecall: falls back to bank phrases for wrong words, never duplicates or the answer', () => {
+  const bank = [di('make their day', 'day'), di('keep in Day', 'day'), di('go far', 'far')];
+  const [card] = quickRecall([di('make my parents proud', 'proud')], bank, 's');
+  assert.equal(card.options.length, 3);
+  assert.deepEqual([...card.options].sort(), ['day', 'far', 'proud']);
+  const [few] = quickRecall([di('make my parents proud', 'proud')], [], 's');
+  assert.deepEqual(few.options, ['proud']);
+});
+
+test('recallWord: blank word inside the phrase wins, fallback skips function words', () => {
+  assert.equal(recallWord(di('develop a deeper understanding')), 'understanding');
+  assert.equal(recallWord(di('pursue my passion')), 'passion');
+  assert.equal(recallWord(di('Make my parents Proud', 'proud')), 'Proud');
+  assert.equal(recallWord(di('do well at school', 'well')), 'well');
+  assert.equal(recallWord(di('do well at school', 'zzz')), 'school');
+  assert.equal(recallWord(di('give something to someone')), 'give');
+});
+
+test('recallWord: the two real fallback phrases in the bank', () => {
+  const all = UNITS.flatMap((u) => u.phrases);
+  for (const [phrase, word] of [['develop a deeper understanding', 'understanding'], ['pursue my passion', 'passion']]) {
+    const p = all.find((x) => x.phrase === phrase);
+    assert.ok(p, phrase);
+    assert.equal(recallWord(toDrillItem(p)), word);
+  }
+});
+
+test('quickRecall over every real unit: blank ___, whole-word answer, 3 distinct options from other phrases', () => {
+  for (const unit of UNITS) {
+    const items = unit.phrases.map(toDrillItem);
+    for (const it of items) {
+      const [card] = quickRecall([it], items, 'seed');
+      const ctx = `${unit.id}: ${it.phrase}`;
+      assert.ok(card.prompt.includes('___'), ctx);
+      assert.ok(wholeWord(card.answer, it.phrase), ctx);
+      assert.equal(card.options.length, 3, ctx);
+      assert.equal(new Set(card.options.map((o) => o.toLowerCase())).size, 3, ctx);
+      const others = items.filter((x) => x !== it).map(recallWord);
+      for (const o of card.options.filter((x) => x !== card.answer)) {
+        assert.ok(others.includes(o), `${ctx}: ${o}`);
+        assert.notEqual(o.toLowerCase(), card.answer.toLowerCase(), ctx);
+      }
+    }
+  }
 });
