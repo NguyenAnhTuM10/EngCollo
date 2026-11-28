@@ -15,6 +15,14 @@ The owner writes in Vietnamese: reply in Vietnamese. App UI text is Vietnamese; 
 - Product values they set: learner autonomy (choose, don't impose), content grown from the learner's own ideas, gentle and fun like Duolingo without pressure.
 - When they ask for a subagent or research, do it and report sources.
 
+## Handing code to Sonnet (agent `coder`)
+
+When the owner asks for Sonnet to write the code, the main session plans and verifies, and `coder` (`.claude/agents/coder.md`, model Sonnet) implements. The agent starts with no memory of the conversation, so the brief has to carry it:
+
+1. **Brief:** quote the owner's request word for word; then the plan the owner approved; the files to touch; the rules that matter for this change; numbered acceptance criteria (AC1, AC2, …), each one checkable (a test, a command, a screen size), copied from the screen's criteria in `docs/speaking/man-hinh.md` when there are any; exact examples to turn into tests; and what is out of scope. One small part per brief; big work goes in several rounds.
+2. **Verify, do not trust the report:** read the whole diff against each AC yourself; rerun typecheck, lint and tests; for UI, open it on web at 375×812 (and the other sizes the screen needs) and compare with the design. Look for changes outside the brief and for criteria marked "met" without a real check.
+3. **Report to the owner** in a table: AC → met / not met → evidence. Send `coder` back (SendMessage keeps its context) for what is missing, or fix small things yourself. Say plainly what is still not checked (real phone, audio, AI).
+
 ## What the app is
 
 Vietnamese learners at listening/reading A2–B1 practise IELTS Speaking toward 6.5–7. Core idea: the learner's own ideas first, never memorised answers.
