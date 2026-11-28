@@ -13,6 +13,7 @@ import {
   nextStepBand,
   checkFrame,
   hasConcreteDetail,
+  dayLabel,
   weekStart,
 } from '../src/lib/logic.ts';
 
@@ -129,4 +130,14 @@ test('concrete details: names inside a sentence, numbers or times count; the sen
   assert.ok(hasConcreteDetail('I started two years ago.'));
   assert.ok(hasConcreteDetail('I was 12 years old.'));
   assert.ok(!hasConcreteDetail('My favourite place is a small park. It is quiet.'));
+});
+
+test('dayLabel: today, yesterday, otherwise dd/mm', () => {
+  assert.equal(dayLabel('2026-11-28', '2026-11-28'), 'hôm nay');
+  assert.equal(dayLabel('2026-11-27', '2026-11-28'), 'hôm qua');
+  assert.equal(dayLabel('2026-11-20', '2026-11-28'), '20/11');
+  assert.equal(dayLabel('2026-11-30', '2026-12-01'), 'hôm qua');
+  assert.equal(dayLabel('2025-12-31', '2026-01-01'), 'hôm qua');
+  assert.equal(dayLabel('2025-03-05', '2026-11-28'), '05/03');
+  assert.equal(dayLabel('', '2026-11-28'), '');
 });

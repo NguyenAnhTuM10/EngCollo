@@ -65,30 +65,6 @@ export function ResultBody(props: ResultProps) {
     ...(frameTip ? [{ kind: 'tip' as const, tip: frameTip.tip }] : []),
   ].slice(0, 2);
 
-  const sampleSheet = (
-    <Sheet open={sampleOpen} title="Bài mẫu" onClose={() => setSampleOpen(false)}>
-      <T kind="small" color="textSecondary">
-        Đọc để lấy ý, rồi lần sau trả lời theo cách của bạn. Không cần giống bài mẫu.
-      </T>
-      <Card>
-        <Row style={styles.between}>
-          <Tag label="Mẫu dễ · khoảng 5.5" tone="success" />
-          <SpeakButton text={lesson.sample.simple} />
-        </Row>
-        <T>{lesson.sample.simple}</T>
-      </Card>
-      {targetBand >= 6 ? (
-        <Card>
-          <Row style={styles.between}>
-            <Tag label="Mẫu nâng cao · khoảng 7.0" />
-            <SpeakButton text={lesson.sample.strong} />
-          </Row>
-          <T>{lesson.sample.strong}</T>
-        </Card>
-      ) : null}
-    </Sheet>
-  );
-
   return (
     <View style={styles.stack}>
       <Confetti />
@@ -207,9 +183,36 @@ export function ResultBody(props: ResultProps) {
 
       {ai ? <ReportAi lessonId={lessonId} kind={props.reportKind} aiText={reportText(correction)} /> : null}
 
-      {sampleSheet}
+      <SampleSheet open={sampleOpen} lesson={lesson} targetBand={targetBand} onClose={() => setSampleOpen(false)} />
       <PhraseSheet lessonId={lessonId} phrase={phrase} onClose={() => setPhrase(null)} />
     </View>
+  );
+}
+
+/** The topic model answers (easy, and stronger for band 6+), opened from Học thêm only. */
+export function SampleSheet({ open, lesson, targetBand, onClose }: { open: boolean; lesson: Lesson; targetBand: Band; onClose: () => void }) {
+  return (
+    <Sheet open={open} title="Bài mẫu" onClose={onClose}>
+      <T kind="small" color="textSecondary">
+        Đọc để lấy ý, rồi lần sau trả lời theo cách của bạn. Không cần giống bài mẫu.
+      </T>
+      <Card>
+        <Row style={styles.between}>
+          <Tag label="Mẫu dễ · khoảng 5.5" tone="success" />
+          <SpeakButton text={lesson.sample.simple} />
+        </Row>
+        <T>{lesson.sample.simple}</T>
+      </Card>
+      {targetBand >= 6 ? (
+        <Card>
+          <Row style={styles.between}>
+            <Tag label="Mẫu nâng cao · khoảng 7.0" />
+            <SpeakButton text={lesson.sample.strong} />
+          </Row>
+          <T>{lesson.sample.strong}</T>
+        </Card>
+      ) : null}
+    </Sheet>
   );
 }
 

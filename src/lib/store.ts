@@ -33,6 +33,8 @@ type Actions = {
   savePhrase: (lessonId: string, phrase: Collocation) => void;
   finishDrill: (lessonId: string, pattern: Note['pattern']) => void;
   pickPhrases: (lessonId: string, phrases: string[]) => void;
+  /** Idea notes before speaking (N-01), saved as typed. */
+  saveIdeas: (lessonId: string, text: string) => void;
   rateCard: (id: string, remembered: boolean) => void;
   reset: () => void;
 };
@@ -75,6 +77,7 @@ export const useStore = create<State & Actions>()(
       savePhrase: (lessonId, phrase) => set((s) => progress.savePhrase(s, lessonId, phrase, dayKey())),
       finishDrill: (lessonId, pattern) => set((s) => progress.finishDrill(s, lessonId, pattern, dayKey())),
       pickPhrases: (lessonId, phrases) => set((s) => progress.pickPhrases(s, lessonId, phrases)),
+      saveIdeas: (lessonId, text) => set((s) => progress.saveIdeas(s, lessonId, text)),
       rateCard: (id, remembered) => set((s) => progress.rateCard(s, id, remembered, dayKey())),
       // "Xoá dữ liệu" also forgets the id: the phone starts as a new, unlinked learner.
       reset: () => set({ ...progress.newProgress(newUserId(), CONTENT_VERSION), hydrated: true }),

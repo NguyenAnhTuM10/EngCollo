@@ -37,6 +37,8 @@ export type Progress = {
   extras: Record<string, { retry: number; drill: number }>;
   /** Phrases chosen in chunks mode before speaking, by lesson id. */
   picked: Record<string, string[]>;
+  /** The learner's own idea notes written before speaking (N-01), by lesson id. Not the notebook (`notes`). */
+  ideas: Record<string, string>;
   /**
    * Explicit permission to send the learner's answers to the AI service (Apple guideline 5.1.2(i)).
    * null = not asked yet. Without "granted", lessons run offline and nothing leaves the phone.
@@ -61,6 +63,7 @@ export function newProgress(userId: string, contentVersion = 1): Progress {
     turns: {},
     extras: {},
     picked: {},
+    ideas: {},
     aiConsent: null,
   };
 }
@@ -188,6 +191,42 @@ export function pickPhrases(p: Change<'picked'>, lessonId: string, phrases: stri
   return { picked: { ...p.picked, [lessonId]: phrases } };
 }
 
+/** Idea notes for one question, kept as typed; empty (or spaces only) removes them. */
+export function saveIdeas(p: Change<'ideas'>, lessonId: string, text: string): Change<'ideas'> {
+  if (text.trim() === '') {
+    const { [lessonId]: _gone, ...rest } = p.ideas;
+    return { ideas: rest };
+  }
+  return { ideas: { ...p.ideas, [lessonId]: text } };
+}
+
+export type QuestionSummary = {
+  /** Last turn in `turns[lessonId]`. */
+  latest: Turn | null;
+  count: number;
+  retries: number;
+  drills: number;
+  saved: Collocation[];
+  ideas: string;
+};
+
+/** What the "câu đã nói" page (Q-02) shows. A question counts as spoken when `count > 0`. */
+export function questionSummary(
+  p: Pick<Progress, 'turns' | 'extras' | 'notes' | 'ideas'>,
+  lessonId: string,
+): QuestionSummary {
+  const turns = p.turns[lessonId] ?? [];
+  const counts = p.extras[lessonId];
+  return {
+    latest: turns.length > 0 ? turns[turns.length - 1] : null,
+    count: turns.length,
+    retries: counts?.retry ?? 0,
+    drills: counts?.drill ?? 0,
+    saved: p.notes[lessonId]?.collocations ?? [],
+    ideas: p.ideas[lessonId] ?? '',
+  };
+}
+
 export function completeTalk(
   p: Change<'talkDone' | 'activeDays' | 'cards' | 'xp'>,
   lessonId: string,
@@ -225,7 +264,7 @@ const renameKeys = <V>(record: Record<string, V>, renames: Record<string, string
  * Moves saved progress to renamed lesson ids (`data/content.ts`): done marks, notebook entries and
  * review cards keep their history. A card that already exists under the new id is not duplicated.
  */
-export function renameLessons<P extends Pick<Progress, 'completed' | 'talkDone' | 'notes' | 'cards' | 'turns' | 'extras' | 'picked'>>(
+export function renameLessons<P extends Pick<Progress, 'completed' | 'talkDone' | 'notes' | 'cards' | 'turns' | 'extras' | 'picked' | 'ideas'>>(
   p: P,
   renames: Record<string, string>,
 ): P {
@@ -252,6 +291,7 @@ export function renameLessons<P extends Pick<Progress, 'completed' | 'talkDone' 
     turns: renameKeys(p.turns, renames),
     extras: renameKeys(p.extras, renames),
     picked: renameKeys(p.picked, renames),
+    ideas: renameKeys(p.ideas, renames),
     notes,
     cards,
   };

@@ -142,6 +142,15 @@ export function daysBetween(from: string, to: string): number {
   return Math.round((toUtc(to) - toUtc(from)) / DAY_MS);
 }
 
+/** "hôm nay", "hôm qua", otherwise "dd/mm" (both arguments are day keys). */
+export function dayLabel(date: string, today: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return '';
+  const gap = daysBetween(date, today);
+  if (gap === 0) return 'hôm nay';
+  if (gap === 1) return 'hôm qua';
+  return `${date.slice(8, 10)}/${date.slice(5, 7)}`;
+}
+
 // ---- Streak: one rest day never breaks the chain ----
 
 const MAX_GAP = 2; // consecutive active days may be at most 2 calendar days apart

@@ -8,17 +8,20 @@ import {
   AnswerInput,
   ChunkChecklist,
   ChunkPicker,
-  CueBullets,
-  CueCard,
+  CueSummary,
   HelpLink,
+  IdeasNotes,
+  IdeasPeek,
   MAX_CHOSEN,
-  ModeChoice,
+  PathChoice,
   QuestionHelp,
   SpeakButton,
   Versions,
+  type FreePath,
 } from '@/components/lesson';
 import { LessonFrame, type LessonNav } from '@/components/lesson-frame';
-import { ResultBody } from '@/components/result';
+import { ResultBody, SampleSheet } from '@/components/result';
+import { SpokenBody } from '@/components/spoken';
 import { Button, Card, Chip, Row, Screen, T, Tag } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { findLesson } from '@/data/lessons';
@@ -28,18 +31,20 @@ import { CONNECTOR_CHOICES, drillItems, toDrillItem } from '@/lib/drill';
 import { compareTurns, suggestExtras } from '@/lib/extras';
 import { dayKey, nextStepBand, XP_LESSON_BONUS, XP_PER_STEP } from '@/lib/logic';
 import { connectorHint } from '@/lib/offline';
+import { questionSummary } from '@/lib/progress';
 import { useStore } from '@/lib/store';
 import type { AnswerFeedback, BankPhrase, Collocation, Correction, Lesson, LessonMode, Turn, Unit } from '@/lib/types';
 
 // One task per screen (SPEAKING.md §2). A lesson is one speaking turn and is done at `result`.
-// Steps that do not apply (the Part 2 cue card for Part 1/3) are skipped by `applies`.
-// Freestyle: speak now → result.
-const FREE_STEPS = ['mode', 'cue', 'question', 'result'] as const;
+// Steps that do not apply (idea notes when speaking now in Part 1/3) are skipped by `applies`.
+// Freestyle: speak now, or write ideas first → result.
+const FREE_STEPS = ['mode', 'ideas', 'question', 'result'] as const;
 // Chunks: choose phrases and meet them first, then answer using them.
-const CHUNK_STEPS = ['mode', 'pick', 'drill', 'cue', 'question', 'result'] as const;
+const CHUNK_STEPS = ['mode', 'pick', 'drill', 'ideas', 'question', 'result'] as const;
 // "Học thêm": opened from the result only, always back to the result.
 const EXTRA_STEPS = ['practice', 'builder', 'builderFeedback', 'retry'] as const;
-type Step = (typeof FREE_STEPS)[number] | (typeof CHUNK_STEPS)[number] | (typeof EXTRA_STEPS)[number];
+// Q-02: a question that was already spoken. Outside the paths: ✕ only, no dots.
+type Step = (typeof FREE_STEPS)[number] | (typeof CHUNK_STEPS)[number] | (typeof EXTRA_STEPS)[number] | 'spoken';
 const isExtra = (s: Step) => (EXTRA_STEPS as readonly string[]).includes(s);
 
 function asPicked({ phrase, meaning, example, variations }: BankPhrase): Collocation {
@@ -73,7 +78,14 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
   const finishDrill = useStore((s) => s.finishDrill);
 
   const [mode, setMode] = useState<LessonMode>('free');
-  const [step, setStep] = useState<Step>('mode');
+  const turns = useStore((s) => s.turns[lesson.id]);
+  const extrasCount = useStore((s) => s.extras);
+  const savedNotes = useStore((s) => s.notes);
+  const summary = questionSummary({ turns: { [lesson.id]: turns ?? [] }, extras: extrasCount, notes: savedNotes, ideas: {} }, lesson.id);
+  // A question already spoken opens on Q-02; the learner starts a new turn from there (Q-01).
+  const [step, setStep] = useState<Step>(() => (questionSummary(useStore.getState(), lesson.id).count > 0 ? 'spoken' : 'mode'));
+  // Where the open "Học thêm" part was started from: ‹ and "Thôi" return there.
+  const [origin, setOrigin] = useState<'result' | 'spoken'>('result');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Each XP gain bumps the id so the floating "+10 XP" plays again.
@@ -83,7 +95,10 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
   const [chosen, setChosen] = useState<string[]>(() =>
     (useStore.getState().picked[lesson.id] ?? []).filter((name) => unit.phrases.some((p) => p.phrase === name)),
   );
-  const [notes, setNotes] = useState('');
+  const [sampleOpen, setSampleOpen] = useState(false);
+  const [freePath, setFreePath] = useState<FreePath>('now');
+  const ideas = useStore((s) => s.ideas[lesson.id] ?? '');
+  const saveIdeas = useStore((s) => s.saveIdeas);
   const [answer, setAnswer] = useState('');
   const [feedback, setFeedback] = useState<AnswerFeedback | null>(null);
   const [last, setLast] = useState<Shown | null>(null);
@@ -102,15 +117,23 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
   const chosenItems = (mode === 'chunks' ? chosen : [])
     .map((name) => unit.phrases.find((p) => p.phrase === name))
     .filter((p): p is BankPhrase => Boolean(p));
-  const extraPhrases = (feedback?.collocations ?? []).filter((c) => !chosen.includes(c.phrase));
+  /** Phrases from the latest answer: this session's feedback, or (opened from Q-02) the ones saved earlier. */
+  const known: Collocation[] = feedback?.collocations ?? summary.saved;
+  const extraPhrases = known.filter((c) => !chosen.includes(c.phrase));
 
   /** Everything this lesson teaches: phrases the learner chose, then phrases drawn from their own ideas. */
   const allPhrases = (): Collocation[] => [...chosenItems.map(asPicked), ...extraPhrases];
   /** The phrases a practice run works on: the chosen ones, or (freestyle) the ones from the answer. */
-  const practised: Collocation[] = mode === 'chunks' ? chosenItems.map(asPicked) : (feedback?.collocations ?? []);
+  const focusItems = lesson.focus
+    .map((name) => unit.phrases.find((p) => p.phrase === name))
+    .filter((p): p is BankPhrase => Boolean(p))
+    .map(asPicked);
+  const practised: Collocation[] =
+    origin === 'spoken' ? (summary.saved.length > 0 ? summary.saved : focusItems) : mode === 'chunks' ? chosenItems.map(asPicked) : known;
 
   const applies = (s: Step): boolean => {
-    if (s === 'cue') return lesson.part === 2;
+    // N-01 is always there in Part 2 (cue card + preparation); otherwise only when the learner asked to write ideas first.
+    if (s === 'ideas') return lesson.part === 2 || (mode === 'free' && freePath === 'notes');
     if (s === 'drill') return practised.length > 0;
     return true;
   };
@@ -130,14 +153,14 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
   /** One step back: Học thêm → result; otherwise the previous step of the path, never inside the drill. */
   const back = () => {
     setError(null);
-    if (isExtra(step)) return setStep('result');
+    if (isExtra(step)) return setStep(origin === 'spoken' ? 'spoken' : 'result');
     if (step === 'drill') return setStep('pick');
     const path = dotSteps.filter((s) => s !== 'drill');
     const prev = path[path.indexOf(step) - 1];
     if (prev) setStep(prev);
   };
   // Android Back, the browser Back and the iOS swipe do the same as ‹; on mode and result they leave.
-  const disablePrevention = usePreventRemove(step !== 'mode' && step !== 'result', () => back());
+  const disablePrevention = usePreventRemove(step !== 'mode' && step !== 'result' && step !== 'spoken', () => back());
   /** ✕ = save and exit. Nothing is lost: the turn was saved when the result appeared. */
   const exit = () => {
     disablePrevention();
@@ -158,9 +181,14 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
     }
   };
 
-  const pickMode = (next: LessonMode) => {
-    setMode(next);
-    go(next === 'chunks' ? 'pick' : lesson.part === 2 ? 'cue' : 'question', 0);
+  const pickChunks = () => {
+    setMode('chunks');
+    go('pick', 0);
+  };
+  const pickFree = (path: FreePath) => {
+    setMode('free');
+    setFreePath(path);
+    go(lesson.part === 2 || path === 'notes' ? 'ideas' : 'question', 0);
   };
 
   const toggleChunk = (phrase: string) => {
@@ -208,7 +236,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
             level,
             before: last.transcript,
             now: transcript,
-            phrases: [...chosenItems.map((p) => p.phrase), ...(feedback?.collocations ?? []).map((c) => c.phrase)],
+            phrases: [...chosenItems.map((p) => p.phrase), ...known.map((c) => c.phrase)],
           })
         : null;
     setLast({ transcript, correction, attempt: n, xp: n === 1 ? XP_LESSON_BONUS : XP_PER_STEP, compare });
@@ -217,13 +245,13 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
 
   /** What to work on in the next "Nói lại" and which phrases were hard, from the latest turn. */
   const extras =
-    last && feedback
+    last
       ? suggestExtras({
           part: lesson.part,
           level,
           transcript: last.transcript,
           chosen: chosenItems.map((p) => p.phrase),
-          correctionPhrases: feedback.collocations.map((c) => c.phrase),
+          correctionPhrases: known.map((c) => c.phrase),
           hintPhrases: [],
         })
       : null;
@@ -260,13 +288,14 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
       const text = recall.trim();
       const fb = await requestTurn({ ...common, kind: 'recall', question: lesson.question, attempt: text, phrases });
       saveTurn(attempt + 1, text, fb, [], extras?.retryGoal);
+      setOrigin('result');
       go('result', 0);
     });
 
   const extraProgress: Partial<Record<Step, number>> = { builder: 0.8, builderFeedback: 0.9, retry: 0.3 };
   const navFor = (s: Step, fraction = 0): LessonNav => {
     if (isExtra(s)) return { buttons: 'back', progress: extraProgress[s] ?? fraction * 0.7 };
-    if (s === 'mode') return { buttons: 'exit', dots: null };
+    if (s === 'mode' || s === 'spoken') return { buttons: 'exit', dots: null };
     if (s === 'result') return { buttons: 'exit', dots: { total: dotSteps.length, at: dotSteps.length - 1 } };
     return { buttons: 'back-exit', dots: { total: dotSteps.length, at: Math.max(dotSteps.indexOf(s), 0) } };
   };
@@ -293,13 +322,21 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
     case 'mode':
       return frame(
         <>
-          {questionHeader}
-          <T kind="heading" style={styles.gapTop}>
+          <Tag label={`${unit.title} · Part ${lesson.part}${lesson.part === 2 ? ' · Cue card' : ''}`} />
+          <T kind="heading">{lesson.question}</T>
+          <T kind="small" color="textSecondary">
+            {lesson.questionVi}
+          </T>
+          <Row style={styles.wrap}>
+            <SpeakButton text={lesson.question} label="Nghe câu hỏi" />
+            <QuestionHelp lesson={lesson} phrases={unit.phrases} label="Gợi ý ý" />
+          </Row>
+          <T kind="bodyBold" style={styles.gapTop}>
             Bạn muốn luyện câu này theo cách nào?
           </T>
-          <ModeChoice onPick={pickMode} />
+          <PathChoice hasIdeas={ideas.trim() !== ''} pickedCount={chosen.length} onFree={pickFree} onChunks={pickChunks} />
           <T kind="small" color="textSecondary">
-            Cách nào cũng kết thúc bằng câu trả lời của chính bạn, và đều được sửa thành bản tự nhiên.
+            Cách nào cũng kết thúc bằng câu trả lời của chính bạn.
           </T>
           <T kind="small" color="textSecondary">
             Nói xong sẽ mở thêm: Luyện kỹ cụm · Nói lại · Bài mẫu
@@ -307,6 +344,75 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
         </>,
         null,
       );
+
+    case 'spoken': {
+      const latest = summary.latest;
+      const pickedNames = (useStore.getState().picked[lesson.id] ?? []).filter((n) => unit.phrases.some((p) => p.phrase === n));
+      const goal = latest
+        ? suggestExtras({
+            part: lesson.part,
+            level,
+            transcript: latest.transcript,
+            chosen: pickedNames,
+            correctionPhrases: summary.saved.map((c) => c.phrase),
+            hintPhrases: [],
+          }).retryGoal
+        : '';
+      return frame(
+        <>
+          <Tag label={`${unit.title} · Part ${lesson.part}${lesson.part === 2 ? ' · Cue card' : ''}`} />
+          <Row style={styles.between}>
+            <T kind="bodyBold" style={styles.flex}>
+              {lesson.question}
+            </T>
+            <SpeakButton text={lesson.question} label="Nghe" />
+          </Row>
+          <SpokenBody
+            lessonId={lesson.id}
+            turns={turns ?? []}
+            summary={summary}
+            today={dayKey()}
+            retryGoal={goal}
+            onSample={() => setSampleOpen(true)}
+            onPractice={() => {
+              setOrigin('spoken');
+              go('practice', 0);
+            }}
+            onRetry={() => {
+              if (!latest) return;
+              // The retry is compared with the latest saved turn, so build the "last turn" from it.
+              setMode(latest.mode);
+              setLast({
+                transcript: latest.transcript,
+                correction: {
+                  source: latest.source,
+                  praise: '',
+                  natural: latest.natural,
+                  nextStep: latest.nextStep,
+                  target: latest.target,
+                  fixes: latest.fixes,
+                },
+                attempt: 1,
+                xp: 0,
+                compare: null,
+              });
+              setAttempt(1);
+              setRecall('');
+              setOrigin('spoken');
+              go('retry', 0);
+            }}
+          />
+          <SampleSheet open={sampleOpen} lesson={lesson} targetBand={targetBand} onClose={() => setSampleOpen(false)} />
+        </>,
+        <Button
+          label="Nói lượt mới"
+          onPress={() => {
+            setOrigin('result');
+            go('mode', 0);
+          }}
+        />,
+      );
+    }
 
     case 'pick':
       return frame(
@@ -323,7 +429,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
             onPress={() => go('drill', 0)}
             disabled={chosen.length === 0}
           />
-          <Button label="Thôi, mình tự nói theo ý mình" variant="ghost" onPress={() => pickMode('free')} />
+          <Button label="Thôi, mình tự nói theo ý mình" variant="ghost" onPress={() => pickFree('now')} />
         </>,
       );
 
@@ -338,20 +444,32 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
         />
       );
 
-    case 'cue':
+    case 'ideas':
       return frame(
         <>
-          {questionHeader}
-          <CueCard bullets={lesson.bullets ?? []} level={level} notes={notes} onNotes={setNotes} />
+          <Row style={styles.between}>
+            <T kind="bodyBold" numberOfLines={1} style={styles.flex}>
+              {lesson.question}
+            </T>
+            <SpeakButton text={lesson.question} label="Nghe" />
+          </Row>
+          <IdeasNotes
+            part={lesson.part}
+            bullets={lesson.bullets ?? []}
+            level={level}
+            initial={ideas}
+            onSave={(text) => saveIdeas(lesson.id, text)}
+          />
         </>,
-        <Button label="Bắt đầu trả lời" onPress={() => go('question', 0)} />,
+        <Button label="Bắt đầu nói" onPress={() => go('question', 0)} />,
       );
 
     case 'question':
       return frame(
         <>
           {questionHeader}
-          {lesson.bullets ? <CueBullets bullets={lesson.bullets} notes={notes} /> : null}
+          {lesson.bullets ? <CueSummary bullets={lesson.bullets} /> : null}
+          <IdeasPeek ideas={ideas} />
           {mode === 'chunks' ? <ChunkChecklist phrases={chosen} text={answer} /> : null}
           <AnswerInput
             value={answer}
@@ -368,7 +486,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
       );
 
     case 'result': {
-      if (!feedback || !last) return null;
+      if (!last) return null;
       return frame(
         <ResultBody
           lessonId={lesson.id}
@@ -380,12 +498,15 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
           xp={last.xp}
           transcript={last.transcript}
           correction={last.correction}
-          collocations={feedback.collocations}
+          collocations={known}
           mode={mode}
           chosen={chosenItems.map((p) => p.phrase)}
           stuck={extras?.stuck ?? []}
           canPractice={practised.length > 0}
-          onPractice={() => go('practice', 0)}
+          onPractice={() => {
+            setOrigin('result');
+            go('practice', 0);
+          }}
           reportKind={last.attempt > 1 ? 'recall' : 'answer'}
           compare={last.compare}
         />,
@@ -400,6 +521,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
                 variant="secondary"
                 onPress={() => {
                   setRecall('');
+                  setOrigin('result');
                   go('retry', 0);
                 }}
               />
@@ -417,6 +539,10 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
           pool={unit.phrases.map(toDrillItem)}
           frame={(fraction, body, footer) => frame(body, footer, fraction)}
           onDone={() => {
+            if (origin === 'spoken') {
+              finishDrill(lesson.id, null);
+              return go('spoken', XP_PER_STEP * 2);
+            }
             if (builder) return go('builder', XP_PER_STEP * 2);
             finishDrill(lesson.id, null);
             go('result', XP_PER_STEP * 2);
@@ -496,7 +622,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
             {extras ? <Tag label={`Mục tiêu: ${extras.retryGoal}`} /> : null}
           </Row>
           <T kind="heading">{lesson.question}</T>
-          <ChunkChecklist phrases={phrases.map((c) => c.phrase)} text={recall} />
+          {phrases.length > 0 ? <ChunkChecklist phrases={phrases.map((c) => c.phrase)} text={recall} /> : null}
           <AnswerInput value={recall} onChange={setRecall} placeholder="I think…" lines={3} />
           <HelpLink label="Quên nghĩa? Xem lại" title="Các cụm từ">
             {phrases.map((c) => (
@@ -509,7 +635,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
         </>,
         <>
           <Button label="Kiểm tra bài nói" onPress={submitRetry} disabled={!recall.trim()} loading={busy} />
-          <Button label="Thôi, về kết quả" variant="ghost" onPress={() => go('result', 0)} />
+          <Button label={origin === 'spoken' ? 'Thôi, về trang câu' : 'Thôi, về kết quả'} variant="ghost" onPress={() => go(origin, 0)} />
         </>,
       );
     }
