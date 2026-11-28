@@ -3,6 +3,8 @@
 Read @AGENTS.md (Expo rules: SDK 58 changes often, check versioned docs before using an Expo API).
 Product decisions live in [SPEC.md](SPEC.md); the IELTS research behind them in [docs/nghien-cuu-ielts-speaking.md](docs/nghien-cuu-ielts-speaking.md). Update SPEC.md when a decision changes.
 
+Speaking direction set by the owner on 27/11/2026 (iOS and Android both primary, web completes a whole lesson, layout follows the real window width; both entry modes kept; freestyle modelled on a reference web; live hints while recording; shadowing and memorising a model answer; later live AI conversation): read @SPEAKING.md before any work on speaking, and keep it current. Per-screen specs and acceptance checks: `docs/speaking/man-hinh.md`; reference designs: `docs/design/speaking/`.
+
 The owner writes in Vietnamese: reply in Vietnamese. App UI text is Vietnamese; English model text is spoken-style English.
 
 ## Working with the owner
@@ -19,10 +21,11 @@ Vietnamese learners at listening/reading A2–B1 practise IELTS Speaking toward 
 
 - Two ways to learn each question, learner picks: **freestyle** (answer freely → corrected → phrases drawn from their own words) or **chunks** (pick 1–3 topic phrases → quick intro + quiz → answer using them, live tick list).
 - After each answer: natural version → "next step" (~1 band above current level) → goal band (folded). Frame check (point/reason/example; Part 2: length in words/details/feeling). Max 2 fixes, tagged with Vietnamese-learner error categories ("lỗi quen tay" in Profile).
-- Lesson steps (one task per screen, skipped when they do not apply):
+- Lesson steps today (one task per screen, skipped when they do not apply):
   - chunks: mode → pick → drill → (cue, Part 2) → question → feedback → tips → (phrases) → builder → recall (repeat up to 3) → done;
   - freestyle: mode → (cue) → question → feedback → tips → drill on the phrases from the answer → builder → recall → done.
   - Notebook + Leitner review cards.
+- **Decided 27/11/2026, not built yet (SPEAKING.md §2, plan item G1): a lesson is one speaking turn and is done on the result screen.** Speak now = 3 screens to the result, notes first 4, chunks 5. Everything after (say it again with a goal, full phrase drill incl. builder, sample from notes, shadowing, memorising) is "Học thêm": shown only after the turn, separate parts, each with saved progress. No model answers before speaking. Back never loses finished work. Do not add screens before the result without the owner's OK.
 - Drill ("Luyện cụm", SPEC 1e, research in `docs/nghien-cuu-luyen-collocation.md`):
   - meet → pick by meaning → match → listen → whole phrase in its sentence → partner word → tile sentence → own sentence;
   - a missed item comes back once at the end;
@@ -30,19 +33,23 @@ Vietnamese learners at listening/reading A2–B1 practise IELTS Speaking toward 
 - Builder: joins the examples of two practised phrases with a linking word the learner picks.
 - Two learning tabs, each a scenic journey map (`src/components/journey.tsx`, layout in `src/lib/journey.ts`):
   - **IELTS** climbs a mountain: 6 topics from "Làng chân núi" up to "Đỉnh mây" (the band goal flag). Each topic is Part 1 → Part 2 cue card → Part 3.
-  - **Giao tiếp** follows a river from the spring to the sea: everyday collocations, no IELTS (`src/data/talk.ts`: 6 topics, 12 lessons × 3 phrases, `talk/[id].tsx`). A lesson is the same drill, ending with a reply to a friend's line; its phrases join the review deck.
+  - **Giao tiếp** follows a river from the spring (a pool at the bottom of the map) up to the sea on the horizon (top): everyday collocations, no IELTS (`src/data/talk.ts`: 6 topics, 12 lessons × 3 phrases, `talk/[id].tsx`). A lesson is the same drill, ending with a reply to a friend's line; its phrases join the review deck.
+  - Both maps start at the bottom and scroll up (owner's request, 20/11/2026); they open on the suggested stop (a new learner sees the bottom).
   - Nothing is locked; the next stop is only suggested. Tap a stop → bottom sheet with details and "Bắt đầu".
+  - Sheets and banners slide in with a timed ease-out, never a spring: springs overshoot on iPhone and made the sheet bob.
 - Without AI (no `EXPO_PUBLIC_API_URL`, or the backend fails) every lesson still works: `src/lib/offline.ts` picks bank phrases from trigger words in the answer and shows labelled model answers.
 - Tone: gentle, no penalties, no hearts; one rest day keeps the streak.
 
 ## Look and motion
 
-- Style "Soft UI Evolution" + palette "Sương sớm" (pale sky, mint, misty white, navy text), chosen by the owner. **Light only**: the owner loves mountains, rivers, sea, clouds and sky and does not want a dark UI (the app stays light on a dark-mode phone). Mệnh Thủy (water element) theme: no earthy yellow/brown, even in scenery (`Nature` tokens). Tokens in `src/constants/theme.ts`; keep text contrast ≥ 4.5:1.
-- The owner rejected a restyle towards a pure-white page, strong blue and chunky 3D/gradient buttons; keep the soft misty look.
+- Style "Soft UI Evolution" + palette "Sương sớm" (pale sky, mint, misty white, navy text), chosen by the owner; the owner also calls it "xanh băng Glacier" (same palette, not a new one). **Light only**: the owner loves mountains, rivers, sea, clouds and sky and does not want a dark UI (the app stays light on a dark-mode phone). Mệnh Thủy (water element) theme: no earthy yellow/brown, even in scenery (`Nature` tokens). Tokens in `src/constants/theme.ts`; keep text contrast ≥ 4.5:1.
+- The owner rejected a restyle towards a pure-white page, strong blue and chunky 3D/gradient buttons (14/11); keep the soft misty look. On 27/11 they asked for a soft gradient main button themselves (below): still no 3D lip, no glossy highlight band.
 - The owner loves the current colours (15/11/2026): the "Sương sớm" UI with the journey scenery (`Nature` tokens, `SCENE_TOP` in `journey.tsx`: green valley → blue-grey rock → sky), and above all the river background of the Giao tiếp map. Treat them as the reference look; change them only with the owner's OK, and match new screens to them.
+- **Decided 27/11/2026, not built yet:** the owner found the all-pale UI washed out and wants **4 appearance themes the learner picks** (Profile → Giao diện): Sương sớm (today), Biển sâu `#1A5FA6` (**default for new learners**, owner's pick), Hồ băng `#0E6E7A`, Chạng vạng `#3D4DB0` (designs: canvas board `Palette.dc.html`). Only the 10% accent changes (main button, question card tint, keyword marker, tags, icons); background, journey scenery (`Nature`), mint success and red warning stay the same in every theme. One emphasised main button per screen (the gradient + light sweep below), the rest outline or text; the question sits in a tinted card with keywords highlighted. All screens read colours through `useTheme()`, so a theme is a token swap; a pure test must check every theme's text pairs ≥ 4.5:1. How the question is presented/animated is still open: the earlier question-effects board was removed from the canvas on 27/11 at the owner's request, nothing chosen yet.
+- **Main button, chosen 27/11 (provisional), board `Buttons.dc.html` option B:** soft misty gradient at 135° (Biển sâu `#3E95D6 → #7CC4F5 → #BFE3FB`; each theme has its own light gradient), navy text (≥ 4.8:1), no gloss band, thin white rim, and a long white light sweep round the border: one fast lap (~0.9 s), hidden for 2.5 s, repeat. Only the screen's main button gets it; off under reduced motion (rim only). Press: squish + ripple from the touch point + small water drops, plus an optional sound (kind still to pick; own generated files, follows the iPhone silent switch, a Profile toggle, never while recording or playing a model). Build with `react-native-svg` + Reanimated (dashed strokes animated round the rounded rect). This sweep is the one allowed repeating decoration.
 - Fonts Baloo 2 + Nunito (both have Vietnamese). Icons: MaterialCommunityIcons only, never emoji as icons.
 - Duolingo-like fun: mascot "Giọt" (water drop, `src/components/fun.tsx`), press-scale + haptics, ripple/bob on the current node, slide-up right/wrong banner, confetti, "+XP". Motion tokens in `src/lib/motion.ts`. No forever-looping decoration; respect reduced motion. With the React Compiler, update shared values via `.set()` inside handlers.
-- No page scrolling in lessons (checked at 375×812). Optional help goes in a bottom sheet (`Sheet` in `ui.tsx`, `HelpLink` in `lesson.tsx`), versions in one tabbed card, texts over 70 words as a preview plus "Đọc cả bài".
+- No page scrolling in lessons (checked at 375×812; speaking screens also at the sizes in SPEAKING.md §5). Optional help goes in a bottom sheet (`Sheet` in `ui.tsx`, `HelpLink` in `lesson.tsx`), versions in one tabbed card, texts over 70 words as a preview plus "Đọc cả bài".
 - UI skill installed at `.claude/skills/ui-ux-pro-max` (search script: `python .claude/skills/ui-ux-pro-max/scripts/search.py "<query>" --domain <d>`).
 
 ## Map
@@ -53,19 +60,25 @@ Vietnamese learners at listening/reading A2–B1 practise IELTS Speaking toward 
 | `src/components` | `ui.tsx` kit (incl. `Sheet`, `Chip`), `lesson.tsx` lesson parts, `lesson-frame.tsx` (exit + progress + bottom bar), `drill.tsx` practice screens, `step-motion.tsx` (drill transitions, default "Gợn nước"), `journey.tsx` + `journey-header.tsx` (maps), `fun.tsx` mascot/animations, `choice.tsx` |
 | `src/data/lessons.ts` | IELTS topics, questions, phrase bank, samples, Part 2 cards, path order |
 | `src/data/talk.ts` | Everyday conversation collocations: topics, lessons, scenes |
-| `src/lib` | `logic.ts` (pure: levels, bands, streak, Leitner, frame check), `offline.ts` (pure: phrase matching, offline feedback, joining sentences), `drill.ts` (pure: practice runs), `journey.ts` (pure: map layout), `store.ts` (zustand + AsyncStorage, incl. `aiConsent`), `voice.ts`, `motion.ts`, `types.ts` |
+| `src/data/content.ts` | `CONTENT_VERSION` + `CONTENT_CHANGES` (lesson id renames). Lesson ids are forever: progress is stored by id. To rename one, bump the version and add old → new; `tests/content.test.mjs` lists every published id and fails if one vanishes. New lessons: add the id there |
+| `src/lib` | `logic.ts` (pure: levels, bands, streak, Leitner, frame check), `offline.ts` (pure: phrase matching, offline feedback, joining sentences), `drill.ts` (pure: practice runs), `journey.ts` (pure: map layout), `progress.ts` (pure: `Progress` type + every change to it: lesson done, talk done, card rated, consent), `store.ts` (zustand API for screens; calls `progress.ts`, saves through `src/repositories`), `persist.ts` (pure: saved-data version + migrations; bump `STORE_VERSION` and add a step whenever the saved shape changes), `id.ts` (pure: anonymous `userId` per install, not sent anywhere yet), `voice.ts`, `motion.ts`, `types.ts` |
+| `src/repositories` | Where progress is kept: `ProgressRepository` interface + local (AsyncStorage) version; `index.ts` is the one place that picks it. Screens never import this |
 | `src/services` | Outside world: `api/client.ts` (HTTP + timeout), `feedback.ts` (AI only with consent, else offline), `reports.ts` |
-| `src/config/app.ts` | `EXPO_PUBLIC_*` settings (API, privacy/terms URLs, support email). No secrets |
+| `src/config/app.ts` | `EXPO_PUBLIC_*` settings (API, privacy/terms URLs, support email, Sentry DSN, app env). No secrets |
+| `src/lib/monitoring.ts` | Sentry crash reports: off without `EXPO_PUBLIC_SENTRY_DSN` and in dev; no replay/screenshots/PII/userId. Turning it on needs privacy declarations (`docs/store-checklist.md`) |
+| `.github/workflows/ci.yml` | CI on every push/PR: app typecheck + lint + test, server check (separate jobs) |
+| `shared/api.ts` | App ↔ API contract: paths, levels, bands, fix categories, limits, request/response types, `isFeedbackResponse`. No dependencies (not even Zod), so Metro and Node both load it; the server's Zod schemas and the app's types are compile-checked against it (`Expect<Same<…>>`). App imports `@shared/api`; pure files use `../../shared/api.ts`. Deploying the server needs `shared/` next to `server/` |
 | `server/` | TypeScript + Hono, layered: routes → controllers → services → domain; `providers/llm` (Claude), `repositories`, `middleware`, `main.ts` wires it. See [docs/architecture.md](docs/architecture.md) |
 | `tests/` | `node --test` on pure logic (imports `.ts` directly). Pure files (`logic.ts`, `offline.ts`, `drill.ts`, `lessons.ts`) import values from each other only with the explicit `.ts` extension (`allowImportingTsExtensions` is on) and never import React Native |
-| `docs/` | `architecture.md`, `store-checklist.md`, `legal/` (privacy + terms drafts), IELTS research, collocation practice research |
+| `docs/design/` | Screenshots of the main screens (375×812) used in the Figma file "EngCollo – Thiết kế giao diện" (https://www.figma.com/design/ecV6mrFCGkSYZBPsvtDv9e): colour variables, type, spacing, components, screens, 3-level upgrade ideas. Owner is on Figma Starter: MCP calls are limited, batch work |
+| `docs/` | `prompt-chatgpt-noi-dung.md` (ChatGPT prompts that output lesson content in the app's data shape), `architecture.md`, `store-checklist.md`, `legal/` (privacy + terms drafts), IELTS research, collocation practice research |
 | `app.json`, `eas.json` | Store config (bundle id, privacy manifest, permissions) and EAS build profiles |
 
 ## Commands (run inside this folder)
 
 ```bash
 npx expo start          # Expo Go on iPhone (same Wi-Fi), press w for web
-npm test                # 62 tests
+npm test                # 86 tests
 npm run typecheck
 npm run lint
 npm --prefix server run check   # backend typecheck + tests
@@ -80,8 +93,10 @@ Done and verified on web: learning features above; journey maps (IELTS mountain,
 
 Not verified yet: real AI end to end (no Anthropic key yet), running on the owner's iPhone, any EAS build, haptics on device, reduced-motion behaviour, scrolling smoothness of the journey maps on a real phone.
 
+Architecture plan for commercial release (15/11/2026, details in `docs/architecture.md` "Lộ trình để thương mại hoá"): stay offline-first; before the first release: turn on Sentry once there is an account (steps in `docs/store-checklist.md`), EAS Update channel with the first EAS build. Done on branch `chore/data-versioning`: saved-data versioning, anonymous `userId`, progress repository layer, `shared/` contract, stable lesson ids + `CONTENT_VERSION`, CI, Sentry wired (off). After launch: Supabase auth/sync, RevenueCat, remote content.
+
 Next, roughly in order (one per session works best):
-1. Run on the owner's iPhone via Expo Go; fix what breaks.
+1. Run on an iPhone (the owner's) and an Android phone via Expo Go, both primary platforms since 27/11/2026; fix what breaks. Speech recognition needs a development build.
 2. Get an Anthropic API key, run `server/` (`npm run dev`), test the app end to end with consent granted; measure tokens and cost per lesson; decide `AI_MODEL`.
 3. Deploy `server/` over HTTPS (Render/Railway/Fly.io); point a `preview` EAS build at it.
 4. Store assets: real icon/splash, screenshots; host privacy policy and terms (drafts in `docs/legal/`), set `EXPO_PUBLIC_PRIVACY_URL`, `EXPO_PUBLIC_TERMS_URL`, `EXPO_PUBLIC_SUPPORT_EMAIL`.

@@ -1,0 +1,52 @@
+/**
+ * Versioning for the learner data saved on the phone (pure: no React Native, tested with node --test).
+ *
+ * Rule: whenever the shape of the saved state changes (rename, split, new meaning of a field),
+ * bump STORE_VERSION and add STEPS[old] that upgrades old data. Never edit an old step:
+ * a phone may still hold data from any past version.
+ */
+
+/** Version written next to the saved data. Builds before 1 saved without a version (zustand reads 0). */
+export const STORE_VERSION = 1;
+
+type Data = Record<string, unknown>;
+type Step = (state: Data) => Data;
+
+/** STEPS[n] turns data saved at version n into version n + 1. */
+const STEPS: Record<number, Step> = {
+  // 0 → 1: same shape, versioning only starts here. Gaps are filled by withDefaults.
+  0: (s) => s,
+};
+
+function kind(v: unknown): string {
+  if (v === null) return 'null';
+  if (Array.isArray(v)) return 'array';
+  return typeof v;
+}
+
+/**
+ * Keeps every saved field whose type matches the default, uses the default for missing or
+ * broken fields, and keeps unknown fields (data from a newer build survives a rollback).
+ * A default of null accepts null or an object (e.g. aiConsent).
+ */
+export function withDefaults<T extends Data>(saved: unknown, defaults: T): T {
+  const src: Data = kind(saved) === 'object' ? (saved as Data) : {};
+  const out: Data = { ...src };
+  for (const key of Object.keys(defaults)) {
+    const d = defaults[key];
+    const v = src[key];
+    const ok = d === null ? v === null || kind(v) === 'object' : kind(v) === kind(d);
+    out[key] = ok ? v : d;
+  }
+  return out as T;
+}
+
+/** Upgrades data saved at `fromVersion` step by step, then repairs it against the defaults. */
+export function migratePersisted<T extends Data>(saved: unknown, fromVersion: number, defaults: T): T {
+  let state: Data = kind(saved) === 'object' ? (saved as Data) : {};
+  for (let v = fromVersion; v < STORE_VERSION; v++) {
+    const step = STEPS[v];
+    if (step) state = step(state);
+  }
+  return withDefaults(state, defaults);
+}

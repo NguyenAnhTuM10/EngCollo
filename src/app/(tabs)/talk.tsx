@@ -9,7 +9,7 @@ import { suggestedTalkLesson, TALK_TOPICS } from '@/data/talk';
 import { dayKey, daysThisWeek, streak } from '@/lib/logic';
 import { useStore } from '@/lib/store';
 
-/** Everyday conversation follows a river: from the mountain spring down to the sea. */
+/** Everyday conversation follows a river from its spring (bottom of the map) to the sea on the horizon (top). */
 const RIVER: Record<string, SceneKind> = {
   talk: 'spring',
   food: 'stream',
@@ -76,7 +76,8 @@ export default function TalkScreen() {
   return (
     <Journey
       stages={stages}
-      direction="down"
+      direction="up"
+      terrain="river"
       goal={{ icon: 'waves', title: 'Biển lớn', caption: 'Nói chuyện tự nhiên bằng cả cụm từ.' }}
       header={
         <JourneyHeader

@@ -1,6 +1,10 @@
+import type * as Api from '../../shared/api.ts';
+
 import type { Band, Level } from './logic';
 
-/** Error types that Vietnamese learners repeat most (see docs/nghien-cuu-ielts-speaking.md §6). */
+export type FixCategory = Api.FixCategory;
+
+/** Labels for the API's error types (see docs/nghien-cuu-ielts-speaking.md §6). */
 export const FIX_CATEGORIES = {
   tense: 'Chia thì',
   s_ending: 'Đuôi -s / -es',
@@ -11,8 +15,7 @@ export const FIX_CATEGORIES = {
   verb_pattern: 'Cấu trúc động từ',
   vietnamese_style: 'Diễn đạt kiểu tiếng Việt',
   other: 'Khác',
-} as const;
-export type FixCategory = keyof typeof FIX_CATEGORIES;
+} as const satisfies Record<FixCategory, string>;
 
 export type Fix = { wrong: string; right: string; why: string; category?: FixCategory };
 
@@ -158,3 +161,14 @@ export type ReviewCard = {
   box: number;
   due: string;
 };
+
+// ---- Checks against the API contract (shared/api.ts): fail to compile when they drift apart ----
+
+export type _ContractChecks = [
+  // Every request the app builds is one the API accepts.
+  Api.Expect<Api.Assignable<TurnRequest, Api.FeedbackRequest>>,
+  // Every API response fits what the app shows (the app adds `source` itself).
+  Api.Expect<Api.Assignable<Api.AnswerFeedback, Omit<AnswerFeedback, 'source'>>>,
+  Api.Expect<Api.Assignable<Api.RecallFeedback, Omit<RecallFeedback, 'source'>>>,
+  Api.Expect<Api.Assignable<Api.Correction, Omit<Correction, 'source'>>>,
+];

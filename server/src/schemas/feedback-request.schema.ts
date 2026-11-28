@@ -1,48 +1,60 @@
 // Transport contract: what the app may send to POST /v1/feedback. Everything is length-limited.
+// The types live in shared/api.ts (used by the app too); this file checks them at runtime.
 
 import { z } from 'zod';
 
+import {
+  BANDS,
+  LEVEL_IDS,
+  LIMITS,
+  type FeedbackKind,
+  type FeedbackRequest as SharedFeedbackRequest,
+  type Level,
+  type Expect,
+  type Same,
+} from '../../../shared/api.ts';
+
 const text = (max: number) => z.string().trim().min(1).max(max);
 
-export const LevelSchema = z.enum(['l4', 'l5', 'l6', 'l7']);
-export type Level = z.infer<typeof LevelSchema>;
+export const LevelSchema = z.enum(LEVEL_IDS);
+export type { FeedbackKind, Level };
 
 const common = {
-  lessonId: z.string().max(40),
+  lessonId: z.string().max(LIMITS.lessonId),
   level: LevelSchema,
-  targetBand: z.union([5, 5.5, 6, 6.5, 7, 7.5, 8].map((b) => z.literal(b))),
-  /** Band of the "next step" version: about one band above the learner's current level. */
+  targetBand: z.union(BANDS.map((b) => z.literal(b))),
   nextBand: z.number().min(3).max(9).optional(),
-  /** Optional suggestion list from the app's topic phrase bank. */
-  topicPhrases: z.array(z.string().trim().min(1).max(80)).max(12).optional(),
+  topicPhrases: z.array(z.string().trim().min(1).max(LIMITS.phrase)).max(LIMITS.topicPhrases).optional(),
 };
 
 export const FeedbackRequestSchema = z.discriminatedUnion('kind', [
   z.object({
     ...common,
     kind: z.literal('answer'),
-    question: text(300),
-    answer: text(2500),
+    question: text(LIMITS.question),
+    answer: text(LIMITS.answer),
     part: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
-    bullets: z.array(text(200)).max(5).optional(),
-    chosenPhrases: z.array(text(80)).max(3).optional(),
+    bullets: z.array(text(LIMITS.bullet)).max(LIMITS.bullets).optional(),
+    chosenPhrases: z.array(text(LIMITS.phrase)).max(LIMITS.chosenPhrases).optional(),
   }),
   z.object({
     ...common,
     kind: z.literal('combine'),
-    a: text(300),
-    b: text(300),
-    connector: text(30),
-    attempt: text(600),
+    a: text(LIMITS.sentence),
+    b: text(LIMITS.sentence),
+    connector: text(LIMITS.connector),
+    attempt: text(LIMITS.combineAttempt),
   }),
   z.object({
     ...common,
     kind: z.literal('recall'),
-    question: text(300),
-    attempt: text(1500),
-    phrases: z.array(text(80)).max(6),
+    question: text(LIMITS.question),
+    attempt: text(LIMITS.recallAttempt),
+    phrases: z.array(text(LIMITS.phrase)).max(LIMITS.recallPhrases),
   }),
 ]);
 
 export type FeedbackRequest = z.infer<typeof FeedbackRequestSchema>;
-export type FeedbackKind = FeedbackRequest['kind'];
+
+// Fails to compile if the schema and shared/api.ts drift apart.
+export type _ContractCheck = Expect<Same<FeedbackRequest, SharedFeedbackRequest>>;

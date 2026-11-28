@@ -3,14 +3,22 @@
 
 import { z } from 'zod';
 
-import type { FeedbackKind } from './feedback-request.schema.ts';
+import {
+  FIX_CATEGORY_IDS,
+  type AnswerFeedback as SharedAnswerFeedback,
+  type Correction as SharedCorrection,
+  type FeedbackKind,
+  type RecallFeedback as SharedRecallFeedback,
+  type Expect,
+  type Same,
+} from '../../../shared/api.ts';
 
 export const FixSchema = z.object({
   wrong: z.string().describe("The learner's exact words that need fixing, quoted from their text"),
   right: z.string().describe('The corrected English'),
   why: z.string().describe('One short sentence in Vietnamese explaining the fix'),
   category: z
-    .enum(['tense', 's_ending', 'article', 'word_form', 'word_order', 'preposition', 'verb_pattern', 'vietnamese_style', 'other'])
+    .enum(FIX_CATEGORY_IDS)
     .describe("Error type, used to track the learner's recurring mistakes"),
 });
 
@@ -66,6 +74,13 @@ export type Correction = z.infer<typeof CorrectionSchema>;
 export type AnswerFeedback = z.infer<typeof AnswerFeedbackSchema>;
 export type RecallFeedback = z.infer<typeof RecallFeedbackSchema>;
 export type Feedback = Correction | AnswerFeedback | RecallFeedback;
+
+// Fails to compile if the schemas and shared/api.ts drift apart.
+export type _ContractChecks = [
+  Expect<Same<Correction, SharedCorrection>>,
+  Expect<Same<AnswerFeedback, SharedAnswerFeedback>>,
+  Expect<Same<RecallFeedback, SharedRecallFeedback>>,
+];
 
 export const OUTPUT_SCHEMA_BY_KIND = {
   answer: AnswerFeedbackSchema,

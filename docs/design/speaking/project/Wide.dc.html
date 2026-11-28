@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>L-01 · Màn rộng hai ô</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&amp;family=Nunito:wght@500;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1F6FB8}a:hover{color:#0E2A47}
+.lbl{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:18px;line-height:24px;color:#0E2A47;margin:0}
+.sub{font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;line-height:18px;color:#4C6683;margin:2px 0 0}
+.fr{width:1280px;height:800px;background:#F3F9FE;border-radius:20px;border:1px solid #C9DBEA;box-shadow:0 10px 28px rgba(31,111,184,.14);overflow:hidden;display:flex;box-sizing:border-box;font-family:'Nunito',sans-serif;color:#0E2A47}
+.rail{width:88px;flex:none;border-right:1px solid #DCEAF6;display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 0}
+.ri{width:72px;min-height:60px;border:0;background:none;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#4C6683;font-family:'Nunito',sans-serif;font-weight:800;font-size:12px}
+.ri.on{background:#E3F1FC;color:#1F6FB8}
+.pane{flex:1;display:flex;flex-direction:column;min-width:0}
+.inner{width:100%;max-width:640px;margin:0 auto;box-sizing:border-box}
+.x{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;background:none;color:#4C6683;padding:0;margin-left:-8px}
+.trk{flex:1;height:14px;border-radius:999px;background:#D7E9F8;overflow:hidden}
+.fil{height:100%;border-radius:999px;background:#7CC4F5}
+.tag{align-self:flex-start;padding:2px 10px;border-radius:999px;background:#E3F1FC;color:#1F6FB8;font-weight:900;font-size:12px;line-height:18px;letter-spacing:.8px;text-transform:uppercase}
+.tag.nt{background:#E7F2FC;color:#4C6683}
+.h{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:22px;line-height:30px;margin:0}
+.t{font-size:16px;line-height:26px;margin:0;font-weight:500}
+.s{font-size:14px;line-height:20px;margin:0;color:#4C6683;font-weight:500}
+.cap{font-weight:900;font-size:12px;line-height:18px;letter-spacing:.8px;text-transform:uppercase;color:#4C6683;margin:0}
+.card{background:#FFFFFF;border:1px solid #DCEAF6;border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 14px rgba(31,111,184,.14)}
+.card.mint{background:#E3F7EF;border-color:transparent;box-shadow:none}
+.card.soft{background:#E3F1FC;border-color:transparent;box-shadow:none}
+.btn{min-height:52px;border-radius:999px;border:1px solid #7CC4F5;background:#7CC4F5;color:#0B2540;font-family:'Nunito',sans-serif;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 24px;box-shadow:0 4px 14px rgba(31,111,184,.14)}
+.btn.sec{background:#FFFFFF;border-color:#DCEAF6;color:#1F6FB8}
+.btn.gh{background:transparent;border-color:transparent;box-shadow:none;color:#1F6FB8}
+.play{width:48px;height:48px;border-radius:999px;border:0;background:#7CC4F5;color:#0B2540;display:flex;align-items:center;justify-content:center;flex:none}
+.tabs{display:flex;gap:18px;border-bottom:1px solid #DCEAF6}
+.tab{border:0;background:none;padding:0 0 8px;font-family:'Nunito',sans-serif;font-weight:800;font-size:15px;color:#4C6683;min-height:44px;display:flex;align-items:flex-end}
+.tab.on{color:#0E2A47;box-shadow:inset 0 -3px 0 #1F6FB8}
+.hl{background:#E3F7EF;border-radius:6px;padding:0 3px;box-shadow:inset 0 -2px 0 #8EDDC4;font-weight:800}
+.seg{display:flex;background:#E7F2FC;border-radius:999px;padding:4px;gap:4px}
+.sg{flex:1;min-height:44px;border-radius:999px;border:0;background:transparent;font-family:'Nunito',sans-serif;font-weight:800;font-size:15px;color:#4C6683}
+.sg.on{background:#FFFFFF;color:#0E2A47;box-shadow:0 4px 14px rgba(31,111,184,.14)}
+.chip{min-height:44px;border-radius:999px;border:1.5px solid #DCEAF6;background:#FFFFFF;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font-family:'Nunito',sans-serif;font-weight:800;font-size:15px;color:#0E2A47}
+.ic{width:20px;height:20px;flex:none}
+.icl{width:24px;height:24px;flex:none}
+</style>
+</helmet>
+<div style="width: 1360px; height: 936px; box-sizing: border-box; padding: 40px; background: #DDE7F0; display: flex; flex-direction: column; gap: 12px; font-family: 'Nunito', sans-serif">
+<div style="height: 44px">
+<h2 class="lbl">L-01 · Màn rộng hai ô: kết quả của bạn bên trái, bài mẫu theo band bên phải</h2>
+<p class="sub">Rộng ≥ 840. Sau lượt nói ô hỗ trợ có Học thêm · Lịch sử · Bài mẫu theo band (trước lượt nói chỉ có Gợi ý · Ý đã ghi). Mỗi ô cuộn riêng</p>
+</div>
+<div class="fr">
+
+<nav class="rail" aria-label="Điều hướng chính">
+<button class="ri on"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 19l6-10 4 6 2-3 6 7z"></path></svg>IELTS</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z"></path></svg>Giao tiếp</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="10" height="15" rx="2"></rect><path d="M17 6l3 1-3 13"></path></svg>Ôn tập</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18H6z"></path><path d="M9 3v18"></path></svg>Sổ tay</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>Hồ sơ</button>
+</nav>
+
+<main class="pane">
+<div style="flex: 1; overflow: hidden; padding: 20px 40px 16px">
+<div class="inner" style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 8px">
+<button class="x" aria-label="Thoát bài học"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+<div role="img" aria-label="Bước 3 trên 3" style="flex: 1; display: flex; gap: 6px"><span style="flex: 1; height: 10px; border-radius: 999px; background: #7CC4F5"></span><span style="flex: 1; height: 10px; border-radius: 999px; background: #7CC4F5"></span><span style="flex: 1; height: 10px; border-radius: 999px; background: #1F6FB8"></span></div>
+</div>
+<div class="card mint" style="flex-direction: row; align-items: center; gap: 8px; padding: 10px 16px; color: #1E7A5C"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg><p class="t" style="flex: 1; font-weight: 800; color: #1E7A5C">Đã lưu lượt nói</p><span class="tag" style="background: #FFFFFF; color: #1E7A5C">+20 XP</span></div>
+<h1 class="h">Do you give gifts to your family?</h1>
+<div class="card" style="flex-direction: row; align-items: center; gap: 12px; padding: 12px 16px">
+<button class="play" aria-label="Phát bản ghi của bạn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"></path></svg></button>
+<svg style="flex: 1" height="32" viewBox="0 0 180 32" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="12" width="4" height="8" rx="2" fill="#A9C4DD"></rect><rect x="7" y="7" width="4" height="18" rx="2" fill="#A9C4DD"></rect><rect x="14" y="4" width="4" height="24" rx="2" fill="#A9C4DD"></rect><rect x="21" y="9" width="4" height="14" rx="2" fill="#A9C4DD"></rect><rect x="28" y="6" width="4" height="20" rx="2" fill="#A9C4DD"></rect><rect x="35" y="11" width="4" height="10" rx="2" fill="#A9C4DD"></rect><rect x="42" y="14" width="4" height="4" rx="2" fill="#A9C4DD"></rect><rect x="49" y="14" width="4" height="4" rx="2" fill="#A9C4DD"></rect><rect x="56" y="8" width="4" height="16" rx="2" fill="#A9C4DD"></rect><rect x="63" y="5" width="4" height="22" rx="2" fill="#A9C4DD"></rect><rect x="70" y="10" width="4" height="12" rx="2" fill="#A9C4DD"></rect><rect x="77" y="6" width="4" height="20" rx="2" fill="#A9C4DD"></rect><rect x="84" y="12" width="4" height="8" rx="2" fill="#A9C4DD"></rect><rect x="91" y="7" width="4" height="18" rx="2" fill="#A9C4DD"></rect><rect x="98" y="4" width="4" height="24" rx="2" fill="#A9C4DD"></rect><rect x="105" y="9" width="4" height="14" rx="2" fill="#A9C4DD"></rect><rect x="112" y="14" width="4" height="4" rx="2" fill="#A9C4DD"></rect><rect x="119" y="14" width="4" height="4" rx="2" fill="#A9C4DD"></rect><rect x="126" y="14" width="4" height="4" rx="2" fill="#A9C4DD"></rect><rect x="133" y="8" width="4" height="16" rx="2" fill="#A9C4DD"></rect><rect x="140" y="5" width="4" height="22" rx="2" fill="#A9C4DD"></rect><rect x="147" y="10" width="4" height="12" rx="2" fill="#A9C4DD"></rect><rect x="154" y="7" width="4" height="18" rx="2" fill="#A9C4DD"></rect><rect x="161" y="11" width="4" height="10" rx="2" fill="#A9C4DD"></rect><rect x="168" y="13" width="4" height="6" rx="2" fill="#A9C4DD"></rect></svg>
+<span style="font-weight: 800; font-size: 13px; color: #4C6683">0:00 / 0:26</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; align-items: center"><p class="cap">Bạn đã nói</p><span class="tag nt">Dùng 2 gợi ý</span></div>
+<p class="t" style="color: #4C6683">I rarely buy gift for my parent. I think study good is the best gift for them.</p>
+</div>
+<div class="card">
+<div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="false">Bản tự nhiên</button><button class="tab on" role="tab" aria-selected="true">Bản nâng cấp · 5.5</button></div>
+<p class="t">I rarely buy gifts for my parents. I think <span class="hl">doing well at school</span> is the best gift I can give them, because it <span class="hl">makes them proud</span>.</p>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><p class="s">Chạm cụm tô màu để xem nghĩa: thẻ cụm mở ở ô bên phải.</p><button class="btn sec" style="min-height: 44px; padding: 0 16px; font-size: 15px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16v-4a8 8 0 0 1 16 0v4"></path><rect x="3" y="14" width="4" height="7" rx="1.5"></rect><rect x="17" y="14" width="4" height="7" rx="1.5"></rect></svg>Shadowing bản này</button></div>
+</div>
+<div class="card soft" style="gap: 4px; padding: 12px 16px"><p class="t">Bạn nói rõ ý chính và có lý do rất riêng: học tốt là món quà cho bố mẹ.</p><p class="t"><b>Thử:</b> study good → <b>do well at school</b></p><a href="#" style="font-size: 14px; line-height: 20px; font-weight: 800; text-decoration: none">Xem góp ý thứ hai ›</a></div>
+</div>
+</div>
+<div style="border-top: 1px solid #DCEAF6; padding: 16px 40px">
+<div class="inner" style="display: flex; gap: 12px; justify-content: flex-end">
+<button class="btn sec">Nói lại</button>
+<button class="btn" style="min-width: 200px">Xong</button>
+</div>
+</div>
+</main>
+
+<aside style="width: 420px; flex: none; border-left: 1px solid #DCEAF6; background: #FFFFFF; display: flex; flex-direction: column; gap: 14px; padding: 20px 20px 16px; box-sizing: border-box; overflow: hidden" aria-label="Ô hỗ trợ">
+<div class="tabs" role="tablist">
+<button class="tab" role="tab" aria-selected="false">Học thêm</button>
+<button class="tab" role="tab" aria-selected="false">Lịch sử</button>
+<button class="tab on" role="tab" aria-selected="true">Bài mẫu theo band</button>
+</div>
+<div class="seg" role="radiogroup" aria-label="Band">
+<button class="sg" role="radio" aria-checked="false">Band 6</button>
+<button class="sg on" role="radio" aria-checked="true">Band 7</button>
+<button class="sg" role="radio" aria-checked="false">Band 8</button>
+</div>
+<div class="card" style="background: #F3F9FE">
+<span class="tag nt">Bài mẫu do EngCollo soạn</span>
+<div style="display: flex; align-items: center; gap: 10px">
+<button class="play" aria-label="Nghe bài mẫu band 7"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"></path></svg></button>
+<span class="s" style="font-weight: 800">0:00 / 0:19</span>
+</div>
+<p class="t">Not very often, <span class="hl">to be honest</span>. I'm still a student, so I can't afford much, but I always write a long card for my parents on their anniversary. I think a few honest words <span class="hl">mean more to them</span> than <span class="hl">an expensive present</span>.</p>
+<div style="display: flex; gap: 8px">
+<button class="btn sec" style="min-height: 44px; padding: 0 16px; font-size: 15px">Shadowing bài này</button>
+</div>
+</div>
+<p class="cap">Cụm hay ở band 7</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button class="chip"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#1F6FB8" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"></path></svg>to be honest</button>
+<button class="chip"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#1F6FB8" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"></path></svg>mean more to someone</button>
+<button class="chip"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#1F6FB8" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"></path></svg>an expensive present</button>
+<button class="chip"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#1F6FB8" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"></path></svg>can't afford much</button>
+</div>
+</aside>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":936}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

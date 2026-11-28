@@ -29,10 +29,21 @@ Cập nhật 14/11/2026. ✅ đã làm trong code · ⬜ cần làm · 👤 bạ
 
 ## Máy chủ (bắt buộc trước khi nộp)
 
-- ⬜ Triển khai `server/` lên host có **HTTPS** (Render / Railway / Fly.io; hoặc Cloudflare Workers sau khi đổi rate limiter). App production phải trỏ tới URL HTTPS.
+- ⬜ Triển khai `server/` lên host có **HTTPS** (Render / Railway / Fly.io; hoặc Cloudflare Workers sau khi đổi rate limiter). App production phải trỏ tới URL HTTPS. Server cần cả thư mục `shared/` bên cạnh (xem `docs/architecture.md`, "Hợp đồng chung").
 - ⬜ Đặt `ALLOWED_ORIGINS`, `TRUST_PROXY=true` (nếu sau proxy của host), theo dõi `/health`.
 - 👤 Tạo API key Anthropic, đặt hạn mức chi tiêu (spend limit) trong Console.
 - ⬜ Đo chất lượng và chi phí mỗi bài; quyết định model (`AI_MODEL`).
+
+## Báo lỗi crash (Sentry)
+
+Code đã sẵn (`src/lib/monitoring.ts`), đang tắt. Để bật:
+
+- ⬜ Tạo tài khoản sentry.io (gói miễn phí có giới hạn số lỗi mỗi tháng; xem lại giá trước khi dùng), tạo project **React Native**, lấy DSN, organization slug, project slug.
+- ⬜ Thêm plugin vào `app.json`: `["@sentry/react-native/expo", { "url": "https://sentry.io/", "organization": "<org>", "project": "<project>" }]`, và tạo `metro.config.js` dùng `getSentryExpoConfig(__dirname)` từ `@sentry/react-native/metro` (để stack trace đọc được). Chưa có org/project thì đừng thêm plugin: bản build EAS có thể lỗi khi tải source map.
+- ⬜ Trên EAS: biến `SENTRY_AUTH_TOKEN` (visibility **sensitive**, không commit) và `EXPO_PUBLIC_SENTRY_DSN`.
+- ⬜ npm trên máy đang chặn script cài đặt của `@sentry/cli` (cảnh báo `allow-scripts`). Khi bật tải source map: `npm approve-scripts @sentry/cli`.
+- ⬜ **Khai báo quyền riêng tư** trước khi bật: chính sách riêng tư (dữ liệu sự cố: loại máy, hệ điều hành, lỗi kỹ thuật; gửi tới Sentry), App Store "App Privacy" → Diagnostics: Crash Data, Google Play "Data safety" → App info and performance: Crash logs, Diagnostics.
+- ⬜ Thử bằng bản `preview` (không phải Expo Go, và Sentry tắt khi dev): bấm một nút ném lỗi thử, thấy lỗi trên sentry.io kèm đúng dòng code.
 
 ## Tài khoản và tiền
 
@@ -41,7 +52,7 @@ Cập nhật 14/11/2026. ✅ đã làm trong code · ⬜ cần làm · 👤 bạ
 
 ## Trước mỗi lần nộp
 
-- ⬜ `npm run typecheck && npm run lint && npm test` và `npm --prefix server run check` đều qua.
+- ⬜ CI trên GitHub xanh cho commit sẽ build (cùng các lệnh `npm run typecheck && npm run lint && npm test` và `npm --prefix server run check`).
 - ⬜ `npx expo-doctor` không còn cảnh báo.
 - ⬜ Thử bản `preview` (EAS) trên iPhone thật và một máy Android: đồng ý / từ chối AI, mất mạng, micro, chế độ tối, giảm chuyển động, cỡ chữ lớn.
 - ⬜ Thông tin cho người duyệt (App Review notes): app không cần đăng nhập; giải thích màn đồng ý AI và nút báo cáo.

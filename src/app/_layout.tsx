@@ -8,8 +8,10 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { Colors } from '@/constants/theme';
+import { initMonitoring, withMonitoring } from '@/lib/monitoring';
 import { useStore } from '@/lib/store';
 
+initMonitoring();
 SplashScreen.preventAutoHideAsync();
 
 // Light only: the navigator background matches the app's misty-white page.
@@ -19,7 +21,7 @@ const NAV_THEME = {
   colors: { ...DefaultTheme.colors, primary: c.primary, background: c.background, card: c.card, text: c.text, border: c.border },
 };
 
-export default function RootLayout() {
+function RootLayout() {
   const hydrated = useStore((s) => s.hydrated);
   // Only the weights the app uses, plus the icon font, so text and icons never flash in a fallback.
   const [fontsLoaded, fontError] = useFonts({
@@ -52,3 +54,5 @@ export default function RootLayout() {
     </ThemeProvider>
   );
 }
+
+export default withMonitoring(RootLayout);

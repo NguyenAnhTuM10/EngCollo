@@ -7,6 +7,8 @@ import { cors } from 'hono/cors';
 import { requestId } from 'hono/request-id';
 import { secureHeaders } from 'hono/secure-headers';
 
+import { LIMITS } from '../../shared/api.ts';
+
 import type { Env } from './config/env.ts';
 import { createFeedbackController } from './controllers/feedback.controller.ts';
 import { createHealthController } from './controllers/health.controller.ts';
@@ -21,7 +23,7 @@ import type { FeedbackService } from './services/feedback.service.ts';
 import type { ReportService } from './services/report.service.ts';
 
 export const API_VERSION = '1.0.0';
-const MAX_BODY_BYTES = 16 * 1024;
+const MAX_BODY_BYTES = LIMITS.body;
 
 export type AppDependencies = {
   env: Pick<Env, 'AI_MODEL' | 'ALLOWED_ORIGINS' | 'TRUST_PROXY'>;
