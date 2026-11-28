@@ -209,7 +209,8 @@ export function DrillRun({
         <>
           <Prompt label="Đến lượt bạn" />
           {scene ? <SceneCard scene={scene} /> : null}
-          <T kind={scene ? 'bodyBold' : 'heading'}>{scene ? 'Trả lời bằng một cụm vừa học' : 'Đặt một câu về chính bạn với cụm này'}</T>
+          {/* Once checked, the footer holds a banner plus two buttons: the instruction makes room for them. */}
+          {verdict ? null : <T kind={scene ? 'bodyBold' : 'heading'}>{scene ? 'Trả lời bằng một cụm vừa học' : 'Đặt một câu về chính bạn với cụm này'}</T>}
           {ex.items.length > 1 ? (
             <Row style={styles.wrap}>
               {ex.items.map((item, i) => (

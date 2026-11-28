@@ -18,6 +18,7 @@ import {
   type FreePath,
 } from '@/components/lesson';
 import { LessonFrame, type LessonNav } from '@/components/lesson-frame';
+import { QuickRecall } from '@/components/quick-recall';
 import { RecordingScreen, type HintLog, type RecordingGuard } from '@/components/recording';
 import { ResultBody, SampleSheet } from '@/components/result';
 import { SpokenBody } from '@/components/spoken';
@@ -40,7 +41,7 @@ import type { AnswerFeedback, BankPhrase, Collocation, Correction, Lesson, Lesso
 // Freestyle: speak now, or write ideas first → result.
 const FREE_STEPS = ['mode', 'ideas', 'question', 'result'] as const;
 // Chunks: choose phrases and meet them first, then answer using them.
-const CHUNK_STEPS = ['mode', 'pick', 'drill', 'ideas', 'question', 'result'] as const;
+const CHUNK_STEPS = ['mode', 'pick', 'recall', 'ideas', 'question', 'result'] as const;
 // "Học thêm": opened from the result only, always back to the result.
 const EXTRA_STEPS = ['practice', 'builder', 'builderFeedback', 'retry'] as const;
 // Q-02: a question that was already spoken. Outside the paths: ✕ only, no dots.
@@ -143,12 +144,12 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
   const applies = (s: Step): boolean => {
     // N-01 is always there in Part 2 (cue card + preparation); otherwise only when the learner asked to write ideas first.
     if (s === 'ideas') return lesson.part === 2 || (mode === 'free' && freePath === 'notes');
-    if (s === 'drill') return practised.length > 0;
+    if (s === 'recall') return mode === 'chunks';
     return true;
   };
   const nextAfter = (s: Step): Step => steps.slice(steps.indexOf(s) + 1).find(applies) ?? 'result';
-  /** One dot per screen of the chosen path; the quick pre-answer drill counts as one. */
-  const dotSteps = steps.filter((s) => (s === 'drill' ? mode === 'chunks' : applies(s)));
+  /** One dot per screen of the chosen path; Nhớ nhanh counts as one however many phrases. */
+  const dotSteps = steps.filter(applies);
 
   const go = (next: Step, xp = XP_PER_STEP) => {
     setError(null);
@@ -163,9 +164,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
   const goBack = () => {
     setError(null);
     if (isExtra(step)) return setStep(origin === 'spoken' ? 'spoken' : 'result');
-    if (step === 'drill') return setStep('pick');
-    const path = dotSteps.filter((s) => s !== 'drill');
-    const prev = path[path.indexOf(step) - 1];
+    const prev = dotSteps[dotSteps.indexOf(step) - 1];
     if (prev) setStep(prev);
   };
   // The recording screen can hold Back and ✕ (open hint tray, take in progress): it registers a guard here.
@@ -442,22 +441,23 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
         </>,
         <>
           <Button
-            label={chosen.length > 0 ? `Luyện ${chosen.length} cụm này` : 'Chọn ít nhất 1 cụm'}
-            onPress={() => go('drill', 0)}
+            label={chosen.length > 0 ? `Học nhanh ${chosen.length} cụm` : 'Chọn ít nhất 1 cụm'}
+            onPress={() => go('recall', 0)}
             disabled={chosen.length === 0}
           />
           <Button label="Thôi, mình tự nói theo ý mình" variant="ghost" onPress={() => pickFree('now')} />
         </>,
       );
 
-    case 'drill':
+    case 'recall':
       return (
-        <DrillRun
-          key={`pre:${practised.map((c) => c.phrase).join('|')}`}
-          items={drillItems(practised, unit.phrases)}
-          pool={unit.phrases.map(toDrillItem)}
-          frame={(_fraction, body, footer) => frame(body, footer)}
-          onDone={() => go(nextAfter('drill'), XP_PER_STEP * 2)}
+        <QuickRecall
+          key={chosen.join('|')}
+          chosen={chosenItems.map(toDrillItem)}
+          bank={unit.phrases.map(toDrillItem)}
+          seed={lesson.id}
+          frame={(body, footer) => frame(body, footer)}
+          onDone={() => go(nextAfter('recall'), XP_PER_STEP * 2)}
         />
       );
 

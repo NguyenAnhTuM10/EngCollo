@@ -101,7 +101,7 @@ export function AnswerInput({
             </Row>
           </Pressable>
           {error ? (
-            <T kind="small" color="warning" accessibilityLiveRegion="polite">
+            <T kind="small" color="warning">
               {error}
             </T>
           ) : listening ? (
@@ -712,11 +712,23 @@ export function ChunkPicker({
   const rest = phrases.filter((p) => !focus.includes(p.phrase));
   const [more, setMore] = useState(rest.some((p) => chosen.includes(p.phrase)));
   const full = chosen.length >= MAX_CHOSEN;
+  // A 4th pick is refused (selection unchanged) with a gentle line instead of a dead, greyed-out row.
+  const [refused, setRefused] = useState(false);
+  const press = (p: BankPhrase) => {
+    if (full && !chosen.includes(p.phrase)) return setRefused(true);
+    setRefused(false);
+    onToggle(p.phrase);
+  };
   const row = (p: BankPhrase) => (
-    <ChunkRow key={p.phrase} item={p} selected={chosen.includes(p.phrase)} disabled={full && !chosen.includes(p.phrase)} onPress={() => onToggle(p.phrase)} />
+    <ChunkRow key={p.phrase} item={p} selected={chosen.includes(p.phrase)} dimmed={full && !chosen.includes(p.phrase)} onPress={() => press(p)} />
   );
   return (
     <View style={{ gap: Spacing.two }}>
+      {refused && full ? (
+        <T kind="small" color="warning" accessibilityLiveRegion="polite">
+          Tối đa {MAX_CHOSEN} cụm. Bỏ một cụm để chọn cụm khác.
+        </T>
+      ) : null}
       <T kind="caption" color="textSecondary">
         Hợp với câu hỏi này
       </T>
@@ -739,35 +751,45 @@ export function ChunkPicker({
   );
 }
 
-function ChunkRow({ item, selected, disabled, onPress }: { item: BankPhrase; selected: boolean; disabled: boolean; onPress: () => void }) {
+function ChunkRow({ item, selected, dimmed, onPress }: { item: BankPhrase; selected: boolean; dimmed: boolean; onPress: () => void }) {
   const theme = useTheme();
   return (
-    <Pressable
-      accessibilityRole="checkbox"
-      accessibilityState={{ checked: selected, disabled }}
-      aria-checked={selected}
-      disabled={disabled}
-      onPress={onPress}
+    <View
       style={[
         styles.chunk,
         {
           backgroundColor: selected ? theme.primarySoft : theme.card,
           borderColor: selected ? theme.primary : theme.border,
-          opacity: disabled ? 0.5 : 1,
+          opacity: dimmed ? 0.6 : 1,
         },
       ]}>
-      <View style={[styles.check, { borderColor: theme.primary, backgroundColor: selected ? theme.primary : 'transparent' }]}>
-        {selected ? <Icon name="check-bold" size="sm" color="onPrimary" /> : null}
-      </View>
-      <View style={styles.chunkText}>
-        <T kind="bodyBold" color={selected ? 'primary' : 'text'}>
-          {item.phrase}
-        </T>
-        <T kind="small" color="textSecondary">
-          {item.meaning}
-        </T>
-      </View>
-    </Pressable>
+      <Pressable
+        accessibilityRole="checkbox"
+        accessibilityLabel={`${item.phrase}, ${item.meaning}`}
+        accessibilityState={{ checked: selected }}
+        aria-checked={selected}
+        onPress={onPress}
+        style={styles.chunkMain}>
+        <View style={[styles.check, { borderColor: theme.primary, backgroundColor: selected ? theme.primary : 'transparent' }]}>
+          {selected ? <Icon name="check-bold" size="sm" color="onPrimary" /> : null}
+        </View>
+        <View style={styles.chunkText}>
+          <T kind="bodyBold" color={selected ? 'primary' : 'text'}>
+            {item.phrase}
+          </T>
+          <T kind="small" color="textSecondary">
+            {item.meaning}
+          </T>
+        </View>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Nghe: ${item.phrase}`}
+        onPress={() => speak(item.phrase)}
+        style={[styles.chunkListen, { backgroundColor: theme.backgroundElement }]}>
+        <Icon name="volume-high" size="md" color="primary" />
+      </Pressable>
+    </View>
   );
 }
 
@@ -923,9 +945,12 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     borderWidth: 1.5,
     borderRadius: Radius.md,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two + 2,
+    paddingLeft: Spacing.three,
+    paddingRight: Spacing.two,
+    paddingVertical: Spacing.one,
   },
+  chunkMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Spacing.three, minHeight: 56, paddingVertical: Spacing.one },
+  chunkListen: { width: 48, height: 48, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center' },
   check: { width: 26, height: 26, borderRadius: 7, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   usedChip: { borderWidth: 1.5, borderRadius: Radius.pill, paddingHorizontal: Spacing.three, paddingVertical: Spacing.one },
   bold: { fontWeight: '700' },

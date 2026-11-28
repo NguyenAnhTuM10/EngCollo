@@ -322,7 +322,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  ghost: { minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.three, borderRadius: Radius.pill },
+  ghost: { minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.three, borderRadius: Radius.pill },
   center: { justifyContent: 'center' },
   tag: { alignSelf: 'flex-start', paddingHorizontal: Spacing.two + 2, paddingVertical: Spacing.half, borderRadius: Radius.pill },
   track: { height: 14, borderRadius: Radius.pill, overflow: 'hidden', flexGrow: 1 },

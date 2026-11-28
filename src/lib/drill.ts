@@ -291,3 +291,63 @@ export const CONNECTOR_CHOICES: Record<Level, string[]> = {
   l6: ['because', 'while', 'whereas', 'as a result'],
   l7: ['whereas', 'even though', 'as a result', 'having said that'],
 };
+
+// ---- Nhớ nhanh (C-02): the phrase with one word missing, three whole-word options ----
+
+/** One C-02 "Nhớ nhanh" card: the phrase with one word missing, and 3 whole-word options. */
+export type RecallCard = {
+  phrase: string;
+  meaning: string;
+  example: string;
+  /** The phrase with the missing word replaced by "___", e.g. "make my parents ___". */
+  prompt: string;
+  /** The missing word, as written in the phrase. */
+  answer: string;
+  /** The answer plus up to 2 wrong words (each the missing word of another phrase), shuffled. */
+  options: string[];
+};
+
+const RECALL_SKIP = new Set([
+  'a', 'an', 'the', 'my', 'your', 'his', 'her', 'their', 'our', 'of', 'for', 'to', 'in', 'on', 'at', 'with',
+  'something', 'someone', 'sb', 'sth',
+]);
+
+const wordPattern = (word: string) => new RegExp(`(^|[^A-Za-z-])(${escape(word)})(?=$|[^A-Za-z-])`, 'i');
+
+/** The word to hide in a phrase: the gap-fill word when it sits in the phrase, else its last content word. */
+export function recallWord(item: Pick<DrillItem, 'phrase' | 'blank'>): string {
+  const blank = item.blank?.word;
+  if (blank) {
+    const hit = wordPattern(blank).exec(item.phrase);
+    if (hit) return hit[2];
+  }
+  const words = item.phrase.split(/\s+/).filter(Boolean);
+  const content = words.filter((w) => !RECALL_SKIP.has(w.toLowerCase()));
+  return content.at(-1) ?? words.at(-1) ?? item.phrase;
+}
+
+/** One card per chosen phrase, in order. Wrong options are the missing words of other phrases, never altered. */
+export function quickRecall(chosen: DrillItem[], bank: DrillItem[], seed: string): RecallCard[] {
+  return chosen.map((item) => {
+    const answer = recallWord(item);
+    const wrong: string[] = [];
+    const seen = new Set([answer.toLowerCase()]);
+    for (const other of [...chosen, ...bank]) {
+      if (wrong.length >= 2) break;
+      if (other.phrase === item.phrase) continue;
+      const w = recallWord(other);
+      if (seen.has(w.toLowerCase())) continue;
+      seen.add(w.toLowerCase());
+      wrong.push(w);
+    }
+    const prompt = item.phrase.replace(wordPattern(answer), (_m, lead: string) => `${lead}___`);
+    return {
+      phrase: item.phrase,
+      meaning: item.meaning,
+      example: item.example,
+      prompt,
+      answer,
+      options: shuffle([answer, ...wrong], `${seed}:recall:${item.phrase}`),
+    };
+  });
+}
