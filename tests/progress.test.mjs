@@ -36,7 +36,7 @@ test('local repository saves, clears, and survives corrupt data', async () => {
 });
 
 // ---- speaking turns ----
-import { finishDrill, isPhraseSaved, pickPhrases, recordTurn, savePhrase } from '../src/lib/progress.ts';
+import { finishDrill, isPhraseSaved, pickPhrases, questionSummary, recordTurn, saveIdeas, savePhrase } from '../src/lib/progress.ts';
 import { XP_LESSON_BONUS, XP_PER_STEP } from '../src/lib/logic.ts';
 
 const lesson = { lessonId: 'l1', question: 'Q?', targetBand: 6.5, nextBand: 6 };
@@ -119,4 +119,35 @@ test('finishDrill counts runs, marks the day and keeps a built pattern', () => {
 test('pickPhrases saves the chosen phrases per lesson', () => {
   const p = newProgress('id');
   assert.deepEqual(pickPhrases(p, 'l1', ['a', 'b']).picked, { l1: ['a', 'b'] });
+});
+
+test('idea notes: save, read back, whitespace-only removes, other lessons untouched', () => {
+  let p = newProgress('id');
+  p = apply(p, saveIdeas(p, 'l1', ' I help at home '));
+  p = apply(p, saveIdeas(p, 'l2', 'other'));
+  assert.equal(p.ideas.l1, ' I help at home ');
+  p = apply(p, saveIdeas(p, 'l1', '   '));
+  assert.deepEqual(p.ideas, { l2: 'other' });
+});
+
+test('questionSummary of an unknown lesson is empty', () => {
+  assert.deepEqual(questionSummary(newProgress('id'), 'nope'), {
+    latest: null, count: 0, retries: 0, drills: 0, saved: [], ideas: '',
+  });
+});
+
+test('questionSummary after turns, a drill, a saved phrase and ideas', () => {
+  let p = newProgress('id');
+  p = apply(p, recordTurn(p, lesson, turn(1), [], '2026-11-15'));
+  p = apply(p, recordTurn(p, lesson, turn(2, { goal: 'g' }), [], '2026-11-16'));
+  p = apply(p, finishDrill(p, 'l1', null, '2026-11-16'));
+  p = apply(p, savePhrase(p, 'l1', phrase('make friends'), '2026-11-16'));
+  p = apply(p, saveIdeas(p, 'l1', 'friends, school'));
+  const s = questionSummary(p, 'l1');
+  assert.equal(s.latest.attempt, 2);
+  assert.equal(s.count, 2);
+  assert.equal(s.retries, 1);
+  assert.equal(s.drills, 1);
+  assert.deepEqual(s.saved.map((c) => c.phrase), ['make friends']);
+  assert.equal(s.ideas, 'friends, school');
 });

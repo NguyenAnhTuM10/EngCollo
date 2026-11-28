@@ -1,5 +1,5 @@
 import * as Speech from 'expo-speech';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Radius, softShadow, Spacing } from '@/constants/theme';
@@ -8,7 +8,7 @@ import { EXPECT, formatBand, type Band, type FramePart, type Level } from '@/lib
 import { usesPhrase } from '@/lib/offline';
 import { sendReport, REPORT_REASONS, type ReportReason } from '@/services/reports';
 import { LIMITS } from '@shared/api';
-import { FIX_CATEGORIES, type TurnRequest, type BankPhrase, type Collocation, type Correction, type Fix, type Lesson, type LessonMode } from '@/lib/types';
+import { FIX_CATEGORIES, type TurnRequest, type BankPhrase, type Collocation, type Correction, type Fix, type Lesson } from '@/lib/types';
 import { dictationAvailable, useDictation, type Heard } from '@/lib/voice';
 
 import { Button, Card, Icon, Row, Sheet, T, Tag, type IconName } from './ui';
@@ -400,67 +400,119 @@ export function ReportAi({ lessonId, kind, aiText }: { lessonId: string; kind: T
   );
 }
 
+/** Idea notes are saved this long after the last keystroke. */
+const SAVE_DELAY_MS = 400;
+
 /**
- * Part 2 preparation screen: the points to cover, a length goal that grows with the learner's level
- * (the real test is 1–2 minutes), and an optional one-minute preparation with notes, as in the exam.
+ * N-01: a few idea notes before speaking. Part 2 adds the cue card points and an optional one-minute
+ * preparation timer above the same single box. Saves as the learner types and when the screen is left.
  */
-export function CueCard({
+export function IdeasNotes({
+  part,
   bullets,
   level,
-  notes,
-  onNotes,
+  initial,
+  onSave,
 }: {
+  part: 1 | 2 | 3;
   bullets: string[];
   level: Level;
-  notes: string;
-  onNotes: (text: string) => void;
+  initial: string;
+  onSave: (text: string) => void;
 }) {
   const theme = useTheme();
-  const [left, setLeft] = useState<number | null>(null);
-  const goal = EXPECT[level];
+  const [text, setText] = useState(initial);
+  const [status, setStatus] = useState<'idle' | 'saving' | 'saved'>(initial ? 'saved' : 'idle');
+  const latest = useRef(initial);
+  const dirty = useRef(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const save = useRef(onSave);
+  useEffect(() => {
+    save.current = onSave;
+  });
 
+  const flush = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    if (!dirty.current) return;
+    dirty.current = false;
+    save.current(latest.current);
+    setStatus('saved');
+  };
+  // Leaving the screen saves what is still pending.
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+      if (dirty.current) save.current(latest.current);
+    },
+    [],
+  );
+
+  const change = (next: string) => {
+    setText(next);
+    latest.current = next;
+    dirty.current = true;
+    setStatus('saving');
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(flush, SAVE_DELAY_MS);
+  };
+
+  const [left, setLeft] = useState<number | null>(null);
   useEffect(() => {
     if (left === null || left <= 0) return;
-    const timer = setTimeout(() => setLeft(left - 1), 1000);
-    return () => clearTimeout(timer);
+    const t = setTimeout(() => setLeft(left - 1), 1000);
+    return () => clearTimeout(t);
   }, [left]);
+  const goal = EXPECT[level];
 
   return (
     <>
-      <Card tone="primarySoft">
-        <T kind="caption" color="textSecondary">
-          You should say:
-        </T>
-        {bullets.map((b) => (
-          <T key={b}>• {b}</T>
-        ))}
-      </Card>
-      <T kind="small" color="textSecondary">
-        Mục tiêu cho trình độ của bạn: khoảng {goal.part2Words} từ ({goal.part2Seconds} nói). Bài thi thật là 1–2 phút, mình tăng dần nhé.
-      </T>
-      {left === null ? (
-        <Button label="Bấm giờ chuẩn bị 1 phút" icon="timer-outline" variant="secondary" onPress={() => setLeft(60)} />
-      ) : (
-        <T kind="bodyBold" color={left > 0 ? 'primary' : 'success'} accessibilityLiveRegion="polite">
-          {left > 0 ? `Còn ${left} giây để ghi ý` : 'Hết giờ chuẩn bị. Bắt đầu nói nhé!'}
-        </T>
-      )}
+      {part === 2 ? (
+        <>
+          <Card tone="primarySoft">
+            <T kind="caption" color="textSecondary">
+              You should say:
+            </T>
+            {bullets.map((b) => (
+              <T key={b}>• {b}</T>
+            ))}
+          </Card>
+          <T kind="small" color="textSecondary">
+            Mục tiêu: khoảng {goal.part2Words} từ ({goal.part2Seconds} nói).
+          </T>
+          {left === null ? (
+            <Button label="Bấm giờ chuẩn bị 1 phút" icon="timer-outline" variant="secondary" onPress={() => setLeft(60)} />
+          ) : (
+            <T kind="bodyBold" color={left > 0 ? 'primary' : 'success'} accessibilityLiveRegion="polite">
+              {left > 0 ? `Còn ${left} giây để ghi ý` : 'Hết giờ chuẩn bị. Bắt đầu nói nhé!'}
+            </T>
+          )}
+        </>
+      ) : null}
+      <T kind="bodyBold">Ý của bạn (tiếng Việt hay tiếng Anh đều được)</T>
       <TextInput
-        accessibilityLabel="Ghi chú chuẩn bị"
-        value={notes}
-        onChangeText={onNotes}
+        accessibilityLabel="Ý của bạn"
+        value={text}
+        onChangeText={change}
+        onBlur={flush}
         multiline
-        placeholder="Ghi 3–5 từ khoá cho mỗi ý (tiếng Anh hay tiếng Việt đều được)"
+        placeholder="Ghi ý bằng tiếng Việt hoặc tiếng Anh đều được…"
         placeholderTextColor={theme.textSecondary}
         textAlignVertical="top"
-        style={[styles.input, { minHeight: 96, color: theme.text, backgroundColor: theme.card, borderColor: theme.border }]}
+        style={[styles.input, { minHeight: part === 2 ? 72 : 130, color: theme.text, backgroundColor: theme.card, borderColor: theme.border }]}
       />
+      <T kind="small" color="textSecondary" accessibilityLiveRegion="polite">
+        {status === 'saving' ? 'Đang lưu…' : status === 'saved' ? 'Đã lưu' : ' '}
+      </T>
+      <T kind="small" color="textSecondary">
+        Không cần viết thành câu. Vài ý ngắn là đủ. Ý này sẽ hiện lại ở màn trả lời.
+      </T>
     </>
   );
 }
 
-/** The cue card points on one compact line, plus the learner's notes, while answering Part 2. */
-export function CueBullets({ bullets, notes }: { bullets: string[]; notes: string }) {
+/** The cue card points on one compact line, while answering Part 2. */
+export function CueSummary({ bullets }: { bullets: string[] }) {
   return (
     <Card tone="primarySoft">
       <T kind="small">
@@ -469,16 +521,38 @@ export function CueBullets({ bullets, notes }: { bullets: string[]; notes: strin
         </T>
         {bullets.join(' · ')}
       </T>
-      {notes.trim() ? (
-        <T kind="small" color="textSecondary">
-          Ghi chú: {notes.trim()}
-        </T>
-      ) : null}
     </Card>
   );
 }
 
-/** Point → reason → example (Part 1/3) or length → context → feeling (Part 2), ticked from the learner's text. */
+/** The learner's saved ideas on the answer screen: two lines, the rest in a sheet. */
+export function IdeasPeek({ ideas }: { ideas: string }) {
+  const [open, setOpen] = useState(false);
+  if (!ideas.trim()) return null;
+  return (
+    <>
+      <Card>
+        <Row style={styles.between}>
+          <T kind="caption" color="textSecondary">
+            Ý bạn đã ghi
+          </T>
+          <Pressable accessibilityRole="button" onPress={() => setOpen(true)} hitSlop={8} style={styles.link}>
+            <T kind="small" color="primary" style={styles.bold}>
+              Xem hết
+            </T>
+          </Pressable>
+        </Row>
+        <T kind="small" numberOfLines={2}>
+          {ideas.trim()}
+        </T>
+      </Card>
+      <Sheet open={open} title="Ý bạn đã ghi" onClose={() => setOpen(false)}>
+        <T>{ideas.trim()}</T>
+      </Sheet>
+    </>
+  );
+}
+
 export function FrameCheck({ parts }: { parts: FramePart[] }) {
   const theme = useTheme();
   const missing = parts.find((p) => !p.done);
@@ -514,7 +588,7 @@ export function FrameCheck({ parts }: { parts: FramePart[] }) {
  * answers before speaking: SPEAKING.md §2). Everything opens in a bottom sheet, so trying first stays the default and the answer
  * box never moves.
  */
-export function QuestionHelp({ lesson, phrases }: { lesson: Lesson; phrases: BankPhrase[] }) {
+export function QuestionHelp({ lesson, phrases, label = 'Gợi ý ý tưởng' }: { lesson: Lesson; phrases: BankPhrase[]; label?: string }) {
   const [open, setOpen] = useState<'ideas' | null>(null);
   const focus = lesson.focus
     .map((name) => phrases.find((p) => p.phrase === name))
@@ -524,7 +598,7 @@ export function QuestionHelp({ lesson, phrases }: { lesson: Lesson; phrases: Ban
   return (
     <>
       <Row style={styles.wrap}>
-        <HelpChip icon="lightbulb-on-outline" label="Gợi ý ý tưởng" onPress={() => setOpen('ideas')} />
+        <HelpChip icon="lightbulb-on-outline" label={label} onPress={() => setOpen('ideas')} />
       </Row>
 
       <Sheet open={open === 'ideas'} title="Gợi ý ý tưởng" onClose={close}>
@@ -556,48 +630,62 @@ export function QuestionHelp({ lesson, phrases }: { lesson: Lesson; phrases: Ban
   );
 }
 
-/** The two ways to practise a question. Both end with the learner answering in their own words. */
-export function ModeChoice({ onPick }: { onPick: (mode: LessonMode) => void }) {
-  return (
-    <View style={{ gap: Spacing.three }}>
-      <ModeCard
-        icon="account-voice"
-        title="Tự nói theo ý mình"
-        tag="Nhớ lâu nhất"
-        body="Bạn trả lời tự do. App sửa thành bản tự nhiên và bản nâng cấp, rồi rút cụm từ từ chính những ý bạn vừa nói."
-        onPress={() => onPick('free')}
-      />
-      <ModeCard
-        icon="puzzle"
-        title="Chọn cụm từ để luyện"
-        body="Xem các cụm hay dùng cho chủ đề này, chọn 1–3 cụm bạn thích, làm quen nhanh rồi thử dùng chúng khi trả lời."
-        onPress={() => onPick('chunks')}
-      />
-    </View>
-  );
-}
+export type FreePath = 'now' | 'notes';
 
-function ModeCard(props: { icon: IconName; title: string; tag?: string; body: string; onPress: () => void }) {
+/**
+ * Q-01: the two ways to practise a question. "Tự nói" has two buttons (speak now, or write ideas
+ * first); "Chọn cụm" is one card. Both end with the learner answering in their own words.
+ */
+export function PathChoice({
+  hasIdeas,
+  pickedCount,
+  onFree,
+  onChunks,
+}: {
+  hasIdeas: boolean;
+  pickedCount: number;
+  onFree: (path: FreePath) => void;
+  onChunks: () => void;
+}) {
   const theme = useTheme();
   return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={props.onPress}
-      style={({ pressed }) => [
-        styles.mode,
-        { backgroundColor: theme.card, borderColor: theme.border, opacity: pressed ? 0.85 : 1 },
-      ]}>
-      <Row style={styles.between}>
-        <Row style={styles.tight}>
-          <Icon name={props.icon} color="primary" />
-          <T kind="heading">{props.title}</T>
+    <View style={{ gap: Spacing.two }}>
+      <View style={[styles.mode, { backgroundColor: theme.card, borderColor: theme.border }]}>
+        <Row style={[styles.between, styles.wrap]}>
+          <Row style={styles.tight}>
+            <Icon name="account-voice" color="primary" />
+            <T kind="heading">Tự nói theo ý mình</T>
+          </Row>
+          <Tag label="Nhớ lâu nhất" tone="success" />
         </Row>
-        {props.tag ? <Tag label={props.tag} tone="success" /> : null}
-      </Row>
-      <T kind="small" color="textSecondary">
-        {props.body}
-      </T>
-    </Pressable>
+        <T kind="small" color="textSecondary">
+          Bạn trả lời tự do, rồi app sửa thành bản tự nhiên và rút cụm từ từ chính ý của bạn.
+        </T>
+        <Row>
+          <View style={styles.flex}>
+            <Button label="Nói ngay" onPress={() => onFree('now')} />
+          </View>
+          <View style={styles.flex}>
+            <Button label={hasIdeas ? 'Xem ý đã ghi' : 'Ghi ý trước'} variant="secondary" onPress={() => onFree('notes')} />
+          </View>
+        </Row>
+      </View>
+      <Pressable
+        accessibilityRole="button"
+        onPress={onChunks}
+        style={({ pressed }) => [styles.mode, { backgroundColor: theme.card, borderColor: theme.border, opacity: pressed ? 0.85 : 1 }]}>
+        <Row style={[styles.between, styles.wrap]}>
+          <Row style={styles.tight}>
+            <Icon name="puzzle" color="primary" />
+            <T kind="heading">Chọn cụm từ để luyện</T>
+          </Row>
+          {pickedCount > 0 ? <Tag label={`Đã chọn ${pickedCount} cụm`} tone="success" /> : null}
+        </Row>
+        <T kind="small" color="textSecondary">
+          Chọn 1–3 cụm hay dùng cho chủ đề này, làm quen nhanh rồi dùng chúng khi trả lời.
+        </T>
+      </Pressable>
+    </View>
   );
 }
 

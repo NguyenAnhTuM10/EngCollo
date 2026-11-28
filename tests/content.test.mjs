@@ -88,10 +88,11 @@ test('no renames leaves progress untouched', () => {
   assert.equal(renameLessons(p, {}), p);
 });
 
-test('renaming a lesson also moves turns, extras and picked', () => {
-  const p = { ...newProgress('id'), turns: { 'edu-1': [{ attempt: 1 }] }, extras: { 'edu-1': { retry: 1, drill: 2 } }, picked: { 'edu-1': ['a'] } };
+test('renaming a lesson also moves turns, extras, picked and ideas', () => {
+  const p = { ...newProgress('id'), turns: { 'edu-1': [{ attempt: 1 }] }, extras: { 'edu-1': { retry: 1, drill: 2 } }, picked: { 'edu-1': ['a'] }, ideas: { 'edu-1': 'my idea', 'edu-2': 'other' } };
   const out = renameLessons(p, { 'edu-1': 'edu-learn' });
   assert.deepEqual(Object.keys(out.turns), ['edu-learn']);
   assert.deepEqual(out.extras['edu-learn'], { retry: 1, drill: 2 });
   assert.deepEqual(out.picked, { 'edu-learn': ['a'] });
+  assert.deepEqual(out.ideas, { 'edu-learn': 'my idea', 'edu-2': 'other' });
 });
