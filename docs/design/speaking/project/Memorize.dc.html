@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>M-01 – M-05 · Học thuộc bài này</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&amp;family=Nunito:wght@500;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1F6FB8}a:hover{color:#0E2A47}
+.lbl{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:18px;line-height:24px;color:#0E2A47;margin:0}
+.sub{font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;line-height:18px;color:#4C6683;margin:2px 0 0}
+.ph{width:375px;height:812px;background:#F3F9FE;border-radius:36px;border:1px solid #C9DBEA;box-shadow:0 10px 28px rgba(31,111,184,.14);overflow:hidden;display:flex;flex-direction:column;position:relative;box-sizing:border-box;font-family:'Nunito',sans-serif;color:#0E2A47}
+.hd{display:flex;align-items:center;gap:8px;padding:20px 16px 4px}
+.x{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;background:none;color:#4C6683;padding:0;margin-left:-8px}
+.trk{flex:1;height:14px;border-radius:999px;background:#D7E9F8;overflow:hidden}
+.fil{height:100%;border-radius:999px;background:#7CC4F5}
+.body{flex:1;display:flex;flex-direction:column;gap:12px;padding:8px 16px 12px;overflow:hidden}
+.ft{border-top:1px solid #DCEAF6;padding:16px;display:flex;flex-direction:column;gap:8px;background:#F3F9FE}
+.steps{display:flex;gap:4px}
+.st{flex:1;min-height:30px;border-radius:999px;background:#E7F2FC;color:#4C6683;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}
+.st.done{background:#E3F7EF;color:#1E7A5C}
+.st.on{background:#1F6FB8;color:#FFFFFF}
+.tag{align-self:flex-start;padding:2px 10px;border-radius:999px;background:#E3F1FC;color:#1F6FB8;font-weight:900;font-size:12px;line-height:18px;letter-spacing:.8px;text-transform:uppercase}
+.h{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:20px;line-height:28px;margin:0}
+.t{font-size:16px;line-height:24px;margin:0;font-weight:500}
+.s{font-size:14px;line-height:20px;margin:0;color:#4C6683;font-weight:500}
+.cap{font-weight:900;font-size:12px;line-height:18px;letter-spacing:.8px;text-transform:uppercase;color:#4C6683;margin:0}
+.card{background:#FFFFFF;border:1px solid #DCEAF6;border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 14px rgba(31,111,184,.14)}
+.card.soft{background:#E3F1FC;border-color:transparent;box-shadow:none}
+.card.mint{background:#E3F7EF;border-color:transparent;box-shadow:none}
+.btn{min-height:52px;border-radius:999px;border:1px solid #7CC4F5;background:#7CC4F5;color:#0B2540;font-family:'Nunito',sans-serif;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 24px;box-shadow:0 4px 14px rgba(31,111,184,.14)}
+.btn.sec{background:#FFFFFF;border-color:#DCEAF6;color:#1F6FB8}
+.btn.gh{background:transparent;border-color:transparent;box-shadow:none;color:#1F6FB8;min-height:44px}
+.row{display:flex;gap:10px;align-items:flex-start}
+.num{width:26px;height:26px;border-radius:999px;background:#E7F2FC;color:#1F6FB8;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:2px}
+.chk{border:0;background:none;font-family:'Nunito',sans-serif;font-size:16px;line-height:24px;font-weight:600;color:#0E2A47;padding:2px 2px;border-bottom:2px dashed #7CC4F5;text-align:left;min-height:44px}
+.chk.cur{background:#D7E9F8;border-radius:8px 8px 0 0}
+.sep{color:#1F6FB8;font-weight:900;font-size:18px;padding:0 2px}
+.in{box-shadow:inset 0 -2px 0 #8EDDC4;background:#E3F7EF;border-radius:4px;padding:0 2px}
+.chip{min-height:44px;border-radius:999px;border:1.5px solid #DCEAF6;background:#FFFFFF;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font-family:'Nunito',sans-serif;font-weight:800;font-size:15px;color:#0E2A47}
+.chip.on{border-color:#1F6FB8;background:#E3F1FC;color:#1F6FB8}
+.save{min-height:44px;border-radius:999px;border:1.5px solid #1F6FB8;background:#FFFFFF;color:#1F6FB8;font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;display:inline-flex;align-items:center;gap:4px;padding:0 12px}
+.save.done{background:#1F6FB8;color:#FFFFFF}
+.spk{width:44px;height:44px;border-radius:999px;border:0;background:#FFFFFF;color:#1F6FB8;display:flex;align-items:center;justify-content:center;flex:none}
+.blank{display:inline-block;width:64px;border-bottom:3px solid #7CC4F5;margin:0 4px;transform:translateY(-4px)}
+.ok{display:flex;gap:8px;align-items:flex-start;color:#1E7A5C}
+.miss{display:flex;gap:8px;align-items:flex-start;background:#FCE9EC;border-radius:12px;padding:6px 8px;color:#B42F45}
+.side{width:92px;min-height:60px;border-radius:20px;border:1.5px solid #DCEAF6;background:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#1F6FB8;font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;padding:6px 0}
+.mic{width:72px;height:72px;border-radius:999px;border:0;display:flex;align-items:center;justify-content:center;background:#7CC4F5;color:#0B2540;box-shadow:0 10px 28px rgba(31,111,184,.14)}
+.ic{width:20px;height:20px;flex:none}
+.icl{width:26px;height:26px;flex:none}
+</style>
+</helmet>
+<div style="width: 2147px; height: 950px; box-sizing: border-box; padding: 40px; background: #DDE7F0; display: flex; gap: 48px; align-items: flex-start; font-family: 'Nunito', sans-serif">
+
+<div style="display: flex; flex-direction: column; gap: 12px; width: 375px">
+<div style="height: 44px">
+<h2 class="lbl">M-01 · Chia nhịp, nghe từng đoạn</h2>
+<p class="sub">Câu dài chia bằng “/”; cụm không bao giờ bị cắt</p>
+</div>
+<div class="ph">
+<div class="hd">
+<button class="x" aria-label="Quay lại"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<div class="trk"><div class="fil" style="width: 30%"></div></div>
+</div>
+<div class="body">
+<div class="steps" role="list" aria-label="Các bước học thuộc"><span class="st on" role="listitem">Nhịp</span><span class="st" role="listitem">Cụm</span><span class="st" role="listitem">Rút dần</span><span class="st" role="listitem">Ghép</span><span class="st" role="listitem">Kiểm tra</span></div>
+<h1 class="h">Chạm một đoạn để nghe và lặp lại</h1>
+<div class="card" style="gap: 12px">
+<div class="row"><span class="num">1</span><div><button class="chk">I rarely buy gifts for my parents.</button></div></div>
+<div class="row"><span class="num" style="background: #1F6FB8; color: #FFFFFF">2</span><div style="display: flex; flex-wrap: wrap; align-items: flex-end"><button class="chk cur">I try to <span class="in">do well at school</span></button><span class="sep" aria-hidden="true">/</span><button class="chk">because I want to <span class="in">make them proud</span>.</button></div></div>
+<div class="row"><span class="num">3</span><div><button class="chk">For example, a good grade can <span class="in">make their day</span>.</button></div></div>
+</div>
+<div class="card soft" style="gap: 8px; padding: 12px 16px">
+<p class="cap" style="color: #1F6FB8">Cách đọc màn này</p>
+<p class="t"><span style="border-bottom: 2px dashed #7CC4F5; font-weight: 700">Đoạn nhịp</span>: chạm để nghe, nhại đúng nhịp.</p>
+<p class="t"><span class="in" style="font-weight: 700">Cụm đáng lưu</span>: dùng lại được ở câu khác, học ở bước Cụm.</p>
+</div>
+</div>
+<div class="ft">
+<button class="btn sec"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l3 3-3 3"></path><path d="M4 12V9a3 3 0 0 1 3-3h13"></path><path d="M7 21l-3-3 3-3"></path><path d="M20 12v3a3 3 0 0 1-3 3H4"></path></svg>Lặp lại đoạn này</button>
+<button class="btn">Tiếp: học cụm</button>
+</div>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px; width: 375px">
+<div style="height: 44px">
+<h2 class="lbl">M-02 · Cụm dùng lại được</h2>
+<p class="sub">Cụm (thẻ bạc hà) trông khác đoạn nhịp (gạch đứt)</p>
+</div>
+<div class="ph">
+<div class="hd">
+<button class="x" aria-label="Quay lại"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<div class="trk"><div class="fil" style="width: 45%"></div></div>
+</div>
+<div class="body">
+<div class="steps" role="list" aria-label="Các bước học thuộc"><span class="st done" role="listitem">Nhịp</span><span class="st on" role="listitem">Cụm</span><span class="st" role="listitem">Rút dần</span><span class="st" role="listitem">Ghép</span><span class="st" role="listitem">Kiểm tra</span></div>
+<h1 class="h">Cụm dùng lại được</h1>
+<div class="card mint" style="gap: 6px; padding: 12px 16px">
+<div style="display: flex; justify-content: space-between; align-items: center"><span class="tag" style="background: #FFFFFF; color: #1E7A5C">Cụm</span><button class="save done"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" fill="currentColor"></path></svg>Đã lưu</button></div>
+<div style="display: flex; align-items: center; gap: 8px"><p class="t" style="font-size: 20px; font-weight: 800; flex: 1">do well at school</p><button class="spk" aria-label="Nghe do well at school"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"></path><path d="M16.5 9a4 4 0 0 1 0 6"></path></svg></button></div>
+<p class="s">học tốt ở trường</p>
+</div>
+<div class="card mint" style="gap: 6px; padding: 12px 16px">
+<div style="display: flex; justify-content: space-between; align-items: center"><span class="tag" style="background: #FFFFFF; color: #1E7A5C">Mẫu</span><button class="save"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"></path></svg>Lưu</button></div>
+<div style="display: flex; align-items: center; gap: 8px"><p class="t" style="font-size: 20px; font-weight: 800; flex: 1">make someone proud</p><button class="spk" aria-label="Nghe make someone proud"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"></path><path d="M16.5 9a4 4 0 0 1 0 6"></path></svg></button></div>
+<p class="s">làm ai đó tự hào · trong bài: make them proud</p>
+</div>
+<div class="card" style="gap: 10px">
+<p class="cap">Điền cụm vào câu gốc</p>
+<p class="t" style="font-size: 18px; line-height: 28px">I try to <span class="blank"></span> because I want to make them proud.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px" role="radiogroup" aria-label="Chọn cụm">
+<button class="chip" role="radio" aria-checked="false">make their day</button>
+<button class="chip on" role="radio" aria-checked="true">do well at school</button>
+<button class="chip" role="radio" aria-checked="false">buy gifts</button>
+</div>
+</div>
+</div>
+<div class="ft">
+<button class="btn">Kiểm tra</button>
+</div>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px; width: 375px">
+<div style="height: 44px">
+<h2 class="lbl">M-03 · Rút gợi ý dần (câu 2, bậc 2/4)</h2>
+<p class="sub">Bậc 3: “học tốt / làm bố mẹ tự hào” · bậc 4: ẩn chữ</p>
+</div>
+<div class="ph">
+<div class="hd">
+<button class="x" aria-label="Quay lại"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<div class="trk"><div class="fil" style="width: 60%"></div></div>
+</div>
+<div class="body">
+<div class="steps" role="list" aria-label="Các bước học thuộc"><span class="st done" role="listitem">Nhịp</span><span class="st done" role="listitem">Cụm</span><span class="st on" role="listitem">Rút dần</span><span class="st" role="listitem">Ghép</span><span class="st" role="listitem">Kiểm tra</span></div>
+<h1 class="h">Nói câu 2 với ít chữ hơn</h1>
+<div style="display: flex; gap: 6px" role="list" aria-label="Bậc rút gợi ý">
+<span class="st done" style="font-size: 12px" role="listitem">1 · Đủ câu</span><span class="st on" style="font-size: 12px" role="listitem">2 · Khung</span><span class="st" style="font-size: 12px" role="listitem">3 · Ý Việt</span><span class="st" style="font-size: 12px" role="listitem">4 · Ẩn</span>
+</div>
+<div class="card soft" style="padding: 28px 20px; align-items: center">
+<p class="t" style="font-size: 22px; line-height: 34px; font-weight: 700; text-align: center" aria-label="I try to, chỗ trống, because I want to, chỗ trống">I try to <span class="blank"></span> because I want to <span class="blank"></span>.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<p class="cap">Lần trước · bậc 1</p>
+<div class="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg><p class="t" style="color: #1E7A5C">I try to do well at school</p></div>
+<div class="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg><p class="t" style="color: #1E7A5C">because I want to make them proud.</p></div>
+</div>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 20px 4px">
+<button class="side"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>Xem lại chữ</button>
+<button class="mic" aria-label="Bắt đầu nói câu 2"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0"></path><path d="M12 18v3"></path></svg></button>
+<button class="side"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"></path><path d="M16.5 9a4 4 0 0 1 0 6"></path></svg>Nghe câu</button>
+</div>
+<p class="s" style="text-align: center; padding: 0 16px 20px">Chạm micro rồi nói câu 2 · lùi bậc không mất gì</p>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px; width: 375px">
+<div style="height: 44px">
+<h2 class="lbl">M-04 · Ghép lại để thuộc cả bài</h2>
+<p class="sub">Quên nửa sau câu 2: nghe riêng đoạn đó rồi ghép lại</p>
+</div>
+<div class="ph">
+<div class="hd">
+<button class="x" aria-label="Quay lại"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<div class="trk"><div class="fil" style="width: 75%"></div></div>
+</div>
+<div class="body">
+<div class="steps" role="list" aria-label="Các bước học thuộc"><span class="st done" role="listitem">Nhịp</span><span class="st done" role="listitem">Cụm</span><span class="st done" role="listitem">Rút dần</span><span class="st on" role="listitem">Ghép</span><span class="st" role="listitem">Kiểm tra</span></div>
+<h1 class="h">Ghép lại để thuộc cả bài</h1>
+<div class="card" style="flex-direction: row; align-items: center; gap: 10px; padding: 12px 16px">
+<span class="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></span><p class="t" style="font-weight: 800; flex: 1">Câu 1</p><span class="s" style="color: #1E7A5C; font-weight: 800">Đã nói được</span>
+</div>
+<div class="card" style="border: 2px solid #1F6FB8; gap: 8px">
+<p class="t" style="font-weight: 800">Câu 1 + 2</p>
+<div class="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg><p class="t" style="color: #1E7A5C">I rarely buy gifts for my parents.</p></div>
+<div class="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg><p class="t" style="color: #1E7A5C">I try to do well at school</p></div>
+<div class="miss"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 6v8"></path><path d="M12 18.5v.5"></path></svg><p class="t" style="color: #B42F45"><b>Thiếu:</b> because I want to make them proud.</p></div>
+<button class="btn sec" style="min-height: 48px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"></path><path d="M16.5 9a4 4 0 0 1 0 6"></path></svg>Nghe riêng đoạn này</button>
+</div>
+<div class="card" style="flex-direction: row; align-items: center; gap: 10px; padding: 12px 16px; box-shadow: none; background: #F3F9FE">
+<span style="width: 20px; height: 20px; border-radius: 999px; border: 2px solid #A9C4DD; flex: none"></span><p class="t" style="flex: 1; color: #4C6683; font-weight: 700">Cả bài 1 + 2 + 3</p><span class="s">Tiếp theo</span>
+</div>
+</div>
+<div class="ft">
+<button class="btn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0"></path><path d="M12 18v3"></path></svg>Ghép lại câu 1 + 2</button>
+<button class="btn gh">Quay về đoạn bị quên</button>
+</div>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px; width: 375px">
+<div style="height: 44px">
+<h2 class="lbl">M-05 · Tự kiểm tra, lưu, câu mới</h2>
+<p class="sub">Đoạn: ✓ đã nói · ! thiếu · ≈ khác (khác cả icon lẫn màu)</p>
+</div>
+<div class="ph">
+<div class="hd">
+<button class="x" aria-label="Quay lại"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<div class="trk"><div class="fil" style="width: 95%"></div></div>
+</div>
+<div class="body" style="gap: 10px">
+<div class="steps" role="list" aria-label="Các bước học thuộc"><span class="st done" role="listitem">Nhịp</span><span class="st done" role="listitem">Cụm</span><span class="st done" role="listitem">Rút dần</span><span class="st done" role="listitem">Ghép</span><span class="st on" role="listitem">Kiểm tra</span></div>
+<h1 class="h">Bạn nhớ được 3/4 đoạn</h1>
+<div class="card" style="gap: 6px; padding: 12px 16px">
+<div class="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg><p class="t" style="color: #0E2A47">I rarely buy gifts for my parents.</p></div>
+<div class="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg><p class="t" style="color: #0E2A47">I try to do well at school</p></div>
+<div class="miss"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 6v8"></path><path d="M12 18.5v.5"></path></svg><p class="t" style="color: #B42F45">because I want to make them proud.</p></div>
+<div class="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg><p class="t" style="color: #0E2A47">For example, a good grade can make their day.</p></div>
+</div>
+<button class="btn sec" style="min-height: 48px">Luyện lại đoạn thiếu</button>
+<div class="card" style="gap: 6px; padding: 12px 16px">
+<p class="cap">Lưu để ôn</p>
+<div style="display: flex; align-items: center; justify-content: space-between; min-height: 44px"><span class="t" style="font-weight: 800">Cả bài, để ôn nói lại</span><button class="save done"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" fill="currentColor"></path></svg>Đã lưu</button></div>
+<div style="display: flex; align-items: center; justify-content: space-between; min-height: 44px"><span class="t">do well at school</span><button class="save done"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" fill="currentColor"></path></svg>Đã lưu</button></div>
+<div style="display: flex; align-items: center; justify-content: space-between; min-height: 44px"><span class="t">make someone proud</span><button class="save"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"></path></svg>Lưu</button></div>
+</div>
+<a href="#" class="card soft" style="flex-direction: row; align-items: center; gap: 10px; padding: 12px 16px; text-decoration: none; color: #0E2A47">
+<div style="flex: 1"><p class="cap" style="color: #1F6FB8">Thử câu mới</p><p class="t" style="font-weight: 800">How do you make your family happy?</p><p class="s">Dùng lại cụm vừa học bằng ý của bạn</p></div>
+<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#1F6FB8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+</a>
+</div>
+<div class="ft">
+<button class="btn">Hoàn thành</button>
+</div>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2147,"height":950}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

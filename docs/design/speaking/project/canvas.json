@@ -1,0 +1,140 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Buttons.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "Nút ưu tiên: gradient sương sớm + tia sáng trắng lướt rồi nghỉ (A, B, C và 4 giao diện)",
+      "w": 1404,
+      "x": 0,
+      "y": 4730
+    },
+    "Compact.dc.html": {
+      "h": 776,
+      "title": "L-02, L-03 · Xoay ngang, web trên điện thoại",
+      "w": 1332,
+      "x": 2227,
+      "y": 2140
+    },
+    "Main.dc.html": {
+      "h": 950,
+      "title": "Q-01, N-01, C-02 · Trước lượt nói",
+      "w": 1301,
+      "x": 0,
+      "y": 0
+    },
+    "Memorize.dc.html": {
+      "h": 950,
+      "title": "M-01 – M-05 · Học thuộc (Học thêm)",
+      "w": 2147,
+      "x": 0,
+      "y": 2140
+    },
+    "Palette.dc.html": {
+      "h": 1110,
+      "title": "Giao diện người học chọn: Sương sớm, Biển sâu, Hồ băng, Chạng vạng",
+      "w": 1724,
+      "x": 0,
+      "y": 3500
+    },
+    "Recording.dc.html": {
+      "h": 950,
+      "title": "R-01, R-02 · Ghi âm và gợi ý trong lúc nói",
+      "w": 1724,
+      "x": 1381,
+      "y": 0
+    },
+    "Result.dc.html": {
+      "h": 950,
+      "title": "K-01, K-02, Q-02, N-02 · Kết quả và Học thêm",
+      "w": 1724,
+      "x": 0,
+      "y": 1070
+    },
+    "Shadowing.dc.html": {
+      "h": 950,
+      "title": "S-01 · Shadowing (Học thêm)",
+      "w": 880,
+      "x": 1804,
+      "y": 1070
+    },
+    "Wide.dc.html": {
+      "h": 936,
+      "title": "L-01 · Màn rộng hai ô (tablet ngang, web máy tính)",
+      "w": 1360,
+      "x": 2764,
+      "y": 1070
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-27T05:40:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "heading",
+    "howto",
+    "flow",
+    "proposalTitle",
+    "proposalRules"
+  ],
+  "notes": {
+    "flow": {
+      "color": "blue",
+      "size": 24,
+      "text": "Luồng rút gọn (27/11/2026, SPEAKING §2): một lượt học là một lượt nói, xong ở K-01. Nói ngay 3 màn, Ghi ý trước 4, Chọn cụm 5. Học thêm (K-03, C-03, N-02, S-01, M-01…M-05) chỉ hiện sau lượt nói. Q-01, Q-02, K-01: ✕ về bản đồ. Các màn khác trong lượt nói: ‹ bên trái, ✕ bên phải. Màn Học thêm: chỉ ‹ về nơi đã mở.",
+      "w": 380,
+      "x": 3185,
+      "y": 560
+    },
+    "heading": {
+      "kind": "title1",
+      "maxW": 4124,
+      "text": "EngCollo · Luyện nói: màn hình tham chiếu",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "howto": {
+      "color": "blue",
+      "size": 24,
+      "text": "Mã màn (Q-01, R-02b…) khớp docs/speaking/man-hinh.md. Chữ và dữ liệu lấy từ ví dụ chuẩn E1–E7 trong bản mô tả của chủ app. Màu, font, bo góc: token trong src/constants/theme.ts (bảng màu Sương sớm). Code cần đúng thứ bậc, vị trí và chữ của các phần tử; không cần giống từng pixel.",
+      "w": 380,
+      "x": 3185,
+      "y": 0
+    },
+    "proposalRules": {
+      "color": "teal",
+      "size": 24,
+      "text": "Cách phối (60-30-10, NN/g): 60% nền sương giữ nguyên, 30% bề mặt xanh nhạt và thẻ trắng, 10% một màu đậm chỉ dành cho nút chính và thẻ câu hỏi. Vì vậy app hết nhạt mà nền, bản đồ và cảnh vẫn như cũ. Mỗi màn một nút đậm; nút phụ để viền trắng hoặc chữ. Mọi cặp chữ/nền ≥ 4.5:1 (WCAG). Hiệu ứng chạy một lần khi vào màn hoặc khi xong việc, không lặp mãi (WCAG 2.2.2), tắt khi bật Giảm chuyển động (Apple HIG). Nút bo tròn, bóng mềm, không viền 3D. Nút chính đã chốt tạm: kiểu B ở bảng nút bên dưới (gradient sương sớm, tia sáng trắng lướt rồi nghỉ).",
+      "w": 440,
+      "x": 3288,
+      "y": 3500
+    },
+    "proposalTitle": {
+      "kind": "title1",
+      "maxW": 3208,
+      "text": "Bốn giao diện người học tự chọn và nút chính (27/11/2026)",
+      "w": 240,
+      "x": 0,
+      "y": 3200
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Recording.dc.html",
+    "Result.dc.html",
+    "Shadowing.dc.html",
+    "Wide.dc.html",
+    "Memorize.dc.html",
+    "Compact.dc.html",
+    "Palette.dc.html",
+    "Buttons.dc.html"
+  ],
+  "pages": [],
+  "title": "EngCollo – Màn hình luyện nói"
+}

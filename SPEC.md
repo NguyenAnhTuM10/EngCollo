@@ -4,7 +4,7 @@
 
 ## 1. Mục tiêu
 
-Một app di động (iOS trước, Android sau) giúp người Việt luyện IELTS Speaking theo vòng:
+Một app di động (iOS và Android cùng là chính; web chạy cùng code và luyện được trọn bài, quyết định 27/11/2026) giúp người Việt luyện IELTS Speaking theo vòng:
 
 **tự trả lời → được sửa thành bản tự nhiên + bản nâng band → rút collocation → ghép câu → nói lại không nhìn → sổ tay cá nhân → ôn lại đúng lỗi của mình.**
 
@@ -16,6 +16,7 @@ Khác biệt so với thị trường:
 | Duolingo | Thói quen, bài ngắn, game hoá | Nội dung sinh ra từ câu người học tự nói, không phải câu có sẵn |
 | App thi thử IELTS | Chấm band | Không chỉ chấm: dẫn từng bước từ câu hiện tại lên câu tốt hơn |
 | ChatGPT | Linh hoạt | Không cần prompt, có lộ trình, tự lưu sổ tay, tự nhắc ôn |
+| Web luyện nói có chấm điểm (web tham khảo trong [SPEAKING.md](SPEAKING.md)) | Chấm 4 tiêu chí, ghi chú thành câu mẫu, bảng vàng | App iOS và Android (web cùng code); hai đường vào (học cụm trước hoặc sau khi nói); gợi ý ngay trong lúc nói; shadowing và học thuộc từng bước; sổ tay và ôn tập; chạy được không cần AI |
 
 ### Người dùng
 
@@ -76,6 +77,8 @@ Dựa trên [nghiên cứu IELTS Speaking](docs/nghien-cuu-ielts-speaking.md).
 
 - **Phong cách:** Soft UI Evolution (skill ui-ux-pro-max): thẻ bo tròn có bóng mềm, nút hình viên thuốc, độ tương phản đo được.
 - **Bảng màu "Sương sớm":** xanh trời nhạt, bạc hà, nền trắng sương, chữ xanh đen. Vẫn theo mệnh Thủy. Chỉ có giao diện sáng (xem 1f). Mọi cặp chữ/nền ≥ 4.5:1.
+- **Bốn giao diện người học tự chọn (chốt 27/11/2026, chưa làm):** Sương sớm, Biển sâu (mặc định cho người mới, chủ app chọn), Hồ băng, Chạng vạng, chọn ở Hồ sơ → Giao diện. Theo quy tắc 60-30-10: nền sương và cảnh bản đồ giữ nguyên ở cả bốn bản; chỉ 10% màu nhấn đổi (nút chính, thẻ câu hỏi, vệt dạ quang trên từ khoá, nhãn, icon). Mỗi màn chỉ một nút chính nổi bật (kiểu nút dưới đây), nút khác để viền hoặc chữ. Bản thiết kế: canvas, bảng `Palette.dc.html`.
+- **Nút chính (chốt tạm 27/11/2026, bảng `Buttons.dc.html`, kiểu B):** gradient xanh sương sớm (giao diện Biển sâu: `#3E95D6 → #7CC4F5 → #BFE3FB`, mỗi giao diện một gradient nhạt riêng), chữ xanh đen, không có vệt bóng trắng; một tia sáng trắng dài lướt quanh viền một vòng nhanh (khoảng 0,9 giây) rồi nghỉ 2,5 giây. Chỉ nút chính của màn có tia sáng; tắt khi bật Giảm chuyển động. Bấm: nút lún rồi bật lại, gợn nước từ chỗ chạm, vài giọt nước bắn lên, âm thanh tuỳ chọn (chưa chọn kiểu tiếng; không bao giờ kêu khi đang ghi âm hay phát mẫu).
 - **Font:** Baloo 2 (tiêu đề) và Nunito (nội dung), cả hai có tiếng Việt.
 - **Icon:** một bộ MaterialCommunityIcons, không dùng emoji làm icon.
 - **Linh vật "Giọt":** giọt nước tự vẽ bằng khối, có các tâm trạng thở nhẹ, vui, cổ vũ, suy nghĩ.
@@ -85,7 +88,7 @@ Dựa trên [nghiên cứu IELTS Speaking](docs/nghien-cuu-ielts-speaking.md).
   - thanh tiến độ chạy bằng lò xo; chữ "+XP" bay lên mỗi khi được điểm;
   - quiz: đáp án đúng nảy lên, đáp án sai lắc nhẹ; thanh phản hồi trượt lên với Giọt;
   - xong bài: pháo giấy một lần, Giọt nhảy, XP đếm tăng dần.
-- **Giới hạn:** không có hoạt hình trang trí lặp mãi. Mọi chuyển động tôn trọng cài đặt "giảm chuyển động" của máy; pháo giấy và gợn sóng tắt hẳn khi bật cài đặt này.
+- **Giới hạn:** không có hoạt hình trang trí lặp mãi; ngoại lệ duy nhất do chủ app chọn là tia sáng trên nút chính (có nghỉ 2,5 giây giữa các vòng). Mọi chuyển động tôn trọng cài đặt "giảm chuyển động" của máy; pháo giấy và gợn sóng tắt hẳn khi bật cài đặt này.
 
 ## 1d. Thương mại hoá: chuẩn store và kiến trúc (14/11/2026)
 
@@ -158,6 +161,17 @@ Quy tắc:
 - Học xong một bài, Giọt nhảy sang trạm kế tiếp và bản đồ tự cuộn theo.
 - Chuyển cảnh giữa các bài tập mặc định là "Gợn nước". Vẫn đổi được ở `/motion-lab` (chỉ có khi phát triển).
 
+## 1g. Luyện nói: học theo web tham khảo, gợi ý ngay khi đang nói (27/11/2026)
+
+Chi tiết đầy đủ trong [SPEAKING.md](SPEAKING.md); từng màn hình và tiêu chí nghiệm thu trong [docs/speaking/man-hinh.md](docs/speaking/man-hinh.md). Tóm tắt:
+- iOS và Android đều là trải nghiệm chính. Web chạy cùng code và luyện được trọn bài. Bố cục đổi theo chiều rộng thật: điện thoại, web trên điện thoại (một tay), tablet, xoay ngang, chia đôi màn hình.
+- Không đối đầu trực tiếp với web tham khảo; học chức năng của nó rồi thiết kế lại cho điện thoại, giữ giao diện EngCollo.
+- Hai đường vào trên mỗi câu hỏi: tự nói (nói ngay hoặc ghi ý trước) và chọn cụm (học cụm trước, cụm thành gợi ý khi nói).
+- Một lượt học là một lượt nói, xong ở màn kết quả (rút gọn cùng ngày, SPEAKING §2): Nói ngay 3 màn, Ghi ý trước 4, Chọn cụm 5. Nói lại, luyện kỹ cụm, câu mẫu từ ghi chú, shadowing, học thuộc là **Học thêm**: chỉ hiện sau lượt nói, tách riêng, lưu tiến trình từng phần. Back không làm mất thứ đã xong.
+- Điểm khác biệt: gợi ý ngay trong lúc ghi âm, 3 nấc Ý → Cụm từ → Khung câu, micro không dừng.
+- Shadowing và học thuộc chính bài mẫu: nghe và nhại, chia nhịp, học cụm, rút gợi ý dần, ghép bài, tự kiểm tra, lưu để ôn.
+- Sau cùng: gợi ý theo ngữ cảnh bằng AI, hội thoại trực tiếp với AI.
+
 ## 2. Nguyên tắc trải nghiệm (học thoải mái, không ép)
 
 1. **Mỗi lượt sửa tối đa 2 lỗi.** Phần còn lại để dành cho lần sau.
@@ -171,17 +185,19 @@ Quy tắc:
 
 ## 3. Vòng học của một bài
 
-Mỗi bài là một câu hỏi IELTS (Part 1 hoặc Part 3) thuộc một chủ đề.
+Mỗi bài là một câu hỏi IELTS (Part 1, Part 2 hoặc Part 3) thuộc một chủ đề.
 
-| Bước | Màn hình | Người học làm gì | App làm gì |
+Từ 27/11/2026 (SPEAKING §2) một lượt học chỉ gồm phần **Lượt nói**; bài tính là xong khi màn kết quả hiện ra. Bảng dưới là luồng mới; luồng 7 bước cũ (sửa bài → điểm cần nhớ → luyện cụm → ghép câu → nói lại → tổng kết) vẫn là code hiện tại cho tới khi làm xong mục G1.
+
+| Phần | Màn hình | Người học làm gì | App làm gì |
 |---|---|---|---|
-| 1 | Câu hỏi | Trả lời 2–4 câu (bấm micro để nói, hoặc gõ) | Đọc to câu hỏi; gợi ý và bài mẫu mở trong bottom sheet |
-| 2 | Sửa bài | Lật tab giữa các bản, nghe bản mẫu | AI trả về lời khen, bản tự nhiên, bản band mục tiêu, tối đa 2 lỗi |
-| 2b | Điểm cần nhớ | Xem khung trả lời và lỗi | Tối đa 2 lỗi, gắn nhãn lỗi quen tay |
-| 3–4 | Luyện cụm | 6–14 bài ngắn (xem 1e) | 1–2 collocation rút từ bản nâng cấp; chế độ chọn cụm thì luyện trước khi trả lời |
-| 5 | Ghép câu | Nối hai câu chứa hai cụm bằng từ nối tự chọn | AI sửa câu ghép, vẫn 3 bản |
-| 6 | Nói lại | Trả lời lại cả câu hỏi, không nhìn bài | AI sửa, đếm số cụm đã dùng lại được |
-| 7 | Tổng kết | Xem sổ tay vừa cập nhật, nhận XP | Lưu sổ tay, tạo thẻ ôn tập |
+| Lượt nói | Câu hỏi | Chọn Nói ngay, Ghi ý trước hoặc Chọn cụm | Đọc to câu hỏi; "Gợi ý ý" mở trong bottom sheet. Không có bài mẫu trước khi nói |
+| Lượt nói | (Ghi ý / chọn và nhớ nhanh cụm) | Ghi vài ý, hoặc chọn 1–3 cụm và nhớ lại mỗi cụm một lần | Tự lưu ghi chú và cụm đã chọn |
+| Lượt nói | Ghi âm | Trả lời 2–4 câu (micro, hoặc gõ khi không nhận dạng được giọng) | Gợi ý 3 nấc khi người học chạm, micro không dừng |
+| Lượt nói | Kết quả (điểm hoàn thành) | Nghe lại, xem bản tự nhiên và một góp ý chính, chạm cụm để lưu, bấm Xong | Lưu lượt nói, XP, chuỗi ngày, tick bản đồ ngay khi màn hiện ra; tối đa 2 lỗi (lỗi thứ hai gập) |
+| Học thêm | Nói lại có mục tiêu | Nói lại cả câu, vd. "Thử dùng *do well at school*" (tối đa 3 lần) | So với lần trước: cụm đã dùng, chỗ rõ hơn |
+| Học thêm | Luyện kỹ cụm | 6–14 bài ngắn (xem 1e), gồm ghép câu | Ưu tiên cụm vừa bí |
+| Học thêm | Câu mẫu từ ý đã ghi, Shadowing, Học thuộc | Xem SPEAKING §2.4, §4 | Lưu tiến trình từng phần, học thuộc lưu từng đoạn |
 
 ### Hai cách học mỗi câu hỏi (người học tự chọn)
 
@@ -189,11 +205,11 @@ Nguyên tắc: không áp đặt nội dung. Ý tưởng luôn là của ngườ
 
 | | 🗣️ Tự nói theo ý mình (freestyle) | 🧩 Chọn cụm từ để luyện |
 |---|---|---|
-| Bắt đầu | Trả lời tự do | Xem các cụm của chủ đề (cụm hợp câu hỏi xếp trước), chọn 1–3 cụm |
-| Trước khi trả lời | Có thể mở gợi ý ý tưởng hoặc bài mẫu | Luyện cụm (xem 1e) đến khi nhớ, rồi mới trả lời |
-| Khi trả lời | Ô trả lời + micro | Như bên trái, thêm danh sách cụm đã chọn tự tick khi câu trả lời có cụm đó |
-| Sau khi sửa | Luyện các cụm rút ra từ chính ý vừa nói | Xem cụm đã chọn nào đã dùng được; thêm 0–2 cụm từ ý riêng nếu đáng nâng cấp |
-| Phần chung | Ghép câu → nói lại (danh sách cụm tự tick) → sổ tay → ôn tập | như bên trái |
+| Bắt đầu | Nói ngay, hoặc ghi ý trước (Việt hoặc Anh) | Xem các cụm của chủ đề (cụm hợp câu hỏi xếp trước, nghe và xem nghĩa ngay trên thẻ), chọn 1–3 cụm |
+| Trước khi trả lời | Có thể mở gợi ý ý tưởng (không có bài mẫu) | Nhớ nhanh mỗi cụm một lần; "Dùng cụm này để nói ngay" để bỏ qua |
+| Khi trả lời | Ghi âm, ý đã ghi nằm sẵn trong khay gợi ý | Như bên trái, cụm đã chọn nằm sẵn trong khay và tự tick khi đã nói ra |
+| Kết quả (xong bài) | Bản tự nhiên, một góp ý chính, chạm cụm rút từ ý mình để lưu | Xem cụm đã chọn nào đã dùng được; cụm mới từ ý riêng cũng chạm để lưu |
+| Học thêm | Nói lại có mục tiêu, luyện kỹ cụm, câu mẫu từ ý đã ghi, shadowing, học thuộc | như bên trái; luyện kỹ ưu tiên cụm đã chọn mà chưa nói được |
 
 - Freestyle được gắn nhãn "Nhớ lâu nhất", vì cụm từ đến từ ý của chính người học.
 - Ở chế độ chọn cụm, AI sửa cách dùng cụm đã chọn trước tiên, không ép thêm cụm người học không dùng, và không gợi ý lại cụm đã chọn.
@@ -207,8 +223,8 @@ Nguyên tắc: không áp đặt nội dung. Ý tưởng luôn là của ngườ
   - Có AI: AI tự chọn cụm từ câu của người học, chỉ mượn từ ngân hàng khi cụm đó diễn đạt đúng ý họ đã nói.
   - Không có AI (chưa cấu hình, mất mạng, máy chủ lỗi): app tự dò từ khoá trong câu trả lời để chọn cụm phù hợp; bỏ qua cụm người học đã dùng đúng; câu quá ngắn thì gợi ý cụm hợp với câu hỏi và ghi rõ là “gợi ý thêm”.
 - **Gợi ý và bài mẫu** (đều ẩn, chỉ mở khi người học muốn):
-  - 💡 Gợi ý ý tưởng: 3 hướng trả lời bằng tiếng Việt + 3–4 cụm từ hợp với câu hỏi.
-  - 📘 Xem bài mẫu: bài mẫu dễ (khoảng 5.5); band mục tiêu từ 6.0 trở lên thì có thêm bài mẫu nâng cao (khoảng 7.0).
+  - 💡 Gợi ý ý tưởng: 3 hướng trả lời bằng tiếng Việt + 3–4 cụm từ hợp với câu hỏi. Có trước khi nói.
+  - 📘 Xem bài mẫu: bài mẫu dễ (khoảng 5.5); band mục tiêu từ 6.0 trở lên thì có thêm bài mẫu nâng cao (khoảng 7.0). Từ 27/11/2026 chỉ mở sau lượt nói (Học thêm), để ý của người học luôn đi trước.
 - Khi không có AI, phần sửa câu được thay bằng bài mẫu và **ghi rõ là bài mẫu**, không giả làm bản sửa câu của người học.
 
 Sổ tay của mỗi bài gồm: collocation và biến thể, mẫu câu ghép, bài nói bản tự nhiên và bản band mục tiêu, lỗi cá nhân.
@@ -232,10 +248,14 @@ Thẻ ôn sinh từ sổ tay: thẻ cụm từ (nghĩa tiếng Việt → nhớ 
 | 1b — Chuẩn store | Tên EngCollo, ID `com.engcollo.app`, EAS, đồng ý AI, báo cáo nội dung AI, màn quyền riêng tư, backend chia tầng | Xong trong code; còn việc ngoài code trong [store-checklist](docs/store-checklist.md) |
 | 2 — Giọng nói | Nút micro ở mọi ô trả lời (`expo-speech-recognition`); trong Expo Go tự chuyển về micro bàn phím | Đã code, chưa thử trên iPhone (cần development build) |
 | 2b — Hỏi tiếp bằng giọng | Sau bài nói, AI hỏi 1–2 câu follow-up và đọc to, người học trả lời bằng giọng | Chưa làm |
+| 2c — Nền móng phần nói | Giai đoạn 0 trong [SPEAKING.md](SPEAKING.md) §9: chạy trên iPhone và Android, responsive, phòng trưng bày màn hình, lõi ghi âm | Chưa làm |
+| 2d — Lượt nói ngắn, hai đường vào, gợi ý khi nói, kết quả và Học thêm | Giai đoạn 1–2: rút gọn luồng (xong ở kết quả, luật Back, lưu tiến trình), Nói ngay / Ghi ý trước, khay gợi ý 3 nấc, nghe lại, bản sửa chạm được, nói lại có mục tiêu, luyện kỹ cụm, câu mẫu từ ghi chú | Chưa làm |
+| 2e — Shadowing và học thuộc | Giai đoạn 3 (kiểm tra trước, chỉ sửa đoạn quên) | Chưa làm |
+| 2f — Phần còn lại của web tham khảo, AI trực tiếp | Giai đoạn 4–5: câu mẫu nhiều kiểu, thi thử, bài mẫu theo band, gợi ý bằng AI, hội thoại với AI | Chưa làm |
 | 3 — Ra mắt | Icon, ảnh store, đăng chính sách, server HTTPS, thử nghiệm kín (TestFlight, Google Play closed testing ≥12 người × 14 ngày), thông báo nhắc học, gói trả phí (IAP) | Chưa làm |
 | 4 — Sau ra mắt | Thêm chủ đề (mục tiêu 16), đăng nhập và đồng bộ, lộ trình giao tiếp | Chưa làm |
 
-Ngoài phạm vi: chấm phát âm từng âm, chấm band chính thức, hội thoại realtime.
+Ngoài phạm vi: chấm band chính thức (app chỉ hiện band ước lượng, xem SPEAKING.md §6), chấm phát âm từng âm bằng dịch vụ có phí (để sau, hỏi chủ app trước). Hội thoại với AI nay nằm trong mốc 2f.
 
 ## 5. Công nghệ
 
@@ -312,7 +332,7 @@ export function nextBox(box: number, remembered: boolean): number {
 
 - **Luôn làm:** giữ API key ở backend; hỏi đồng ý trước khi gửi dữ liệu tới AI; không lưu, không log câu trả lời của người học trên server; giới hạn độ dài đầu vào; ghi rõ band chỉ là ước lượng; giữ nút báo cáo nội dung AI.
 - **Hỏi trước:** thêm dịch vụ trả phí, đổi model mặc định, thu thập thêm dữ liệu người dùng, đổi bundle ID, nộp lên store.
-- **Không bao giờ:** nhúng API key vào app; hứa điểm IELTS; dùng tên, hình ảnh, nội dung của Duolingo hay ELSA; chép bộ đề IELTS có bản quyền.
+- **Không bao giờ:** nhúng API key vào app; hứa điểm IELTS; dùng tên, hình ảnh, nội dung của Duolingo, ELSA hay web tham khảo trong SPEAKING.md; chép bộ đề IELTS có bản quyền.
 
 ## 11. Kiếm tiền (đề xuất, chưa kiểm chứng)
 
