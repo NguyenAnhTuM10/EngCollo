@@ -4,7 +4,8 @@
  * the support level while speaking, a phrase's level and the phrases a learner has learned.
  */
 import { PATTERN_BY_ID, PATTERNS } from '../data/patterns.ts';
-import { joinSentences, usesPhrase } from './offline.ts';
+import { sentenceWords, shuffle } from './drill.ts';
+import { joinSentences, phraseSpan, usesPhrase } from './offline.ts';
 import type { BankPhrase, Pattern, PhraseRole, PhraseUse } from './types';
 
 type PhraseLike = Pick<BankPhrase, 'phrase' | 'kind' | 'ing'>;
@@ -191,4 +192,46 @@ export function phraseListFor(
 export function topicProgress(unitPhrases: readonly string[], learned: readonly string[]): { done: number; total: number } {
   const done = new Set(learned);
   return { done: unitPhrases.filter((p) => done.has(p)).length, total: unitPhrases.length };
+}
+
+/** The phrases that go through C-04, in the order chosen: those with content for the question, not yet at level 4+. */
+export function buildQueue(
+  chosen: readonly string[],
+  uses: Readonly<Record<string, PhraseUse>>,
+  levels: Readonly<Record<string, number>> = {},
+): string[] {
+  return chosen.filter((p) => uses[p] && !skipsBuild(levels[p] ?? 1));
+}
+
+/** At levels 1–2 a sentence is built from tiles, from level 3 it is typed (C-04). */
+export const buildsWithTiles = (level: number) => level <= 2;
+
+export type Tiles = { answer: string[]; tiles: string[] };
+
+/**
+ * Word tiles for building `sentence` at C-04: the phrase stays ONE tile (never cut), the other words
+ * one tile each, final full stop dropped; `extra` (another whole phrase, never a misspelt one) joins
+ * as a loose tile. Same seed, same order.
+ */
+export function buildTiles(sentence: string, phrase: string, extra: string | null, seed: string): Tiles {
+  const span = phraseSpan(sentence, phrase);
+  const answer = span
+    ? [
+        ...sentenceWords(sentence.slice(0, span.start)),
+        sentence.slice(span.start, span.end),
+        ...sentenceWords(sentence.slice(span.end)),
+      ]
+    : sentenceWords(sentence);
+  const tiles = shuffle(extra && !answer.includes(extra) ? [...answer, extra] : answer, seed);
+  return { answer, tiles };
+}
+
+/** A tile sentence back to text, with its full stop. */
+export const tilesSentence = (placed: readonly string[]) => (placed.length > 0 ? `${placed.join(' ')}.` : '');
+
+/** What C-04 says when a sentence is not there yet: the missing part, never "wrong". */
+export function builtTip(check: BuiltCheck, pattern: Pattern, phrase: string): string {
+  if (check.missing.includes('phrase') && check.missing.includes('pattern')) return `Câu cần cụm “${phrase}” và khung “${pattern.formula}”.`;
+  if (check.missing.includes('phrase')) return `Khung đúng rồi. Thêm cụm “${phrase}” vào câu nhé.`;
+  return `Có cụm rồi. Khung cần “${pattern.fixed.join(' … ')}” trong câu.`;
 }

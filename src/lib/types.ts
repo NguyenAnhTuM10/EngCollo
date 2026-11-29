@@ -80,6 +80,9 @@ export type PhraseUse = {
   hint: string;
 };
 
+/** A sentence the learner built with one phrase on one pattern (C-04), kept per question and phrase. */
+export type BuiltSentence = { patternId: string; sentence: string };
+
 /** A phrase for everyday conversation (tab "Giao tiếp"): what a practice run needs, nothing IELTS-specific. */
 export type TalkPhrase = Pick<BankPhrase, 'phrase' | 'meaning' | 'example' | 'variations' | 'blank'>;
 

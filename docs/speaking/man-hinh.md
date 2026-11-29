@@ -9,7 +9,7 @@ Cách dùng:
 
 Đổi ngày 27/11/2026 (lần 2): rút gọn luồng theo SPEAKING §2. Lượt học xong ở K-01; Học thêm chỉ hiện sau lượt nói; thêm Q-02, C-02 (nhớ nhanh), C-03 (luyện kỹ), luật Back; câu mẫu từ ghi chú tách khỏi N-01 thành N-02 (Học thêm); K-03 thành Nói lại có mục tiêu; S-01 và M-05 theo kiểu kiểm tra trước.
 
-Đổi ngày 29/11/2026: đường Chọn cụm thành đường học kỹ (SPEAKING §2.7): C-02 thành Hiểu cụm (4 dạng đầu), thêm C-04 Ráp câu, C-05 Nối ý, R-03 Mức hỗ trợ, khối "Bạn đã dùng" và thẻ Tiếp theo ở K-01; Học thêm thêm C-06, C-07, N-03; C-03 thành Luyện sâu ở đường này; ví dụ chuẩn E8–E10. Chưa có bản thiết kế trên canvas cho các màn mới (mới có bản phác trong phiên 29/11).
+Đổi ngày 29/11/2026: đường Chọn cụm thành đường học kỹ (SPEAKING §2.7): C-02 thành Hiểu cụm (4 dạng đầu), thêm C-04 Ráp câu, C-05 Nối ý, R-03 Mức hỗ trợ, khối "Bạn đã dùng" và thẻ Tiếp theo ở K-01; Học thêm thêm C-06, C-07, N-03; C-03 thành Luyện sâu ở đường này; ví dụ chuẩn E8–E10. Bản thiết kế C-02, C-04 (4 trạng thái) và C-05 (2 bước) có trên canvas từ 29/11 (`BuildSentence.dc.html`, `Connect.dc.html`); R-03, K-01 đường Chọn cụm, C-06, C-07, N-03 chưa vẽ.
 
 Tick ngày 28/11/2026 sau G1–G4 (đã merge vào `main`): chỉ những ô đã kiểm trên web (375×812, 360×640) hoặc bằng `node --test`. Ô cần máy thật (Back Android, vuốt iOS, micro, âm thanh), cần AI, hoặc thuộc phần chưa làm (file ghi âm N4, xoay máy N2, N-02, S-01, M-01…M-05, L-01…L-03) vẫn để trống.
 
@@ -94,9 +94,9 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
 - **Không có:** `match`, `gap`, `order`, `write`, ghép câu (chuyển sang C-03 Luyện sâu).
 - **Chỉ báo tiến độ:** cả C-02 tính một chấm; bên trong có thanh nhỏ riêng.
 - **Nghiệm thu:**
-  - [ ] Chọn 3 cụm → đúng 12 bài (4 × 3) cộng các bài sai quay lại, rồi sang C-04.
-  - [ ] Không có bài nào thuộc 4 dạng sau.
-  - [ ] Sai không phải làm lại ngay; bài sai xuất hiện lại đúng một lần ở cuối.
+  - [x] Chọn 3 cụm → đúng 12 bài (4 × 3) cộng các bài sai quay lại, rồi sang C-04 (test + web 29/11).
+  - [x] Không có bài nào thuộc 4 dạng sau.
+  - [x] Sai không phải làm lại ngay; bài sai xuất hiện lại đúng một lần ở cuối (web: bài nghĩa sai quay lại với nhãn "Thử lại").
   - [ ] Ở 375×812 và 360×640 mỗi bài không cần cuộn trang, nút Kiểm tra trong 1/3 dưới.
 
 ### C-04 · Ráp câu *(P2)*
@@ -105,16 +105,18 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
 - **Luật:** chỉ hiện khung có loại chỗ trống khớp loại cụm (E8). Người học chọn khung nào cũng được. Cụm đã ở mức 4–5 được bỏ qua. Có AI: sửa câu đầy đủ (tối đa 2 lỗi); không AI: nhãn "Kiểm tra cơ bản: đúng cụm và đúng khung".
 - **Trạng thái:** chưa chọn khung (ô ráp ẩn); đã chọn; đang kiểm (AI); đạt; chưa đạt; đã ráp trước đó (mở lại bài: câu cũ hiện sẵn, sửa được).
 - **Nghiệm thu:**
-  - [ ] Với E8, *a fast pace of life* chỉ có các khung nhận N; *do well at school* chỉ có khung nhận V hoặc V-ing, và câu ví dụ dùng *doing well at school* khi khung cần V-ing.
-  - [ ] Câu "I'm not used to the fast pace of life." đạt với khung *I'm not used to + N* (chấp nhận *the* thay *a*).
-  - [ ] Câu không có cụm thì chưa đạt và màn ghi đúng phần thiếu.
-  - [ ] Câu đã ráp còn nguyên khi thoát và mở lại bài.
-  - [ ] Ô gõ ≥ 16px; chip khung ≥ 48px cao.
+  - [x] Với E8, *a fast pace of life* chỉ có các khung nhận N; *do well at school* chỉ có khung nhận V hoặc V-ing, và câu ví dụ dùng *doing well at school* khi khung cần V-ing.
+  - [x] Câu "I'm not used to the fast pace of life." đạt với khung *I'm not used to + N* (chấp nhận *the* thay *a*).
+  - [x] Câu không có cụm thì chưa đạt và màn ghi đúng phần thiếu (test; web: thiếu khung → "Có cụm rồi. Khung cần “because of” trong câu.").
+  - [x] Câu đã ráp còn nguyên khi thoát và mở lại bài (web: tải lại trang, mở lại C-04 thấy câu cũ và "Ráp lại câu này").
+  - [x] Ô gõ ≥ 16px; chip khung ≥ 48px cao (web 375×812: không chỗ chạm nào < 48px).
+  - [x] 375×812: không cuộn trang, kể cả khi đã xếp hết thẻ và có câu nhắc; 360×640: chỉ cuộn trong vùng nội dung, nút chính vẫn thấy.
+- **Chưa làm ở P2:** sửa câu bằng AI (mới có kiểm tra cơ bản); mức của cụm chưa lưu nên mọi cụm đang ở mức 1 (thẻ từ khi chọn khung Dễ, gõ chữ khi chọn khung khác), lưu mức ở P5.
 
 ### C-05 · Nối ý *(P3)*
 - **Việc chính:** nối hai ý thành một câu có quan hệ logic rõ.
 - **Bắt buộc có:** hai câu (cụm tô bạc hà); **Bước 1** "Hai ý này quan hệ thế nào?" với 3 chip *Vì… nên* / *Trái ngược* / *Thêm ý*; **Bước 2** (chỉ hiện sau Bước 1) các cách nối của quan hệ đó, mỗi cách một dòng kèm công thức: *although* → "Although + ý 1, ý 2.", *while* → "While + ý 1, ý 2.", *however* → "Ý 1. However, ý 2.", *so* → "Nguyên nhân, so + kết quả.", *because* → "Kết quả + because + nguyên nhân." (app tự đảo thứ tự), *as a result* → "Nguyên nhân. As a result, kết quả."; *and* → "Ý 1, and ý 2.", *also* → "Ý 1. Also, ý 2." cho Thêm ý (`CONNECTORS` trong `src/lib/sentence.ts`); nút **Ghép câu** → câu đã ghép (người học sửa được) và nút nghe.
-- **Luật:** quan hệ suy ra từ `role` của hai cụm (lợi + hại → Trái ngược; nguyên nhân + kết quả → Vì… nên; còn lại → Thêm ý), nên cặp nào cũng nối được. Hai câu lấy từ C-04 (câu người học đã ráp); 3 cụm thì nối cặp có quan hệ Trái ngược hoặc Vì… nên trước, không có thì cặp đầu. Chọn khác quan hệ suy ra: nhắc nhẹ "App nghĩ hai ý này trái ngược, bạn vẫn có thể giữ cách của mình" và cho đi tiếp với lựa chọn của người học (không AI), hoặc AI xét theo đúng câu họ viết. Không bao giờ báo sai, không tính lỗi. Chỉ chọn 1 cụm: bỏ C-05.
+- **Luật:** quan hệ suy ra từ `role` của hai cụm (lợi + hại → Trái ngược; nguyên nhân + kết quả → Vì… nên; còn lại → Thêm ý), nên cặp nào cũng nối được. Hai câu lấy từ C-04 (câu người học đã ráp); 3 cụm thì nối cặp có quan hệ Trái ngược hoặc Vì… nên trước, không có thì cặp đầu. Chọn khác quan hệ suy ra: nhắc nhẹ "App nghĩ hai ý này trái ngược, bạn vẫn có thể giữ cách của mình" và cho đi tiếp với lựa chọn của người học (không AI), hoặc AI xét theo đúng câu họ viết. Không bao giờ báo sai, không tính lỗi. Chỉ chọn 1 cụm: bỏ C-05. Câu ghép bỏ *I think* / *I find that* ở đầu vế đi sau *Although* / *While* ("Although big cities offer…", không phải "Although I think big cities…"); thêm vào `joinWith` ở P3, có test.
 - **Nghiệm thu:**
   - [ ] Với E9, chọn Trái ngược rồi although → đúng câu E9; chọn however → đúng câu E9 dạng hai câu.
   - [ ] Bước 2 không hiện trước khi chọn quan hệ.

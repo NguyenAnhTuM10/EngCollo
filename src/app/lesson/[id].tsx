@@ -3,6 +3,7 @@ import * as Speech from 'expo-speech';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { SentenceBuild } from '@/components/build';
 import { DrillRun } from '@/components/drill';
 import {
   AnswerInput,
@@ -18,21 +19,22 @@ import {
   type FreePath,
 } from '@/components/lesson';
 import { LessonFrame, type LessonNav } from '@/components/lesson-frame';
-import { QuickRecall } from '@/components/quick-recall';
 import { RecordingScreen, type HintLog, type RecordingGuard } from '@/components/recording';
 import { ResultBody, SampleSheet } from '@/components/result';
 import { SpokenBody } from '@/components/spoken';
 import { Button, Card, Chip, Row, Screen, T, Tag } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { findLesson } from '@/data/lessons';
+import { usesFor } from '@/data/uses';
 import { requestTurn } from '@/services/feedback';
 import { feel } from '@/lib/motion';
-import { CONNECTOR_CHOICES, drillItems, toDrillItem } from '@/lib/drill';
+import { buildUnderstand, CONNECTOR_CHOICES, drillItems, toDrillItem } from '@/lib/drill';
 import { compareTurns, suggestExtras } from '@/lib/extras';
 import { hintedPhrasesUsed } from '@/lib/hints';
 import { dayKey, nextStepBand, XP_LESSON_BONUS, XP_PER_STEP } from '@/lib/logic';
 import { connectorHint } from '@/lib/offline';
 import { questionSummary } from '@/lib/progress';
+import { buildQueue } from '@/lib/sentence';
 import { useStore } from '@/lib/store';
 import type { AnswerFeedback, BankPhrase, Collocation, Correction, Lesson, LessonMode, Turn, Unit } from '@/lib/types';
 
@@ -40,8 +42,9 @@ import type { AnswerFeedback, BankPhrase, Collocation, Correction, Lesson, Lesso
 // Steps that do not apply (idea notes when speaking now in Part 1/3) are skipped by `applies`.
 // Freestyle: speak now, or write ideas first → result.
 const FREE_STEPS = ['mode', 'ideas', 'question', 'result'] as const;
-// Chunks: choose phrases and meet them first, then answer using them.
-const CHUNK_STEPS = ['mode', 'pick', 'recall', 'ideas', 'question', 'result'] as const;
+// Chunks (SPEAKING.md §2.7): choose phrases, understand them (C-02), build a sentence with each on a
+// pattern (C-04), then answer using them.
+const CHUNK_STEPS = ['mode', 'pick', 'understand', 'build', 'ideas', 'question', 'result'] as const;
 // "Học thêm": opened from the result only, always back to the result.
 const EXTRA_STEPS = ['practice', 'builder', 'builderFeedback', 'retry'] as const;
 // Q-02: a question that was already spoken. Outside the paths: ✕ only, no dots.
@@ -109,6 +112,9 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
   const [freePath, setFreePath] = useState<FreePath>('now');
   const ideas = useStore((s) => s.ideas[lesson.id] ?? '');
   const saveIdeas = useStore((s) => s.saveIdeas);
+  const built = useStore((s) => s.built[lesson.id]);
+  const saveBuilt = useStore((s) => s.saveBuilt);
+  const uses = usesFor(lesson.id);
   const [answer, setAnswer] = useState('');
   const [feedback, setFeedback] = useState<AnswerFeedback | null>(null);
   const [last, setLast] = useState<Shown | null>(null);
@@ -144,11 +150,12 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
   const applies = (s: Step): boolean => {
     // N-01 is always there in Part 2 (cue card + preparation); otherwise only when the learner asked to write ideas first.
     if (s === 'ideas') return lesson.part === 2 || (mode === 'free' && freePath === 'notes');
-    if (s === 'recall') return mode === 'chunks';
+    if (s === 'understand') return mode === 'chunks';
+    if (s === 'build') return mode === 'chunks' && buildQueue(chosen, uses).length > 0;
     return true;
   };
   const nextAfter = (s: Step): Step => steps.slice(steps.indexOf(s) + 1).find(applies) ?? 'result';
-  /** One dot per screen of the chosen path; Nhớ nhanh counts as one however many phrases. */
+  /** One dot per screen of the chosen path; Hiểu cụm and Ráp câu count as one each however many phrases. */
   const dotSteps = steps.filter(applies);
 
   const go = (next: Step, xp = XP_PER_STEP) => {
@@ -441,23 +448,49 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
         </>,
         <>
           <Button
-            label={chosen.length > 0 ? `Học nhanh ${chosen.length} cụm` : 'Chọn ít nhất 1 cụm'}
-            onPress={() => go('recall', 0)}
+            label={chosen.length > 0 ? `Học ${chosen.length} cụm` : 'Chọn ít nhất 1 cụm'}
+            onPress={() => go('understand', 0)}
             disabled={chosen.length === 0}
           />
           <Button label="Thôi, mình tự nói theo ý mình" variant="ghost" onPress={() => pickFree('now')} />
         </>,
       );
 
-    case 'recall':
+    case 'understand':
       return (
-        <QuickRecall
-          key={chosen.join('|')}
-          chosen={chosenItems.map(toDrillItem)}
-          bank={unit.phrases.map(toDrillItem)}
-          seed={lesson.id}
-          frame={(body, footer) => frame(body, footer)}
-          onDone={() => go(nextAfter('recall'), XP_PER_STEP * 2)}
+        <DrillRun
+          key={`understand:${chosen.join('|')}`}
+          items={chosenItems.map(toDrillItem)}
+          pool={unit.phrases.map(toDrillItem)}
+          build={buildUnderstand}
+          frame={(fraction, body, footer) =>
+            frame(
+              body,
+              <>
+                {footer}
+                <Button label="Bỏ qua, nói luôn" variant="ghost" onPress={() => go(lesson.part === 2 ? 'ideas' : 'question', 0)} />
+              </>,
+              fraction,
+            )
+          }
+          onDone={() => go(nextAfter('understand'), XP_PER_STEP * 2)}
+        />
+      );
+
+    case 'build':
+      return (
+        <SentenceBuild
+          key={`build:${chosen.join('|')}`}
+          phrases={buildQueue(chosen, uses)
+            .map((name) => unit.phrases.find((p) => p.phrase === name))
+            .filter((p): p is BankPhrase => Boolean(p))}
+          uses={uses}
+          saved={built ?? {}}
+          pool={unit.phrases.map((p) => p.phrase)}
+          doneLabel="Sang phần nói"
+          frame={(body, footer, fraction) => frame(body, footer, fraction)}
+          onSave={(phrase, sentence) => saveBuilt(lesson.id, phrase, sentence)}
+          onDone={() => go(nextAfter('build'), XP_PER_STEP * 2)}
         />
       );
 

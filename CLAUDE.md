@@ -32,7 +32,7 @@ Vietnamese learners at listening/reading A2–B1 practise IELTS Speaking toward 
 - Lesson steps today (speaking plan G1–G4, merged into `main` 28/11/2026; one task per screen, skipped when they do not apply):
   - Q-01 (`mode`): card "Tự nói" with **Nói ngay** / **Ghi ý trước** ("Xem ý đã ghi" when notes exist), card "Chọn cụm";
   - Nói ngay: mode → question → result (K-01); Ghi ý trước: mode → ideas (N-01, notes auto-saved in `ideas`) → question → result; Part 2 always passes N-01 (cue points + optional 1-minute timer + the one notes box);
-  - chunks: mode → pick (C-01: listen per card, max 3, "Học nhanh N cụm") → recall (C-02 `quick-recall.tsx`: one card per phrase, pick the missing word from 3 whole words of other phrases via `quickRecall` in `drill.ts`, wrong = answer shown, no redo; "Dùng cụm này để nói ngay") → (ideas, Part 2) → question → result; the full 8-type drill is only Luyện kỹ cụm after K-01;
+  - chunks (thorough path since P2, 29/11/2026, SPEAKING.md §2.7): mode → pick (C-01: listen per card, max 3, "Học N cụm") → understand (C-02: `DrillRun` with `buildUnderstand`, the 4 receptive kinds per phrase, a miss comes back once; "Bỏ qua, nói luôn") → build (C-04 `src/components/build.tsx`: per phrase pick a pattern Dễ/Vừa/Khó from `src/data/uses.ts` + `patterns.ts`, build from tiles or type, basic check via `checkBuilt`, saved in `built`) → (ideas, Part 2) → question → result; Nối ý (C-05) comes in P3; the full 8-type drill is still Luyện kỹ cụm after K-01;
   - the answer step is R-01 (`src/components/recording.tsx`): 72px mic (tap to start/stop, Space on web), timer, live transcript, "Gõ chữ thay" when there is no speech recognition; hint tray R-02 with 3 levels (Ý → Cụm từ → Khung câu, from `nextHint` in `src/lib/hints.ts` and each lesson's `guide`), "Cụm từ" opens level 2 directly; Gợi ý bobs once after 4 s of silence; Back closes the tray first and asks "Bỏ lượt đang ghi?" while recording; K-01 shows "Dùng N gợi ý" and phrases needed from the tray become "cụm vừa bí". Audio is not saved yet (N4);
   - a question already spoken opens on Q-02 (`spoken`): latest turn + history, Học thêm rows with their own counts, saved phrases, "Nói lượt mới"; the map button reads "Mở lại";
   - the turn is saved the moment K-01 shows (`recordTurn`); from K-01: Xong, Nói lại (goal from `suggestExtras`, back on K-01 with a comparison line, up to 3 turns), Luyện kỹ cụm (drill + builder, `finishDrill`), Bài mẫu sheet; tap a highlighted phrase → K-02 sheet → save to notebook.
@@ -90,7 +90,7 @@ Vietnamese learners at listening/reading A2–B1 practise IELTS Speaking toward 
 
 ```bash
 npx expo start          # Expo Go on iPhone (same Wi-Fi), press w for web
-npm test                # 163 tests
+npm test                # 213 tests
 npm run typecheck
 npm run lint
 npm --prefix server run check   # backend typecheck + tests

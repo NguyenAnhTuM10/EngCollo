@@ -243,10 +243,17 @@ const combos = (list, max) => {
   return out;
 };
 
-test('stage P1a: every education question has content for all 8 of its topic phrases', () => {
-  for (const id of ['edu-1', 'edu-2', 'edu-3', 'edu-p2']) {
-    assert.deepEqual(Object.keys(PHRASE_USES[id] ?? {}).sort(), [...eduNames].sort(), id);
+test('every one of the 24 questions has content for every phrase of its topic (C-01 hides none)', () => {
+  const lessons = UNITS.flatMap((u) => u.lessons.map((l) => ({ unit: u, lesson: l })));
+  assert.equal(lessons.length, 24);
+  for (const { unit, lesson } of lessons) {
+    assert.deepEqual(
+      Object.keys(PHRASE_USES[lesson.id] ?? {}).sort(),
+      unit.phrases.map((p) => p.phrase).sort(),
+      lesson.id,
+    );
   }
+  assert.equal(Object.keys(PHRASE_USES).length, 24, 'no content for a lesson that does not exist');
 });
 
 for (const [lessonId, uses] of Object.entries(PHRASE_USES)) {
@@ -295,3 +302,73 @@ for (const [lessonId, uses] of Object.entries(PHRASE_USES)) {
     assert.equal(count, n + (n * (n - 1)) / 2 + (n * (n - 1) * (n - 2)) / 6);
   });
 }
+
+// ---- P2: C-02 Hiểu cụm and C-04 Ráp câu ----
+
+import { buildUnderstand, toDrillItem, withRetry } from '../src/lib/drill.ts';
+import { buildQueue, buildsWithTiles, buildTiles, builtTip, tilesSentence } from '../src/lib/sentence.ts';
+
+const home = UNITS.find((u) => u.id === 'hometown');
+const homePool = home.phrases.map(toDrillItem);
+const three = ['job opportunities', 'the cost of living', 'a fast pace of life'].map((n) => homePool.find((p) => p.phrase === n));
+
+test('C-02: three phrases give exactly 12 exercises, the 4 receptive kinds per phrase, in order', () => {
+  const run = buildUnderstand(three, homePool);
+  assert.equal(run.length, 12);
+  for (let i = 0; i < 3; i++) {
+    assert.deepEqual(run.slice(i * 4, i * 4 + 4).map((e) => e.kind), ['intro', 'meaning', 'listen', 'chunk']);
+    assert.ok(run.slice(i * 4, i * 4 + 4).every((e) => e.item.phrase === three[i].phrase));
+  }
+  assert.ok(!run.some((e) => ['match', 'gap', 'order', 'write'].includes(e.kind)));
+});
+
+test('C-02: every bank phrase has its chunk exercise, so three phrases are always 12', () => {
+  for (const unit of UNITS) {
+    const pool = unit.phrases.map(toDrillItem);
+    for (const item of pool) assert.equal(buildUnderstand([item], pool).length, 4, item.phrase);
+  }
+});
+
+test('C-02: a missed exercise comes back once at the end, not straight away', () => {
+  const run = buildUnderstand(three, homePool);
+  const again = withRetry(run, 1);
+  assert.equal(again.length, 13);
+  assert.equal(again[12].id, run[1].id);
+  assert.ok(again[12].again);
+  assert.equal(withRetry(again, 12).length, 13);
+});
+
+test('C-04: the queue keeps the chosen order and skips phrases at level 4+ or without content', () => {
+  const uses = PHRASE_USES['home-3'];
+  const chosen = ['job opportunities', 'the cost of living', 'a fast pace of life'];
+  assert.deepEqual(buildQueue(chosen, uses), chosen);
+  assert.deepEqual(buildQueue(chosen, uses, { 'the cost of living': 4 }), ['job opportunities', 'a fast pace of life']);
+  assert.deepEqual(buildQueue(['not a phrase', 'job opportunities'], uses), ['job opportunities']);
+  assert.ok(buildsWithTiles(1) && buildsWithTiles(2) && !buildsWithTiles(3));
+});
+
+test('C-04 tiles: the phrase stays one tile, the sentence comes back from the answer, one loose whole phrase', () => {
+  const { answer, tiles } = buildTiles("I'm not used to the fast pace of life.", 'a fast pace of life', 'in big cities', 'seed');
+  assert.deepEqual(answer, ["I'm", 'not', 'used', 'to', 'the fast pace of life']);
+  assert.equal(tilesSentence(answer), "I'm not used to the fast pace of life.");
+  assert.equal(tiles.length, 6);
+  assert.ok(tiles.includes('the fast pace of life') && tiles.includes('in big cities'));
+  assert.deepEqual(buildTiles("I'm not used to the fast pace of life.", 'a fast pace of life', 'in big cities', 'seed').tiles, tiles);
+});
+
+test('C-04 tiles work for every hint of every question (the phrase is found and kept whole)', () => {
+  for (const [lessonId, uses] of Object.entries(PHRASE_USES)) {
+    for (const [phrase, use] of Object.entries(uses)) {
+      const { answer } = buildTiles(use.hint, phrase, null, 's');
+      assert.ok(answer.some((t) => usesPhrase(t, phrase)), `${lessonId}/${phrase}: ${answer.join(' | ')}`);
+      assert.deepEqual(checkBuilt(tilesSentence(answer), P[use.patterns[0]], { phrase }), { ok: true, missing: [] }, `${lessonId}/${phrase}`);
+    }
+  }
+});
+
+test('C-04 tip says what is missing, never "wrong" (E8.4, E8.5, man-hinh C-04c)', () => {
+  const find = P['op-find'];
+  assert.equal(builtTip(checkBuilt('The fast pace of life is quite tiring.', find, fastPace), find, 'a fast pace of life'), 'Có cụm rồi. Khung cần “I find” trong câu.');
+  assert.equal(builtTip(checkBuilt('I find the city quite tiring.', find, fastPace), find, 'a fast pace of life'), 'Khung đúng rồi. Thêm cụm “a fast pace of life” vào câu nhé.');
+  for (const tip of [builtTip({ ok: false, missing: ['phrase', 'pattern'] }, find, 'x')]) assert.ok(!/sai/i.test(tip));
+});

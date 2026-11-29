@@ -15,6 +15,7 @@ import {
   sameWords,
   withRetry,
   type DrillItem,
+  type Exercise,
 } from '@/lib/drill';
 import { feel, Springs } from '@/lib/motion';
 
@@ -33,18 +34,21 @@ export function DrillRun({
   items,
   pool,
   scene,
+  build = buildDrill,
   frame,
   onDone,
 }: {
   items: DrillItem[];
   pool: DrillItem[];
+  /** Which exercises: the full 8-type run (default) or `buildUnderstand` for C-02 on the chunks path. */
+  build?: (items: DrillItem[], pool: DrillItem[]) => Exercise[];
   /** Conversation lessons: the last exercise answers what someone says, instead of a free sentence. */
   scene?: { vi: string; line: string };
   frame: (fraction: number, body: ReactNode, footer: ReactNode) => ReactNode;
   /** Called after the last exercise with the phrases the learner missed at least once. */
   onDone: (missed: string[]) => void;
 }) {
-  const [run, setRun] = useState(() => buildDrill(items, pool));
+  const [run, setRun] = useState(() => build(items, pool));
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [placed, setPlaced] = useState<number[]>([]);
@@ -468,7 +472,7 @@ function Option({ label, state, disabled, onPress }: { label: string; state: Opt
 }
 
 /** Word tiles: tap to put a word in the answer line, tap it there to send it back. No dragging needed. */
-function Tiles({
+export function Tiles({
   tiles,
   placed,
   locked,

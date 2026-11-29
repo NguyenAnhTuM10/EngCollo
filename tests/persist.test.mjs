@@ -92,3 +92,12 @@ test('idea notes saved as a string are replaced by an empty record', () => {
   assert.deepEqual(out.ideas, {});
   assert.deepEqual(migratePersisted({ ideas: { a: 'x' } }, 2, { ideas: {} }).ideas, { a: 'x' });
 });
+
+test('data saved before built sentences existed (version 3) gets an empty `built`, nothing else changes', () => {
+  const v3 = { turns: { a: [] }, extras: {}, picked: { a: ['x'] }, ideas: { a: 'idea' } };
+  const out = migratePersisted(v3, 3, { turns: {}, extras: {}, picked: {}, ideas: {}, built: {} });
+  assert.deepEqual(out.built, {});
+  assert.deepEqual(out.picked, { a: ['x'] });
+  assert.deepEqual(withDefaults({ built: 'broken' }, { built: {} }).built, {});
+  assert.deepEqual(withDefaults({ built: { a: { x: { patternId: 'p', sentence: 's' } } } }, { built: {} }).built.a.x.sentence, 's');
+});

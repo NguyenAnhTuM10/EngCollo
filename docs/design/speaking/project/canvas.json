@@ -65,6 +65,20 @@
       "w": 1360,
       "x": 2764,
       "y": 1070
+    },
+    "BuildSentence.dc.html": {
+      "x": 0,
+      "y": 6100,
+      "w": 2115,
+      "h": 964,
+      "title": "C-02, C-04 · Hiểu cụm và Ráp câu (đường Chọn cụm, P2)"
+    },
+    "Connect.dc.html": {
+      "x": 2195,
+      "y": 6100,
+      "w": 870,
+      "h": 964,
+      "title": "C-05 · Nối ý (đường Chọn cụm, P3)"
     }
   },
   "createdOnFiles": {
@@ -80,13 +94,15 @@
     "howto",
     "flow",
     "proposalTitle",
-    "proposalRules"
+    "proposalRules",
+    "chunksTitle",
+    "chunksRules"
   ],
   "notes": {
     "flow": {
       "color": "blue",
       "size": 24,
-      "text": "Luồng rút gọn (27/11/2026, SPEAKING §2): một lượt học là một lượt nói, xong ở K-01. Nói ngay 3 màn, Ghi ý trước 4, Chọn cụm 5. Học thêm (K-03, C-03, N-02, S-01, M-01…M-05) chỉ hiện sau lượt nói. Q-01, Q-02, K-01: ✕ về bản đồ. Các màn khác trong lượt nói: ‹ bên trái, ✕ bên phải. Màn Học thêm: chỉ ‹ về nơi đã mở.",
+      "text": "Luồng rút gọn (27/11/2026, SPEAKING §2): một lượt học là một lượt nói, xong ở K-01. Nói ngay 3 màn, Ghi ý trước 4, Chọn cụm 5 (từ 29/11/2026: 7, xem dưới cùng). Học thêm (K-03, C-03, N-02, S-01, M-01…M-05) chỉ hiện sau lượt nói. Q-01, Q-02, K-01: ✕ về bản đồ. Các màn khác trong lượt nói: ‹ bên trái, ✕ bên phải. Màn Học thêm: chỉ ‹ về nơi đã mở.",
       "w": 380,
       "x": 3185,
       "y": 560
@@ -122,6 +138,22 @@
       "w": 240,
       "x": 0,
       "y": 3200
+    },
+    "chunksTitle": {
+      "kind": "title1",
+      "x": 0,
+      "y": 5830,
+      "text": "Đường Chọn cụm học kỹ: Hiểu cụm, Ráp câu, Nối ý (29/11/2026)",
+      "maxW": 3065,
+      "w": 240
+    },
+    "chunksRules": {
+      "x": 3145,
+      "y": 6100,
+      "w": 420,
+      "size": 24,
+      "color": "teal",
+      "text": "SPEAKING §2.7, man-hinh.md C-02, C-04, C-05. Dữ liệu thật của câu home-3 (Why do many young people move to big cities?) trong src/data/uses.ts. Màu Biển sâu (mặc định cho người mới, đã làm ở T1); nút chính đặc, sẽ thành gradient ở T2. Khung chỉ hiện khi khớp loại cụm; người học chọn khung nào cũng được. Không AI: chỉ kiểm đúng cụm và đúng khung, ghi rõ trên màn. Sai không đỏ, không trừ gì."
     }
   },
   "order": [
@@ -133,7 +165,9 @@
     "Memorize.dc.html",
     "Compact.dc.html",
     "Palette.dc.html",
-    "Buttons.dc.html"
+    "Buttons.dc.html",
+    "BuildSentence.dc.html",
+    "Connect.dc.html"
   ],
   "pages": [],
   "title": "EngCollo – Màn hình luyện nói"

@@ -151,3 +151,13 @@ test('questionSummary after turns, a drill, a saved phrase and ideas', () => {
   assert.deepEqual(s.saved.map((c) => c.phrase), ['make friends']);
   assert.equal(s.ideas, 'friends, school');
 });
+
+test('saveBuilt keeps one sentence per phrase of a question; building again replaces it', async () => {
+  const { saveBuilt } = await import('../src/lib/progress.ts');
+  let p = { built: {} };
+  p = saveBuilt(p, 'home-3', 'job opportunities', { patternId: 'op-think', sentence: 'I think big cities offer more job opportunities.' });
+  p = saveBuilt(p, 'home-3', 'a fast pace of life', { patternId: 'hab-used', sentence: "I'm not used to a fast pace of life." });
+  p = saveBuilt(p, 'home-3', 'a fast pace of life', { patternId: 'op-find', sentence: 'I find the fast pace of life quite tiring.' });
+  assert.deepEqual(Object.keys(p.built['home-3']), ['job opportunities', 'a fast pace of life']);
+  assert.equal(p.built['home-3']['a fast pace of life'].patternId, 'op-find');
+});

@@ -282,9 +282,9 @@ Rút gọn luồng (G1) lên đầu vì làm được ngay trên code hiện có
 - G4. Đường chọn cụm rút gọn: nghe và nghĩa trên thẻ, nhớ nhanh mỗi cụm một lần, "Dùng cụm này để nói ngay", cụm vào khay và tự tick.
 
 **Giai đoạn 1b: đường Chọn cụm học kỹ (§2.7, chốt 29/11/2026; làm được ngay, không cần AI hay máy thật)**
-- P1a. Pattern Bank và logic thuần: `src/data/patterns.ts`, loại cụm + dạng V-ing cho mọi cụm trong ngân hàng, `src/lib/sentence.ts` (khung khớp cụm, kiểm câu đã ráp, quan hệ từ hai `role`, nối hai câu theo cách nối, từ khoá cho mức hỗ trợ, mức của cụm, cụm đã học), test E8–E11 và test đi hết mọi tổ hợp cụm. Chưa có màn nào.
-- P1b. Nội dung khớp: `vi` / `role` / `hint` cho mọi cụm × mọi câu hỏi (24 câu), tới khi test mọi tổ hợp qua hết; prompt sinh nội dung trong `docs/prompt-chatgpt-noi-dung.md`.
-- P2. C-02 Hiểu cụm (4 dạng đầu) và C-04 Ráp câu; lưu câu đã ráp (`STORE_VERSION` 4).
+- P1a *(xong 29/11/2026)*. Pattern Bank và logic thuần: `src/data/patterns.ts`, loại cụm + dạng V-ing cho mọi cụm trong ngân hàng, `src/lib/sentence.ts` (khung khớp cụm, kiểm câu đã ráp, quan hệ từ hai `role`, nối hai câu theo cách nối, từ khoá cho mức hỗ trợ, mức của cụm, cụm đã học), test E8–E11 và test đi hết mọi tổ hợp cụm. Chưa có màn nào.
+- P1b *(xong 29/11/2026: 24 câu × mọi cụm của chủ đề, 176 mục)*. Nội dung khớp: `vi` / `role` / `hint` cho mọi cụm × mọi câu hỏi (24 câu), tới khi test mọi tổ hợp qua hết; prompt sinh nội dung trong `docs/prompt-chatgpt-noi-dung.md`.
+- P2 *(xong 29/11/2026)*. C-02 Hiểu cụm (4 dạng đầu) và C-04 Ráp câu; lưu câu đã ráp (trường mới `built`, `withDefaults` tự điền, không cần tăng `STORE_VERSION`).
 - P3. C-05 Nối ý (chọn quan hệ → chọn cách nối kèm công thức).
 - P4. R-03 Mức hỗ trợ và khay gợi ý dùng câu đã ráp, tự tick.
 - P5. K-01 của đường Chọn cụm (N/3 cụm, khung, ý nối, mức hỗ trợ, thẻ Tiếp theo, "Nói lại, ít gợi ý hơn"); C-03 thành Luyện sâu; lưu mức của cụm; ghi nhận cụm đã học (K-01, ✓ ở C-01, "Học cụm khác" ở Q-02, "N/8 cụm" trên sheet chặng).
