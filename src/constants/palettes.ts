@@ -63,6 +63,12 @@ type Accent = {
   tagText: string;
   /** Border of small pills. */
   pillBorder: string;
+  /** Main button face: three stops of a 135° gradient (Buttons.dc.html, option B). Two-stop themes use the midpoint. */
+  gradientFrom: string;
+  gradientMid: string;
+  gradientTo: string;
+  /** Text and spinner on the gradient: navy in every theme. */
+  onGradient: string;
 };
 
 const make = (accent: Accent) => ({ ...base, ...accent });
@@ -82,6 +88,10 @@ export const PALETTES = {
     tagBg: '#E3F1FC',
     tagText: '#1F6FB8',
     pillBorder: 'transparent',
+    gradientFrom: '#5DB2EF',
+    gradientMid: '#8ECBF5',
+    gradientTo: '#BFE3FB',
+    onGradient: '#0B2540',
   }),
   'bien-sau': make({
     primary: '#1A5FA6',
@@ -97,6 +107,10 @@ export const PALETTES = {
     tagBg: '#FFFFFF',
     tagText: '#17549A',
     pillBorder: '#DCEAF6',
+    gradientFrom: '#3E95D6',
+    gradientMid: '#7CC4F5',
+    gradientTo: '#BFE3FB',
+    onGradient: '#0B2540',
   }),
   'ho-bang': make({
     primary: '#0E6E7A',
@@ -112,6 +126,10 @@ export const PALETTES = {
     tagBg: '#FFFFFF',
     tagText: '#0B5560',
     pillBorder: '#CDEBE8',
+    gradientFrom: '#34A7A0',
+    gradientMid: '#6EC9C3',
+    gradientTo: '#A8EBE6',
+    onGradient: '#0B2540',
   }),
   'chang-vang': make({
     primary: '#3D4DB0',
@@ -127,6 +145,10 @@ export const PALETTES = {
     tagBg: '#FFFFFF',
     tagText: '#2E3A8C',
     pillBorder: '#DDE1FA',
+    gradientFrom: '#8A8FF2',
+    gradientMid: '#B0B5F6',
+    gradientTo: '#D6DBFA',
+    onGradient: '#0B2540',
   }),
 } as const;
 

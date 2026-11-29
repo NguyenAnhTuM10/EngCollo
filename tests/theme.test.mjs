@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { cssGradientLine, pillPerimeter, sweepOffset, sweepOpacity } from '../src/lib/gradient.ts';
 import { DEFAULT_THEME, isThemeId, paletteOf, PALETTES, THEME_IDS } from '../src/constants/palettes.ts';
 
 /** WCAG 2.x relative luminance and contrast ratio. */
@@ -47,6 +48,9 @@ const PAIRS = [
   ['onWarning', ['warningBright']],
   ['questionText', ['questionBg', 'marker', 'background']],
   ['tagText', ['tagBg']],
+  ['onGradient', ['gradientFrom', 'gradientMid', 'gradientTo']],
+  // disabled button: secondary text on the selected-background face
+  ['textSecondary', ['backgroundSelected']],
 ];
 
 for (const id of THEME_IDS) {
@@ -71,4 +75,24 @@ test('theme ids are validated, unknown ids show the default', () => {
   assert.ok(!isThemeId('dark'));
   assert.equal(paletteOf('dark'), PALETTES['bien-sau']);
   assert.equal(paletteOf('chang-vang'), PALETTES['chang-vang']);
+});
+
+test('135 degree gradient on a 264x56 box runs corner to corner of the gradient line', () => {
+  const g = cssGradientLine(135, 264, 56);
+  // centre is the midpoint and the line is symmetric
+  assert.ok(Math.abs((g.x1 + g.x2) / 2 - 132) < 1e-9);
+  assert.ok(Math.abs((g.y1 + g.y2) / 2 - 28) < 1e-9);
+  // length = (w + h) * sin45, direction down-right
+  const len = Math.hypot(g.x2 - g.x1, g.y2 - g.y1);
+  assert.ok(Math.abs(len - (264 + 56) * Math.SQRT1_2) < 1e-9);
+  assert.ok(g.x2 > g.x1 && g.y2 > g.y1);
+});
+
+test('pill perimeter and sweep timing', () => {
+  assert.ok(Math.abs(pillPerimeter(264, 56) - (2 * 208 + Math.PI * 56)) < 1e-9);
+  assert.equal(sweepOpacity(0, 1), 0);
+  assert.equal(sweepOpacity(1, 1), 0);
+  assert.equal(sweepOpacity(0.5, 0.85), 0.85);
+  assert.equal(sweepOffset(0, 40, 600), 40);
+  assert.equal(sweepOffset(1, 40, 600), -560);
 });

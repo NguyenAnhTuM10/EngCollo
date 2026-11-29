@@ -17,6 +17,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Fonts, IconSize, MaxContentWidth, Radius, softShadow, Spacing, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { PrimarySurface } from '@/components/primary-surface';
 import { feel, PRESS_SCALE, Springs } from '@/lib/motion';
 
 type TextKind = 'title' | 'heading' | 'body' | 'bodyBold' | 'small' | 'caption';
@@ -208,7 +209,7 @@ export function Button({
   const inactive = disabled || loading;
   const press = usePressScale(!inactive);
   const look = {
-    primary: { bg: theme.accent, border: theme.accent, color: 'onAccent' as ThemeColor, shadow: true },
+    primary: { bg: 'transparent', border: 'transparent', color: 'onGradient' as ThemeColor, shadow: true },
     success: { bg: theme.successBright, border: theme.successBright, color: 'onSuccess' as ThemeColor, shadow: true },
     secondary: { bg: theme.card, border: theme.border, color: 'primary' as ThemeColor, shadow: true },
     ghost: { bg: 'transparent', border: 'transparent', color: 'primary' as ThemeColor, shadow: false },
@@ -232,9 +233,11 @@ export function Button({
             backgroundColor: inactive && variant !== 'ghost' ? theme.backgroundSelected : look.bg,
             borderColor: inactive && variant !== 'ghost' ? theme.border : look.border,
             boxShadow: look.shadow && !inactive ? softShadow(theme.shadow) : undefined,
-            opacity: inactive ? 0.6 : 1,
+            // Disabled keeps full opacity: faded text would fall under 4.5:1.
+            overflow: variant === 'primary' ? 'hidden' : undefined,
           },
         ]}>
+        {variant === 'primary' && !inactive ? <PrimarySurface sweep /> : null}
         {loading ? (
           <ActivityIndicator color={theme[look.color]} />
         ) : (
