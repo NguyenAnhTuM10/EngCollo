@@ -102,3 +102,22 @@ test('v3 data keeps the look it had: Sương sớm; a valid theme is kept, a bro
   // already at the current version: untouched; no saved data at all: the default from newProgress
   assert.equal(withDefaults({ xp: 1 }, d).theme, 'bien-sau');
 });
+
+test('data saved before built sentences existed (version 3) gets an empty `built`, nothing else changes', () => {
+  const v3 = { turns: { a: [] }, extras: {}, picked: { a: ['x'] }, ideas: { a: 'idea' } };
+  const out = migratePersisted(v3, 3, { turns: {}, extras: {}, picked: {}, ideas: {}, built: {} });
+  assert.deepEqual(out.built, {});
+  assert.deepEqual(out.picked, { a: ['x'] });
+  assert.deepEqual(withDefaults({ built: 'broken' }, { built: {} }).built, {});
+  assert.deepEqual(withDefaults({ built: { a: { x: { patternId: 'p', sentence: 's' } } } }, { built: {} }).built.a.x.sentence, 's');
+});
+
+test('data saved at version 3 without `joined` gets an empty `joined`', () => {
+  const v3 = { built: { a: { x: { patternId: 'p', sentence: 's' } } } };
+  const out = migratePersisted(v3, 3, { built: {}, joined: {} });
+  assert.deepEqual(out.joined, {});
+  assert.equal(out.built.a.x.sentence, 's');
+  assert.deepEqual(withDefaults({ joined: 'broken' }, { joined: {} }).joined, {});
+  const j = { phrases: ['a', 'b'], relation: 'add', connector: 'and', sentence: 's' };
+  assert.deepEqual(withDefaults({ joined: { a: j } }, { joined: {} }).joined.a, j);
+});

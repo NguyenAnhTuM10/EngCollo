@@ -13,6 +13,7 @@ export const UNITS: Unit[] = [
     phrases: [
       {
         phrase: 'a solid foundation',
+        kind: 'noun',
         meaning: 'một nền tảng vững chắc',
         example: 'Theory gives students a solid foundation.',
         variations: ['Theory provides students with a solid foundation.', 'Theory helps students build a strong foundation.'],
@@ -21,6 +22,8 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'go hand in hand',
+        kind: 'verb',
+        ing: 'going hand in hand',
         meaning: 'đi đôi với nhau, bổ trợ cho nhau',
         example: 'Theory and practice go hand in hand.',
         variations: ['Theory and practice complement each other.', 'Theory and practice are equally important.'],
@@ -29,6 +32,8 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'put something into practice',
+        kind: 'verb',
+        ing: 'putting something into practice',
         meaning: 'áp dụng điều gì vào thực tế',
         example: 'Students need to put what they learn into practice.',
         variations: ['Students need to apply what they learn.', 'Students need to use their knowledge in real situations.'],
@@ -37,6 +42,8 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'learn from mistakes',
+        kind: 'verb',
+        ing: 'learning from mistakes',
         meaning: 'học từ sai lầm',
         example: 'Students learn from their mistakes when they practise.',
         variations: ['Making mistakes helps students improve.', 'Students figure out where they went wrong.'],
@@ -45,6 +52,8 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'develop a deeper understanding',
+        kind: 'verb',
+        ing: 'developing a deeper understanding',
         meaning: 'hiểu sâu hơn',
         example: 'Practice helps students develop a deeper understanding of the subject.',
         variations: ['Practice helps students understand the subject more deeply.', 'Practice helps the knowledge really sink in.'],
@@ -53,6 +62,7 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'hands-on experience',
+        kind: 'noun',
         meaning: 'kinh nghiệm thực hành trực tiếp',
         example: 'Internships give students valuable hands-on experience.',
         variations: ['Internships give students practical experience.', 'Internships let students learn by doing.'],
@@ -61,6 +71,7 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'job prospects',
+        kind: 'noun',
         meaning: 'triển vọng việc làm',
         example: "Practical skills can improve students' job prospects.",
         variations: ['Practical skills make it easier to find a job.', 'Employers value practical skills.'],
@@ -69,6 +80,8 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'spark my interest in',
+        kind: 'verb',
+        ing: 'sparking my interest in',
         meaning: 'khơi gợi sự hứng thú của tôi với',
         example: 'My teacher sparked my interest in history.',
         variations: ['My teacher made me interested in history.', 'My teacher got me into history.'],
@@ -179,6 +192,8 @@ export const UNITS: Unit[] = [
     phrases: [
       {
         phrase: 'stay in touch with',
+        kind: 'verb',
+        ing: 'staying in touch with',
         meaning: 'giữ liên lạc với',
         example: 'I use my phone to stay in touch with my family.',
         variations: ['I use my phone to keep in contact with my family.', 'My phone helps me keep up with my friends.'],
@@ -187,6 +202,8 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'have instant access to',
+        kind: 'verb',
+        ing: 'having instant access to',
         meaning: 'tiếp cận ngay lập tức',
         example: 'We have instant access to information online.',
         variations: ['We can find information in seconds.', 'Information is at our fingertips.'],
@@ -195,6 +212,8 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'make life more convenient',
+        kind: 'verb',
+        ing: 'making life more convenient',
         meaning: 'làm cuộc sống tiện lợi hơn',
         example: 'Online banking makes life more convenient.',
         variations: ['Online banking saves us a lot of time.', 'Online banking makes everyday tasks easier.'],
@@ -203,6 +222,8 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: "be glued to one's phone",
+        kind: 'verb',
+        ing: "being glued to one's phone",
         meaning: 'dán mắt vào điện thoại',
         example: 'Many teenagers are glued to their phones all day.',
         variations: ['Many teenagers spend hours on their phones.', "Many teenagers can't put their phones down."],
@@ -211,6 +232,7 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'a source of stress',
+        kind: 'noun',
         meaning: 'một nguồn gây căng thẳng',
         example: 'Constant notifications can be a source of stress.',
         variations: ['Constant notifications can make people stressed.', 'Constant notifications can put people under pressure.'],
@@ -219,6 +241,7 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'the human touch',
+        kind: 'noun',
         meaning: 'sự gần gũi, tình cảm của con người',
         example: 'Online lessons lack the human touch of a real teacher.',
         variations: ["Online lessons can't replace a real teacher's care.", "A real teacher understands students' feelings."],
@@ -227,6 +250,7 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'personalised learning',
+        kind: 'noun',
         meaning: 'học tập được cá nhân hoá',
         example: 'AI tools can offer personalised learning for each student.',
         variations: ['AI tools can adapt lessons to each student.', 'AI tools let students learn at their own pace.'],
@@ -235,6 +259,8 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'strike a balance',
+        kind: 'verb',
+        ing: 'striking a balance',
         meaning: 'giữ cân bằng',
         example: 'We need to strike a balance between screen time and real life.',
         variations: ['We need to find a balance between screen time and real life.', "We shouldn't spend too much time online."],
@@ -345,6 +371,8 @@ export const UNITS: Unit[] = [
     phrases: [
       {
         phrase: 'gain experience',
+        kind: 'verb',
+        ing: 'gaining experience',
         meaning: 'tích luỹ kinh nghiệm',
         example: 'My part-time job helped me gain experience.',
         variations: ['My part-time job gave me valuable experience.', 'I learned a lot from my part-time job.'],
@@ -353,6 +381,7 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'a good work-life balance',
+        kind: 'noun',
         meaning: 'sự cân bằng tốt giữa công việc và cuộc sống',
         example: 'I want a job with a good work-life balance.',
         variations: ['I want a job that leaves time for my family.', "I don't want to work overtime every day."],
@@ -361,6 +390,7 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'job satisfaction',
+        kind: 'noun',
         meaning: 'sự hài lòng trong công việc',
         example: 'Job satisfaction matters more to me than money.',
         variations: ['Enjoying my work matters more to me than money.', 'I want to feel happy at work.'],
@@ -369,6 +399,7 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'a decent salary',
+        kind: 'noun',
         meaning: 'mức lương khá',
         example: 'Young people need a decent salary to pay the bills.',
         variations: ['Young people need to earn enough to live on.', 'Young people need a stable income.'],
@@ -377,6 +408,7 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'career prospects',
+        kind: 'noun',
         meaning: 'cơ hội thăng tiến trong sự nghiệp',
         example: 'Many people change jobs for better career prospects.',
         variations: ['Many people change jobs to get promoted.', 'Many people change jobs to find better opportunities.'],
@@ -385,6 +417,7 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'a supportive working environment',
+        kind: 'noun',
         meaning: 'môi trường làm việc biết hỗ trợ nhau',
         example: 'A supportive working environment makes employees stay longer.',
         variations: ['Friendly colleagues make people want to stay.', 'People stay when their boss supports them.'],
@@ -393,6 +426,8 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'pursue my passion',
+        kind: 'verb',
+        ing: 'pursuing my passion',
         meaning: 'theo đuổi đam mê',
         example: 'I want to pursue my passion for design.',
         variations: ['I want to follow my passion for design.', 'I want to do what I love.'],
@@ -503,6 +538,7 @@ export const UNITS: Unit[] = [
     phrases: [
       {
         phrase: 'a peaceful atmosphere',
+        kind: 'noun',
         meaning: 'bầu không khí yên bình',
         example: 'My hometown has a peaceful atmosphere.',
         variations: ['My hometown is quiet and relaxing.', 'Life in my hometown is slow and calm.'],
@@ -511,6 +547,8 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'be famous for',
+        kind: 'verb',
+        ing: 'being famous for',
         meaning: 'nổi tiếng về',
         example: 'My hometown is famous for its seafood.',
         variations: ['My hometown is well known for its seafood.', 'Many tourists come to my hometown for its seafood.'],
@@ -519,6 +557,7 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'local specialities',
+        kind: 'noun',
         meaning: 'đặc sản địa phương',
         example: 'You should try the local specialities when you visit.',
         variations: ['You should try the traditional food there.', 'The street food there is amazing.'],
@@ -527,6 +566,7 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'a close-knit community',
+        kind: 'noun',
         meaning: 'một cộng đồng gắn bó',
         example: 'People there live in a close-knit community.',
         variations: ['Everyone in my neighbourhood knows each other.', 'My neighbours are very friendly and helpful.'],
@@ -535,6 +575,7 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'job opportunities',
+        kind: 'noun',
         meaning: 'cơ hội việc làm',
         example: 'Big cities offer more job opportunities.',
         variations: ["It's easier to find a job in big cities.", 'Big cities have a wider range of jobs.'],
@@ -543,6 +584,7 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'the cost of living',
+        kind: 'noun',
         meaning: 'chi phí sinh hoạt',
         example: 'The cost of living in big cities is very high.',
         variations: ['Life in big cities is very expensive.', 'Rent in big cities is very high.'],
@@ -551,6 +593,7 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'a fast pace of life',
+        kind: 'noun',
         meaning: 'nhịp sống nhanh',
         example: 'Many young people enjoy the fast pace of life in the city.',
         variations: ['City life is busy and exciting.', 'Things move quickly in the city.'],
@@ -660,6 +703,8 @@ export const UNITS: Unit[] = [
     phrases: [
       {
         phrase: 'stay in shape',
+        kind: 'verb',
+        ing: 'staying in shape',
         meaning: 'giữ dáng, giữ cơ thể khoẻ mạnh',
         example: 'I go jogging three times a week to stay in shape.',
         variations: ['I go jogging to keep fit.', 'I go jogging to stay healthy.'],
@@ -668,6 +713,7 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'a balanced diet',
+        kind: 'noun',
         meaning: 'chế độ ăn uống cân bằng',
         example: 'Eating a balanced diet is the key to good health.',
         variations: ['Eating healthy food is the key to good health.', 'Eating plenty of vegetables keeps you healthy.'],
@@ -676,6 +722,8 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'get enough sleep',
+        kind: 'verb',
+        ing: 'getting enough sleep',
         meaning: 'ngủ đủ giấc',
         example: 'I try to get enough sleep every night.',
         variations: ['I try to sleep at least seven hours a night.', 'I try not to stay up late.'],
@@ -684,6 +732,7 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'a sedentary lifestyle',
+        kind: 'noun',
         meaning: 'lối sống ít vận động',
         example: 'Office workers often have a sedentary lifestyle.',
         variations: ['Office workers sit for most of the day.', "Office workers don't move around much."],
@@ -692,6 +741,8 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'lack motivation',
+        kind: 'verb',
+        ing: 'lacking motivation',
         meaning: 'thiếu động lực',
         example: 'Many people lack the motivation to exercise regularly.',
         variations: ['Many people find it hard to keep going.', 'Many people give up after a few weeks.'],
@@ -700,6 +751,8 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'make exercise a habit',
+        kind: 'verb',
+        ing: 'making exercise a habit',
         meaning: 'biến tập luyện thành thói quen',
         example: 'The best way is to make exercise a daily habit.',
         variations: ['The best way is to exercise at the same time every day.', 'The best way is to start small and keep going.'],
@@ -708,6 +761,8 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'raise awareness of',
+        kind: 'verb',
+        ing: 'raising awareness of',
         meaning: 'nâng cao nhận thức về',
         example: 'The government should raise awareness of healthy eating.',
         variations: ['The government should educate people about healthy eating.', 'The government should run campaigns about healthy eating.'],
@@ -818,6 +873,8 @@ export const UNITS: Unit[] = [
     phrases: [
       {
         phrase: 'cut down on',
+        kind: 'verb',
+        ing: 'cutting down on',
         meaning: 'cắt giảm',
         example: 'I try to cut down on plastic bags.',
         variations: ['I try to use fewer plastic bags.', 'I try to reduce my use of plastic bags.'],
@@ -826,6 +883,7 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'single-use plastic',
+        kind: 'noun',
         meaning: 'nhựa dùng một lần',
         example: 'Single-use plastic is a huge problem in Vietnam.',
         variations: ['Plastic bottles and bags are everywhere.', 'We throw away too much plastic.'],
@@ -834,6 +892,7 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'air pollution',
+        kind: 'noun',
         meaning: 'ô nhiễm không khí',
         example: 'Air pollution in Hanoi is getting worse.',
         variations: ['The air in Hanoi is getting dirtier.', 'Air quality in Hanoi is getting worse.'],
@@ -842,6 +901,7 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'public transport',
+        kind: 'noun',
         meaning: 'giao thông công cộng',
         example: 'Using public transport helps reduce pollution.',
         variations: ['Taking the bus helps reduce pollution.', 'Cycling instead of driving helps the environment.'],
@@ -850,6 +910,8 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'take responsibility for',
+        kind: 'verb',
+        ing: 'taking responsibility for',
         meaning: 'chịu trách nhiệm về',
         example: 'Everyone should take responsibility for their own waste.',
         variations: ['Everyone should be responsible for their own waste.', 'Everyone should do their part.'],
@@ -858,6 +920,7 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'strict regulations',
+        kind: 'noun',
         meaning: 'các quy định nghiêm ngặt',
         example: 'The government should introduce strict regulations on factories.',
         variations: ['The government should make stricter laws for factories.', 'The government should fine companies that pollute.'],
@@ -866,6 +929,8 @@ export const UNITS: Unit[] = [
       },
       {
         phrase: 'have a huge impact on',
+        kind: 'verb',
+        ing: 'having a huge impact on',
         meaning: 'có tác động lớn đến',
         example: 'Small daily habits can have a huge impact on the environment.',
         variations: ['Small daily habits can make a big difference.', 'Small daily habits can really help the environment.'],

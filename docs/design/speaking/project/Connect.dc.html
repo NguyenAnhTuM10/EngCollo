@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>C-05 · Nối ý</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&amp;family=Nunito:wght@500;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1A5FA6}a:hover{color:#0E2A47}
+.lbl{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:18px;line-height:24px;color:#0E2A47;margin:0}
+.sub{font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;line-height:18px;color:#4C6683;margin:2px 0 0}
+.ph{width:375px;height:812px;background:#F3F9FE;border-radius:36px;border:1px solid #C9DBEA;box-shadow:0 10px 28px rgba(31,111,184,.14);overflow:hidden;display:flex;flex-direction:column;box-sizing:border-box;font-family:'Nunito',sans-serif;color:#0E2A47}
+.hd{display:flex;align-items:center;gap:8px;padding:20px 16px 0}
+.x{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;background:none;color:#4C6683;padding:0;flex:none}
+.seg{flex:1;display:flex;gap:4px}
+.seg span{flex:1;height:8px;border-radius:999px;background:#D7E9F8}
+.seg .dn{background:#BFE3FB}
+.seg .cu{background:#1A5FA6}
+.body{flex:1;display:flex;flex-direction:column;gap:12px;padding:12px 16px 8px;overflow:hidden}
+.bar{padding:12px 16px 24px;display:flex;flex-direction:column;gap:8px}
+.cap{font-weight:900;font-size:12px;line-height:18px;letter-spacing:.8px;text-transform:uppercase;color:#4C6683;margin:0}
+.s{font-size:14px;line-height:20px;margin:0;color:#4C6683;font-weight:500}
+.t{font-size:16px;line-height:24px;margin:0;font-weight:500}
+.h{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:18px;line-height:24px;margin:0}
+.card{background:#FFFFFF;border:1px solid #DCEAF6;border-radius:24px;padding:12px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 4px 14px rgba(31,111,184,.12)}
+.num{flex:none;width:24px;height:24px;border-radius:999px;background:#E3F1FC;color:#17549A;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center}
+.ok{background:#E3F7EF;border-radius:6px;padding:0 3px;color:#0B3B2E}
+.chip{min-height:48px;border-radius:999px;border:1.5px solid #DCEAF6;background:#FFFFFF;color:#0E2A47;font-family:'Nunito',sans-serif;font-weight:800;font-size:15px;padding:0 14px;display:inline-flex;align-items:center}
+.chip.on{border-color:#1A5FA6;background:#E3F1FC;color:#0B3D73}
+.opt{min-height:56px;border-radius:20px;border:1.5px solid #DCEAF6;background:#FFFFFF;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 14px;text-align:left;font-family:'Nunito',sans-serif;color:#0E2A47;width:100%;box-sizing:border-box}
+.opt.on{border-color:#1A5FA6;background:#E3F1FC}
+.w{font-weight:900;font-size:16px;line-height:22px}
+.f{font-weight:700;font-size:14px;line-height:20px;color:#17549A}
+.note{background:#E7F2FC;border-radius:20px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start}
+.win{background:#E3F7EF;border-radius:24px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.btn{min-height:52px;border-radius:999px;border:1px solid #1A5FA6;background:#1A5FA6;color:#FFFFFF;font-family:'Nunito',sans-serif;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;box-shadow:0 6px 16px rgba(26,95,166,.28)}
+.btn2{min-height:48px;border-radius:999px;border:1px solid #DCEAF6;background:#FFFFFF;color:#1A5FA6;font-family:'Nunito',sans-serif;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;padding:0 14px}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:999px;background:#FFFFFF;border:1px solid #8EDDC4;color:#1E7A5C;font-family:'Nunito',sans-serif;font-weight:800;font-size:14px}
+.lock{background:#E7F2FC;border-radius:20px;padding:14px;color:#4C6683;font-size:14px;line-height:20px;font-weight:700;text-align:center}
+.ic{width:20px;height:20px;flex:none}
+</style>
+</helmet>
+<div style="width: 870px; height: 964px; box-sizing: border-box; padding: 40px; background: #DDE7F0; display: flex; gap: 40px; align-items: flex-start; font-family: 'Nunito', sans-serif; color: #0E2A47">
+
+<div style="display: flex; flex-direction: column; gap: 12px; width: 375px">
+<div style="height: 60px">
+<h2 class="lbl">C-05a · Bước 1: hai ý quan hệ thế nào?</h2>
+<p class="sub">Chọn khác app: chỉ nhắc nhẹ, vẫn giữ được cách của mình</p>
+</div>
+<div class="ph">
+<div class="hd">
+<button class="x" aria-label="Quay lại"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<div class="seg" role="img" aria-label="Bước 4 trên 6: Nối ý"><span class="dn"></span><span class="dn"></span><span class="dn"></span><span class="cu"></span><span></span><span></span></div>
+<button class="x" aria-label="Lưu và thoát"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+<div class="body">
+<p class="cap">Nối ý · câu bạn đã ráp</p>
+<div class="card" style="gap: 10px">
+<div style="display: flex; gap: 10px; align-items: flex-start"><span class="num">1</span><p class="t">I think big cities offer more <span class="ok">job opportunities</span>.</p></div>
+<div style="display: flex; gap: 10px; align-items: flex-start"><span class="num">2</span><p class="t"><span class="ok">The cost of living</span> there is very high.</p></div>
+</div>
+<h3 class="h">Hai ý này quan hệ thế nào?</h3>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button class="chip on">Vì… nên</button>
+<button class="chip">Trái ngược</button>
+<button class="chip">Thêm ý</button>
+</div>
+<div class="note" role="status">
+<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#1A5FA6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top: 2px"><path d="M9 18h6"></path><path d="M10 21h4"></path><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5.9 1.2.9 2V16h5.4v-.2c0-.8.3-1.5.9-2A6 6 0 0 0 12 3z"></path></svg>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<p class="t">App nghĩ hai ý này <b>trái ngược</b>: ý 1 là điểm tốt, ý 2 là điểm khó. Bạn vẫn có thể giữ cách của mình.</p>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button class="btn2">Đổi sang Trái ngược</button>
+<button class="btn2">Giữ Vì… nên</button>
+</div>
+</div>
+</div>
+<p class="cap">Bước 2 · Chọn cách nối</p>
+<div class="lock">Chọn quan hệ ở trên trước</div>
+</div>
+<div class="bar">
+<p class="s" style="text-align: center">Chọn sai không bị trừ gì</p>
+</div>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px; width: 375px">
+<div style="height: 60px">
+<h2 class="lbl">C-05b · Bước 2: cách nối có công thức, rồi ghép</h2>
+<p class="sub">Mỗi cách nối hiện cấu trúc đi kèm; câu ghép sửa được, nghe được</p>
+</div>
+<div class="ph">
+<div class="hd">
+<button class="x" aria-label="Quay lại"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<div class="seg" role="img" aria-label="Bước 4 trên 6: Nối ý"><span class="dn"></span><span class="dn"></span><span class="dn"></span><span class="cu"></span><span></span><span></span></div>
+<button class="x" aria-label="Lưu và thoát"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+<div class="body">
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<p class="cap" style="margin-right: 4px">Quan hệ</p>
+<button class="chip on" style="min-height: 40px">Trái ngược</button>
+</div>
+<p class="cap">Bước 2 · Chọn cách nối</p>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<button class="opt on"><span class="w">although</span><span class="f">Although + ý 1, ý 2.</span></button>
+<button class="opt"><span class="w">while</span><span class="f">While + ý 1, ý 2.</span></button>
+<button class="opt"><span class="w">however</span><span class="f">Ý 1. However, ý 2.</span></button>
+</div>
+<div class="win" role="status">
+<p class="cap" style="color: #1E7A5C">Câu bạn ghép</p>
+<p class="t" style="font-size: 17px; line-height: 26px">Although big cities offer more <span class="ok">job opportunities</span>, <span class="ok">the cost of living</span> there is very high.</p>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button class="pill"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"></path><path d="M16 9a4 4 0 0 1 0 6"></path></svg>Nghe</button>
+<button class="pill"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg>Sửa câu</button>
+</div>
+</div>
+</div>
+<div class="bar">
+<button class="btn">Sang phần nói</button>
+</div>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":870,"height":964}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

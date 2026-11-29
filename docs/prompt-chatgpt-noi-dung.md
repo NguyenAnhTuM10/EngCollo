@@ -256,6 +256,8 @@ KIỂU DỮ LIỆU (không được thêm hay bớt trường)
 ```ts
 type BankPhrase = {
   phrase: string;
+  kind: 'noun' | 'verb';  // cụm danh từ hay cụm động từ (xem luật `kind` bên dưới)
+  ing?: string;           // chỉ cụm động từ: cả cụm ở dạng V-ing
   meaning: string;
   example: string;
   variations: string[];   // đúng 2
@@ -308,6 +310,8 @@ Ngân hàng `phrases`: 7–8 cụm.
   - giữ nguyên các từ nhỏ (a, the, of, to, in, on, for…) và số ít/số nhiều của danh từ.
 - Động từ bất quy tắc ngoài danh sách (make, take, get, give, go, do, have, keep, catch, feel, spend, buy, pay, lose, meet, break, find, come, run, tell, say, hold, grow) thì không dùng ở quá khứ trong `example`.
 - `variations`: đúng 2 câu cùng ý nhưng không dùng cụm, bằng từ đơn giản hơn.
+- `kind`: `'noun'` khi cụm đứng được ở chỗ của một danh từ (a fast pace of life, job prospects, the cost of living); `'verb'` khi cụm bắt đầu bằng động từ, kể cả *be* (go hand in hand, put something into practice, be famous for).
+- `ing`: chỉ cụm `'verb'`: cả cụm ở dạng V-ing, giữ nguyên từ giữ chỗ (go hand in hand → going hand in hand; put something into practice → putting something into practice; be famous for → being famous for). Cụm `'noun'` không có trường này.
 - `triggers`: 5–10 từ hoặc cụm ngắn, CHỮ THƯỜNG, không dấu câu. Đó là những từ đơn giản mà một người học B1 hay nói khi muốn diễn đạt ý của cụm. Ví dụ cụm "the cost of living" có triggers ['expensive', 'cost', 'rent', 'price', 'prices', 'cheap']. Ghi cả số ít lẫn số nhiều nếu cần.
 - `blank`:
   - `word`: một từ của cụm, viết y như trong `example`, chỉ xuất hiện 1 lần trong câu.
@@ -390,6 +394,7 @@ VÍ DỤ ĐÚNG ĐỊNH DẠNG (chủ đề "Quê hương" đang có trong app, 
     phrases: [
       {
         phrase: 'a peaceful atmosphere',
+        kind: 'noun',
         meaning: 'bầu không khí yên bình',
         example: 'My hometown has a peaceful atmosphere.',
         variations: ['My hometown is quiet and relaxing.', 'Life in my hometown is slow and calm.'],
@@ -562,6 +567,31 @@ Làm lần lượt từng mục. Mục nào sai thì sửa rồi mới trả l�
 
 DANH SÁCH CỤM ĐÃ CÓ (không được dùng lại)
 <<DÁN DANH SÁCH CỤM HIỆN CÓ Ở ĐÂY: cả cụm Giao tiếp lẫn IELTS>>
+````
+
+## 3b. Prompt C: cụm × câu hỏi cho đường Chọn cụm (`uses.ts`)
+
+Người học chọn bất kỳ 1–3 cụm trong danh sách của câu hỏi, nên mỗi câu hỏi cần nội dung cho **từng cụm** của chủ đề (SPEAKING.md §2.7). Chạy prompt này một lần cho mỗi chủ đề, dán kết quả vào `src/data/uses.ts`. Test `tests/sentence.test.mjs` kiểm mọi tổ hợp.
+
+````text
+Bạn viết nội dung cho app EngCollo (luyện IELTS Speaking cho người Việt A2–B1). Xuất ĐÚNG một đoạn TypeScript, không giải thích.
+
+ĐẦU VÀO
+- Chủ đề: <<TÊN CHỦ ĐỀ>>
+- Các câu hỏi (mã bài + câu hỏi): <<VD: 'home-1': Where is your hometown, and what is it like?>>
+- Các cụm của chủ đề (cụm + kind): <<VD: a fast pace of life (noun); be famous for (verb)>>
+- Pattern Bank (id · công thức · mức · nhận gì): <<DÁN TỪ src/data/patterns.ts: id, formula, level, accepts>>
+
+KIỂU DỮ LIỆU
+type PhraseUse = { vi: string; role: 'plus' | 'minus' | 'cause' | 'effect' | 'fact'; patterns: string[]; hint: string };
+Xuất: { '<mã bài>': { '<cụm>': PhraseUse, … }, … } cho MỌI câu hỏi × MỌI cụm.
+
+LUẬT
+1. `vi`: một ý tiếng Việt ngắn (≤ 14 từ) nối cụm với ĐÚNG câu hỏi đó, như ý một người học thật sẽ nói. Không dịch nghĩa cụm.
+2. `role`: vai của ý đó trong câu trả lời: plus (điểm tốt), minus (điểm xấu, khó khăn), cause (nguyên nhân), effect (kết quả), fact (sự thật, mô tả). Trong mỗi câu hỏi cố gắng có ít nhất một plus và một minus, hoặc một cause và một effect, nếu ý hợp lý.
+3. `patterns`: 2–3 id trong Pattern Bank, khung đầu tiên PHẢI có mức easy. Chỉ chọn khung nhận được cụm: khung nhận 'noun' cho cụm noun; 'verb' hoặc 'ing' cho cụm verb; 'clause' hợp mọi cụm. Chọn khung mà câu đặt ra nghe tự nhiên với câu hỏi này (không chọn "I really enjoy job prospects").
+4. `hint`: một câu tiếng Anh nói, B1, ≤ 16 từ, theo khung ĐẦU TIÊN, chứa nguyên cụm (được chia động từ, thay từ giữ chỗ như something/my, thêm tối đa 2 từ nhỏ ở giữa) và chứa đủ phần cố định của khung (vd. "I think", "try to", "used to", "enjoy", "helps me", "important to me").
+5. Chính tả Anh-Anh, nháy thẳng, không emoji, TypeScript hợp lệ.
 ````
 
 ## 4. Danh sách cụm hiện có (để dán vào chỗ `<<DANH SÁCH CỤM ĐÃ CÓ>>`)

@@ -32,12 +32,12 @@ Vietnamese learners at listening/reading A2–B1 practise IELTS Speaking toward 
 - Lesson steps today (speaking plan G1–G4, merged into `main` 28/11/2026; one task per screen, skipped when they do not apply):
   - Q-01 (`mode`): card "Tự nói" with **Nói ngay** / **Ghi ý trước** ("Xem ý đã ghi" when notes exist), card "Chọn cụm";
   - Nói ngay: mode → question → result (K-01); Ghi ý trước: mode → ideas (N-01, notes auto-saved in `ideas`) → question → result; Part 2 always passes N-01 (cue points + optional 1-minute timer + the one notes box);
-  - chunks: mode → pick (C-01: listen per card, max 3, "Học nhanh N cụm") → recall (C-02 `quick-recall.tsx`: one card per phrase, pick the missing word from 3 whole words of other phrases via `quickRecall` in `drill.ts`, wrong = answer shown, no redo; "Dùng cụm này để nói ngay") → (ideas, Part 2) → question → result; the full 8-type drill is only Luyện kỹ cụm after K-01;
+  - chunks (thorough path since P2, 29/11/2026, SPEAKING.md §2.7): mode → pick (C-01: listen per card, max 3, "Học N cụm") → understand (C-02: `DrillRun` with `buildUnderstand`, the 4 receptive kinds per phrase, a miss comes back once; "Bỏ qua, nói luôn") → build (C-04 `src/components/build.tsx`: per phrase pick a pattern Dễ/Vừa/Khó from `src/data/uses.ts` + `patterns.ts`, build from tiles or type, basic check via `checkBuilt`, saved in `built`) → connect (C-05 `src/components/connect.tsx`, 2+ phrases: pick the relation, the app's guess from `role` is only a gentle note; pick a linking word with its formula; joined sentence editable, saved in `joined`) → (ideas, Part 2) → question → result; the full 8-type drill is still Luyện kỹ cụm after K-01;
   - the answer step is R-01 (`src/components/recording.tsx`): 72px mic (tap to start/stop, Space on web), timer, live transcript, "Gõ chữ thay" when there is no speech recognition; hint tray R-02 with 3 levels (Ý → Cụm từ → Khung câu, from `nextHint` in `src/lib/hints.ts` and each lesson's `guide`), "Cụm từ" opens level 2 directly; Gợi ý bobs once after 4 s of silence; Back closes the tray first and asks "Bỏ lượt đang ghi?" while recording; K-01 shows "Dùng N gợi ý" and phrases needed from the tray become "cụm vừa bí". Audio is not saved yet (N4);
   - a question already spoken opens on Q-02 (`spoken`): latest turn + history, Học thêm rows with their own counts, saved phrases, "Nói lượt mới"; the map button reads "Mở lại";
   - the turn is saved the moment K-01 shows (`recordTurn`); from K-01: Xong, Nói lại (goal from `suggestExtras`, back on K-01 with a comparison line, up to 3 turns), Luyện kỹ cụm (drill + builder, `finishDrill`), Bài mẫu sheet; tap a highlighted phrase → K-02 sheet → save to notebook.
   - Notebook + Leitner review cards.
-- **Decided 27/11/2026 (SPEAKING.md §2), G1–G4 done: a lesson is one speaking turn and is done on the result screen.** Speak now = 3 screens to the result, notes first 4, chunks 5. Everything after (say it again with a goal, full phrase drill incl. builder, sample from notes, shadowing, memorising) is "Học thêm": shown only after the turn, separate parts, each with saved progress. No model answers before speaking. Back never loses finished work. Do not add screens before the result without the owner's OK.
+- **Decided 27/11/2026 (SPEAKING.md §2), G1–G4 done: a lesson is one speaking turn and is done on the result screen.** Speak now = 3 screens to the result, notes first 4, chunks 5 (7 from 29/11/2026: the chunks path becomes a thorough path, understand → build a sentence on a pattern → connect two ideas → pick a support level → speak, SPEAKING.md §2.7; plan P1–P6 in §9). Everything after (say it again with a goal, full phrase drill incl. builder, sample from notes, shadowing, memorising) is "Học thêm": shown only after the turn, separate parts, each with saved progress. No model answers before speaking. Back never loses finished work. Do not add screens before the result without the owner's OK.
 - Drill ("Luyện cụm", SPEC 1e, research in `docs/nghien-cuu-luyen-collocation.md`):
   - meet → pick by meaning → match → listen → whole phrase in its sentence → partner word → tile sentence → own sentence;
   - a missed item comes back once at the end;
@@ -90,7 +90,7 @@ Vietnamese learners at listening/reading A2–B1 practise IELTS Speaking toward 
 
 ```bash
 npx expo start          # Expo Go on iPhone (same Wi-Fi), press w for web
-npm test                # 131 tests
+npm test                # 218 tests
 npm run typecheck
 npm run lint
 npm --prefix server run check   # backend typecheck + tests
@@ -99,15 +99,17 @@ npm --prefix server run dev     # backend on :8787 (needs server/.env with ANTHR
 
 Before saying a change is done: typecheck, lint and tests pass; for UI, check it on web at 375px (also emulate a dark-mode phone once: the app must stay light).
 
-## State (28/11/2026) and next steps
+## State (29/11/2026) and next steps
 
 Done and verified on web (all merged into `main`): learning features above; journey maps (IELTS mountain, conversation river) and the Giao tiếp tab with 12 lessons; light-only UI; collocation drill; rename to EngCollo; store config (`app.json`, `eas.json`); AI consent screen, privacy screen, in-app AI report; layered TypeScript backend with 14 tests; docs (architecture, store checklist, legal drafts). Speaking plan stage 1 (SPEAKING.md §9 G1–G4, 28/11/2026): short lesson done on K-01, Q-01 two ways in, N-01 notes, Q-02 spoken-question page, R-01 recording with the 3-level hint tray, C-01/C-02 quick recall; saved data at `STORE_VERSION` 3 (turns, extras, picked, ideas). Re-checked end to end on web at 375×812 and 360×640 on 28/11 (all three paths, Q-02, Học thêm, Back, v1 → v3 migration, dark-mode phone stays light).
+
+Done on 29/11/2026 (branch `claude/collocation-learning-flow-ux-44ad7f`, PR to `main`, verified on web at 375×812 and 360×640): the thorough chunks path SPEAKING.md §2.7 stages P1a–P3: Pattern Bank (`src/data/patterns.ts`, 25 patterns), phrase kind + -ing for the 44 bank phrases, phrase × question content for all 24 questions (`src/data/uses.ts`, 176 entries, a test walks every 1–3 phrase combination), `src/lib/sentence.ts`, C-02 Hiểu cụm, C-04 Ráp câu (`build.tsx`), C-05 Nối ý (`connect.tsx`); saved `built` and `joined` (new fields, no `STORE_VERSION` bump). On a separate branch `claude/silly-maxwell-074765` (own PR): T1 four learner-chosen themes (`STORE_VERSION` 4) and T2 gradient main button (reduced motion not checked). Designs for P4–P6 screens are being drawn on the canvas.
 
 Not verified yet: anything on a real phone (owner's iPhone, Android), so live recording and speech recognition (needs a development build), haptics, Android hardware Back, iOS swipe-back, the level bar, listen buttons' audio; real AI end to end (no Anthropic key yet); any EAS build; reduced-motion behaviour; scrolling smoothness of the journey maps on a real phone.
 
 Known small issues left from G1–G4 (fix after testing on a phone): stopping a recording sends it straight to correction with no step to fix recognition errors (R-01 contract; revisit on device); Nói lại opened from Q-02 always counts as attempt 2 and Luyện kỹ from Q-02 skips the builder; the old `SpeakButton` "Nghe" is 28px tall (< 48px); onboarding title has an emoji ("Chào bạn 👋").
 
-Speaking plan next (SPEAKING.md §9): N1 run on real phones + development build, N2 width-based layout, N3 screen gallery + size script, N4 recording file + player; then K1–K3, S1–S4, W1–W3, AI1–AI3. Also decided but not built: the 4 learner-chosen themes and the gradient main button (see "Look and motion").
+Speaking plan next (SPEAKING.md §9): P4 support level R-03 + tray with built/joined sentences, P5 K-01 for the chunks path (learned phrases, phrase levels, Luyện sâu), P6 Học thêm C-06/C-07/N-03; N1 run on real phones + development build, N2 width-based layout, N3 screen gallery + size script, N4 recording file + player; then K1–K3, S1–S4, W1–W3, AI1–AI3. The 4 learner-chosen themes and the gradient main button are built on `claude/silly-maxwell-074765` (not yet merged); press ripple, water drops and the press sound are still to do.
 
 Architecture plan for commercial release (15/11/2026, details in `docs/architecture.md` "Lộ trình để thương mại hoá"): stay offline-first; before the first release: turn on Sentry once there is an account (steps in `docs/store-checklist.md`), EAS Update channel with the first EAS build. Done (merged): saved-data versioning, anonymous `userId`, progress repository layer, `shared/` contract, stable lesson ids + `CONTENT_VERSION`, CI, Sentry wired (off). After launch: Supabase auth/sync, RevenueCat, remote content.
 
@@ -120,6 +122,16 @@ Next, roughly in order (one per session works best):
 6. Paid plan via In-App Purchase / Play Billing (needs a backend receipt check), then notifications.
 7. Content: more topics (target 16) and Part 2 cards; AI follow-up questions by voice (SPEC milestone 2b).
 8. Practice follow-ups: reuse drill exercises in the Review tab instead of self-rating; Vietnamese example translations and L1-contrast notes per bank phrase; let the AI return gap-fill data (`blank`) for phrases it draws from answers.
+
+## Pitfalls met (29/11/2026), do not repeat
+
+- A new worktree has no `node_modules`: typecheck still works (Node walks up to the main checkout) but Metro does not. Run `npm ci` in the worktree; a junction to the main `node_modules` makes Metro load another worktree's `src/app`.
+- Highlight a phrase with `highlightSegments` (`offline.ts`, finds the phrase span), not `highlight` (`drill.ts`, word by word: it also bolds "of" in "Because of the cost of living").
+- A phrase starting with "a/an" is often said with "the" ("the fast pace of life"); `phraseSpan` accepts it, keep it that way so gaps never read "the ____".
+- Sentences joined by the app from the learner's own ones can read clumsily ("Although X, because of Y, Z"); keep them editable and never present them as model answers.
+- Do not write UI text that promises a feature not built yet (e.g. "these sentences will be in the hint tray" before P4).
+- A session started from `main` lacks the work on this branch: tell it to read files with `git show refs/heads/<branch>:<path>`, not to merge.
+- On Windows the `coder` agent may write CRLF files; `.gitattributes` turns them into LF at commit, check `git diff --check`.
 
 ## Git
 

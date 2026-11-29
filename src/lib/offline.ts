@@ -92,8 +92,9 @@ function wordPattern(word: string): string {
 
 /** Words that phraseCore drops from the start of a phrase, with the forms a learner may say instead. */
 const LEADING_FORMS: Record<string, string[]> = {
-  a: ['a', 'an'],
-  an: ['a', 'an'],
+  // "the fast pace of life" is how learners (and example sentences) often say "a fast pace of life".
+  a: ['a', 'an', 'the'],
+  an: ['a', 'an', 'the'],
   the: ['the'],
   be: ['be', 'am', 'is', 'are', 'was', 'were', 'been', 'being'],
   have: ['have', 'has', 'had', 'having'],

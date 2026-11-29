@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>K-01 · Kết quả ở đường Chọn cụm</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&amp;family=Nunito:wght@500;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1A5FA6}a:hover{color:#0E2A47}
+.lbl{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:18px;line-height:24px;color:#0E2A47;margin:0}
+.sub{font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;line-height:18px;color:#4C6683;margin:2px 0 0}
+.ph{width:375px;height:812px;background:#F3F9FE;border-radius:36px;border:1px solid #C9DBEA;box-shadow:0 10px 28px rgba(31,111,184,.14);overflow:hidden;display:flex;flex-direction:column;position:relative;box-sizing:border-box;font-family:'Nunito',sans-serif;color:#0E2A47}
+.hd{display:flex;align-items:center;gap:8px;padding:16px 12px 0}
+.x{width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:0;background:none;color:#4C6683;padding:0;flex:none}
+.seg{flex:1;display:flex;gap:4px;margin-right:12px}
+.seg span{flex:1;height:8px;border-radius:999px;background:#BFE3FB}
+.seg .cu{background:#1A5FA6}
+.body{flex:1;display:flex;flex-direction:column;gap:8px;padding:8px 16px 8px;overflow:hidden;position:relative}
+.ft{border-top:1px solid #DCEAF6;padding:12px 16px 20px;display:flex;gap:8px;background:#F3F9FE}
+.cap{font-weight:900;font-size:12px;line-height:18px;letter-spacing:.8px;text-transform:uppercase;color:#4C6683;margin:0}
+.s{font-size:15px;line-height:20px;margin:0;color:#4C6683;font-weight:600}
+.t{font-size:16px;line-height:24px;margin:0;font-weight:500}
+.h{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:19px;line-height:24px;margin:0}
+.card{background:#FFFFFF;border:1px solid #DCEAF6;border-radius:24px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 4px 14px rgba(31,111,184,.12)}
+.card.soft{background:#E3F1FC;border-color:transparent;box-shadow:none}
+.win{background:#E3F7EF;border-radius:24px;padding:10px 14px;display:flex;flex-direction:column;gap:6px;color:#0B3B2E}
+.tag{align-self:flex-start;padding:2px 10px;border-radius:999px;background:#FFFFFF;color:#1E7A5C;font-weight:900;font-size:12px;line-height:18px;letter-spacing:.6px}
+.bar{height:8px;border-radius:999px;background:#FFFFFF;overflow:hidden;flex:1}
+.bar span{display:block;height:100%;border-radius:999px;background:#3FB58E}
+.grid{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:8px 12px}
+.k{display:block;font-weight:900;font-size:12px;line-height:16px;letter-spacing:.6px;text-transform:uppercase;color:#4C6683}
+.v{display:block;font-weight:800;font-size:16px;line-height:22px;color:#0E2A47}
+.vs{display:block;font-weight:600;font-size:14px;line-height:18px;color:#4C6683}
+.play{width:48px;height:48px;border-radius:999px;border:0;background:#E3F1FC;color:#1A5FA6;display:flex;align-items:center;justify-content:center;flex:none}
+.tabs{display:flex;gap:16px;border-bottom:1px solid #DCEAF6}
+.tab{border:0;background:none;padding:0 0 6px;font-family:'Nunito',sans-serif;font-weight:800;font-size:15px;color:#4C6683;min-height:44px;display:flex;align-items:flex-end}
+.tab.on{color:#0E2A47;box-shadow:inset 0 -3px 0 #1A5FA6}
+.hl{background:#E3F7EF;border-radius:6px;padding:0 3px;box-shadow:inset 0 -2px 0 #8EDDC4;font-weight:800}
+.spk{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 14px;border-radius:999px;background:#E7F2FC;color:#1A5FA6;font-family:'Nunito',sans-serif;font-weight:800;font-size:15px;border:0;flex:none}
+.btn{min-height:52px;border-radius:999px;border:1px solid #1A5FA6;background:#1A5FA6;color:#FFFFFF;font-family:'Nunito',sans-serif;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;box-shadow:0 6px 16px rgba(26,95,166,.28)}
+.btn2{min-height:52px;border-radius:999px;border:1px solid #DCEAF6;background:#FFFFFF;color:#1A5FA6;font-family:'Nunito',sans-serif;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px}
+.next{background:#E3F1FC;border-radius:24px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:12px;min-height:60px;padding:0 4px;border:0;background:none;font-family:'Nunito',sans-serif;color:#0E2A47;text-align:left;width:100%}
+.item+.item{border-top:1px solid #DCEAF6}
+.ib{width:40px;height:40px;border-radius:999px;background:#E3F1FC;color:#1A5FA6;display:flex;align-items:center;justify-content:center;flex:none}
+.it{display:block;font-weight:800;font-size:16px;line-height:22px}
+.is{display:block;font-weight:600;font-size:14px;line-height:18px;color:#4C6683}
+.scr{position:absolute;right:4px;width:4px;border-radius:999px;background:#C9DBEA}
+.ic{width:20px;height:20px;flex:none}
+</style>
+</helmet>
+<div style="width: 1285px; height: 964px; box-sizing: border-box; padding: 40px; background: #DDE7F0; display: flex; gap: 40px; align-items: flex-start; font-family: 'Nunito', sans-serif; color: #0E2A47">
+
+<div style="display: flex; flex-direction: column; gap: 12px; width: 375px">
+<div style="height: 60px">
+<h2 class="lbl">K-01a · Kết quả, đầu màn (E10 dòng 4, E11)</h2>
+<p class="sub">Không cuộn: dải đã lưu + cụm đã học, Bạn đã dùng, góp ý chính, Xong</p>
+</div>
+<div class="ph">
+<div class="hd">
+<button class="x" aria-label="Về bản đồ"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+<div class="seg" role="img" aria-label="Bước 7 trên 7: Kết quả"><span></span><span></span><span></span><span></span><span></span><span></span><span class="cu"></span></div>
+</div>
+<div class="body">
+<div class="win" role="status">
+<div style="display: flex; align-items: center; gap: 8px; color: #1E7A5C">
+<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg>
+<p class="t" style="flex: 1; font-weight: 800; color: #1E7A5C">Đã lưu lượt nói</p>
+<span class="tag">+20 XP</span>
+</div>
+<div style="height: 1px; background: #BFEBDC"></div>
+<p class="t" style="font-weight: 800">Bạn đã học xong 3 cụm</p>
+<p class="s" style="color: #1E5A47">job opportunities · the cost of living · a fast pace of life</p>
+<div style="display: flex; align-items: center; gap: 10px">
+<span class="s" style="color: #1E5A47; font-weight: 800; white-space: nowrap">Quê hương: 3/7 cụm</span>
+<div class="bar" role="img" aria-label="Đã học 3 trên 7 cụm"><span style="width: 43%"></span></div>
+</div>
+</div>
+<div class="card" style="gap: 8px">
+<p class="cap">Bạn đã dùng</p>
+<div class="grid">
+<div><span class="k">Cụm</span><span class="v">2/3 cụm</span></div>
+<div><span class="k">Ý nối</span><span class="v">1 ý nối: although</span></div>
+<div><span class="k">Khung</span><span class="v">I think… · I find…</span></div>
+<div><span class="k">Mức hỗ trợ</span><span class="v">Chỉ từ khoá</span></div>
+</div>
+</div>
+<div class="card" style="flex-direction: row; align-items: center; gap: 10px; padding: 8px 12px">
+<button class="play" aria-label="Phát bản ghi của bạn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"></path></svg></button>
+<div style="flex: 1; min-width: 0">
+<p class="cap">Bạn đã nói · 0:31</p>
+<p class="s" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #0E2A47; font-weight: 500">I think big cities offer more job opportunity. Although…</p>
+</div>
+</div>
+<div class="card" style="gap: 6px; padding: 2px 14px 10px">
+<div class="tabs" role="tablist">
+<button class="tab on" role="tab" aria-selected="true">Bản tự nhiên</button>
+<button class="tab" role="tab" aria-selected="false">Bản nâng cấp · 6.0</button>
+</div>
+<p class="t">I think big cities offer more <span class="hl">job opportunities</span>. Although they offer more jobs, <span class="hl">the cost of living</span> there is very high.</p>
+<div style="display: flex; justify-content: flex-end"><button class="spk"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16v-4a8 8 0 0 1 16 0v4"></path><rect x="3" y="14" width="4" height="7" rx="1.5"></rect><rect x="17" y="14" width="4" height="7" rx="1.5"></rect></svg>Shadowing bản này</button></div>
+</div>
+<div class="card soft" style="gap: 2px; padding: 10px 14px">
+<p class="t">Bạn nối hai ý bằng <b>although</b> rất rõ.</p>
+<p class="t"><b>Thử:</b> more job opportunity → more <b>job opportunities</b></p>
+<a href="#" style="font-size: 15px; line-height: 22px; font-weight: 800; text-decoration: none">Xem góp ý thứ hai ›</a>
+</div>
+<span class="scr" style="top: 8px; height: 220px" aria-hidden="true"></span>
+</div>
+<div class="ft">
+<button class="btn2" style="flex: 1.25"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l3 3-3 3"></path><path d="M4 12V9a3 3 0 0 1 3-3h13"></path><path d="M7 21l-3-3 3-3"></path><path d="M20 12v3a3 3 0 0 1-3 3H4"></path></svg>Nói lại, ít gợi ý hơn</button>
+<button class="btn" style="flex: 1">Xong</button>
+</div>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px; width: 375px">
+<div style="height: 60px">
+<h2 class="lbl">K-01b · Cuộn xuống: Tiếp theo + Học thêm</h2>
+<p class="sub">Thiếu 1 cụm khi nói → Tiếp theo là Luyện sâu cụm đó (E10). Một việc, có lý do</p>
+</div>
+<div class="ph">
+<div class="hd">
+<button class="x" aria-label="Về bản đồ"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+<div class="seg" role="img" aria-label="Bước 7 trên 7: Kết quả"><span></span><span></span><span></span><span></span><span></span><span></span><span class="cu"></span></div>
+</div>
+<div class="body" style="gap: 12px">
+<div class="card soft" style="gap: 2px; padding: 10px 14px">
+<p class="t">Bạn nối hai ý bằng <b>although</b> rất rõ.</p>
+<p class="t"><b>Thử:</b> more job opportunity → more <b>job opportunities</b></p>
+<a href="#" style="font-size: 15px; line-height: 22px; font-weight: 800; text-decoration: none">Xem góp ý thứ hai ›</a>
+</div>
+<div class="next">
+<p class="cap" style="color: #17549A">Tiếp theo</p>
+<p class="h">Luyện sâu: a fast pace of life</p>
+<p class="s">Bạn đã ráp câu với cụm này nhưng chưa nói ra trong lượt vừa rồi.</p>
+<button class="btn2" style="align-self: flex-start; min-height: 48px; font-size: 16px">Học tiếp<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+<p class="cap">Học thêm</p>
+<div class="card" style="gap: 0; padding: 2px 12px">
+<button class="item"><span class="ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"></rect><rect x="13" y="13" width="8" height="8" rx="2"></rect></svg></span><span style="flex: 1"><span class="it">Luyện sâu cụm</span><span class="is">Cụm còn thiếu: a fast pace of life</span></span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#4C6683" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+<button class="item"><span class="ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"></path><path d="M4 12h9"></path><path d="M4 18h6"></path><path d="M18 14v7"></path><path d="M14.5 17.5h7"></path></svg></span><span style="flex: 1"><span class="it">Mở rộng câu</span><span class="is">Thêm lý do, rồi thêm đối lập</span></span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#4C6683" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+<button class="item"><span class="ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5h7a3 3 0 0 1 3 3v11"></path><path d="M20 19V5h-6"></path></svg></span><span style="flex: 1"><span class="it">Bài mẫu từ cụm đã chọn</span><span class="is">Trả lời → Lý do → Ví dụ</span></span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#4C6683" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+<button class="item"><span class="ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4"></path><path d="M3 8h14"></path><path d="M17 20l4-4-4-4"></path><path d="M21 16H7"></path></svg></span><span style="flex: 1"><span class="it">Đổi khung</span><span class="is">job opportunities: thử khung khác</span></span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#4C6683" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+<a href="#" style="font-size: 15px; line-height: 22px; font-weight: 800; text-decoration: none; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 6px; color: #4C6683"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h11l-1.5 4L16 12H5"></path></svg>Báo cáo câu trả lời của AI</a>
+<span class="scr" style="top: 300px; height: 220px" aria-hidden="true"></span>
+</div>
+<div class="ft">
+<button class="btn2" style="flex: 1.25"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l3 3-3 3"></path><path d="M4 12V9a3 3 0 0 1 3-3h13"></path><path d="M7 21l-3-3 3-3"></path><path d="M20 12v3a3 3 0 0 1-3 3H4"></path></svg>Nói lại, ít gợi ý hơn</button>
+<button class="btn" style="flex: 1">Xong</button>
+</div>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px; width: 375px">
+<div style="height: 60px">
+<h2 class="lbl">K-01c · Đã nói đủ 3/3 cụm, chủ đề còn cụm chưa học</h2>
+<p class="sub">Tiếp theo đề xuất Học cụm khác (E11); Học tiếp mở C-01 của câu này</p>
+</div>
+<div class="ph">
+<div class="hd">
+<button class="x" aria-label="Về bản đồ"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+<div class="seg" role="img" aria-label="Bước 7 trên 7: Kết quả"><span></span><span></span><span></span><span></span><span></span><span></span><span class="cu"></span></div>
+</div>
+<div class="body" style="gap: 12px">
+<div class="card" style="gap: 8px">
+<p class="cap">Bạn đã dùng</p>
+<div class="grid">
+<div><span class="k">Cụm</span><span class="v">3/3 cụm</span></div>
+<div><span class="k">Ý nối</span><span class="v">1 ý nối: although</span></div>
+<div><span class="k">Khung</span><span class="v">I think… · I find…</span></div>
+<div><span class="k">Mức hỗ trợ</span><span class="v">Chỉ từ khoá</span></div>
+</div>
+</div>
+<div class="card soft" style="gap: 2px; padding: 10px 14px">
+<p class="t">Bạn nói ra đủ cả 3 cụm, rất chắc.</p>
+<p class="t"><b>Thử:</b> more job opportunity → more <b>job opportunities</b></p>
+<a href="#" style="font-size: 15px; line-height: 22px; font-weight: 800; text-decoration: none">Xem góp ý thứ hai ›</a>
+</div>
+<div class="next">
+<p class="cap" style="color: #17549A">Tiếp theo</p>
+<p class="h">Học cụm khác · còn 4 cụm</p>
+<p class="s">Quê hương còn a peaceful atmosphere, a close-knit community, local specialities, be famous for.</p>
+<button class="btn2" style="align-self: flex-start; min-height: 48px; font-size: 16px">Học tiếp<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+<p class="cap">Học thêm</p>
+<div class="card" style="gap: 0; padding: 2px 12px">
+<button class="item"><span class="ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"></rect><rect x="13" y="13" width="8" height="8" rx="2"></rect></svg></span><span style="flex: 1"><span class="it">Luyện sâu cụm</span><span class="is">Nối, điền, xếp câu, tự viết</span></span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#4C6683" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+<button class="item"><span class="ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"></path><path d="M4 12h9"></path><path d="M4 18h6"></path><path d="M18 14v7"></path><path d="M14.5 17.5h7"></path></svg></span><span style="flex: 1"><span class="it">Mở rộng câu</span><span class="is">Thêm lý do, rồi thêm đối lập</span></span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#4C6683" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+<button class="item"><span class="ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5h7a3 3 0 0 1 3 3v11"></path><path d="M20 19V5h-6"></path></svg></span><span style="flex: 1"><span class="it">Bài mẫu từ cụm đã chọn</span><span class="is">Trả lời → Lý do → Ví dụ</span></span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#4C6683" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+<span class="scr" style="top: 300px; height: 220px" aria-hidden="true"></span>
+</div>
+<div class="ft">
+<button class="btn2" style="flex: 1.25"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l3 3-3 3"></path><path d="M4 12V9a3 3 0 0 1 3-3h13"></path><path d="M7 21l-3-3 3-3"></path><path d="M20 12v3a3 3 0 0 1-3 3H4"></path></svg>Nói lại, ít gợi ý hơn</button>
+<button class="btn" style="flex: 1">Xong</button>
+</div>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1285,"height":964}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

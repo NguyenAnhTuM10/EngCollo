@@ -155,3 +155,24 @@ test('questionSummary after turns, a drill, a saved phrase and ideas', () => {
 test('a new install starts on the default theme (Biển sâu)', () => {
   assert.equal(newProgress('id').theme, 'bien-sau');
 });
+
+test('saveBuilt keeps one sentence per phrase of a question; building again replaces it', async () => {
+  const { saveBuilt } = await import('../src/lib/progress.ts');
+  let p = { built: {} };
+  p = saveBuilt(p, 'home-3', 'job opportunities', { patternId: 'op-think', sentence: 'I think big cities offer more job opportunities.' });
+  p = saveBuilt(p, 'home-3', 'a fast pace of life', { patternId: 'hab-used', sentence: "I'm not used to a fast pace of life." });
+  p = saveBuilt(p, 'home-3', 'a fast pace of life', { patternId: 'op-find', sentence: 'I find the fast pace of life quite tiring.' });
+  assert.deepEqual(Object.keys(p.built['home-3']), ['job opportunities', 'a fast pace of life']);
+  assert.equal(p.built['home-3']['a fast pace of life'].patternId, 'op-find');
+});
+
+test('saveJoined keeps one joined sentence per question; saving again replaces it', async () => {
+  const { saveJoined } = await import('../src/lib/progress.ts');
+  let p = { joined: {} };
+  const j = (connector, sentence) => ({ phrases: ['job opportunities', 'the cost of living'], relation: 'contrast', connector, sentence });
+  p = { ...p, ...saveJoined(p, 'home-3', j('although', 'Although a, b.')) };
+  p = { ...p, ...saveJoined(p, 'edu-1', j('while', 'While a, b.')) };
+  p = { ...p, ...saveJoined(p, 'home-3', j('however', 'a. However, b.')) };
+  assert.deepEqual(Object.keys(p.joined), ['home-3', 'edu-1']);
+  assert.equal(p.joined['home-3'].connector, 'however');
+});
