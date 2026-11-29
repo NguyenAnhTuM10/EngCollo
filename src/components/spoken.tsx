@@ -64,7 +64,7 @@ export function SpokenBody({
           line={`${retries > 0 ? `Đã nói lại ${retries} lần` : 'Chưa nói lại'} · ${retryGoal}`}
           onPress={onRetry}
         />
-        <ExtraRow icon="puzzle" title="Luyện kỹ cụm" line={drills > 0 ? `Đã luyện ${drills} lần` : 'Chưa luyện'} onPress={onPractice} />
+        <ExtraRow icon="puzzle" title={latest?.mode === 'chunks' ? 'Luyện sâu cụm' : 'Luyện kỹ cụm'} line={drills > 0 ? `Đã luyện ${drills} lần` : 'Chưa luyện'} onPress={onPractice} />
         <ExtraRow icon="book-open-variant" title="Bài mẫu chủ đề" line="Bài mẫu dễ và nâng cao" onPress={onSample} />
       </View>
 

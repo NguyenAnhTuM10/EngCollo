@@ -40,7 +40,7 @@ export function DrillRun({
 }: {
   items: DrillItem[];
   pool: DrillItem[];
-  /** Which exercises: the full 8-type run (default) or `buildUnderstand` for C-02 on the chunks path. */
+  /** Which exercises: the full run by default, or the chunks path's C-02 / C-03 subset. */
   build?: (items: DrillItem[], pool: DrillItem[]) => Exercise[];
   /** Conversation lessons: the last exercise answers what someone says, instead of a free sentence. */
   scene?: { vi: string; line: string };

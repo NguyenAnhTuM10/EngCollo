@@ -165,6 +165,12 @@ export function supportDefault(levels: readonly number[]): SupportLevel {
   return levels.length > 0 && levels.every((l) => l >= 3) ? 'free' : 'keywords';
 }
 
+export function supportForPhrases(chosen: readonly string[], levels: Readonly<Record<string, number>>): SupportLevel {
+  return supportDefault(chosen.map((phrase) => levels[phrase] ?? 1));
+}
+
+export const lowerSupport = (level: SupportLevel): SupportLevel => level === 'full' ? 'keywords' : 'free';
+
 /**
  * One line per built sentence for "Chỉ từ khoá": the phrase and the head of its pattern, or the
  * linking word for the phrase that opens the joined sentence.

@@ -80,7 +80,12 @@ export const useStore = create<State & Actions>()(
       setWeeklyGoal: (weeklyGoal) => set({ weeklyGoal }),
       addXp: (amount) => set((s) => ({ xp: s.xp + amount })),
       completeTalk: (lessonId, phrases) => set((s) => progress.completeTalk(s, lessonId, phrases, dayKey())),
-      recordTurn: (lesson, turn, chosen) => set((s) => progress.recordTurn(s, lesson, turn, chosen, dayKey())),
+      recordTurn: (lesson, turn, chosen) => set((s) => ({
+        ...progress.recordTurn(s, lesson, turn, chosen, dayKey()),
+        ...(turn.mode === 'chunks'
+          ? progress.recordChunkTurn(s, lesson.lessonId, chosen.map((item) => item.phrase), turn.transcript)
+          : {}),
+      })),
       savePhrase: (lessonId, phrase) => set((s) => progress.savePhrase(s, lessonId, phrase, dayKey())),
       finishDrill: (lessonId, pattern) => set((s) => progress.finishDrill(s, lessonId, pattern, dayKey())),
       pickPhrases: (lessonId, phrases) => set((s) => progress.pickPhrases(s, lessonId, phrases)),

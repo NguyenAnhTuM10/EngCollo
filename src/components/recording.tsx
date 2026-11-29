@@ -17,7 +17,7 @@ import { nextHint, shouldNudge, type Hint, type HintLevel, type HintPhrase } fro
 import type { Level } from '@/lib/logic';
 import { Durations, feel } from '@/lib/motion';
 import { usesPhrase } from '@/lib/offline';
-import { fullSentenceFor, lineSaid, SUPPORT_LABEL, supportDefault, supportLines, type SupportLevel } from '@/lib/sentence';
+import { fullSentenceFor, lineSaid, SUPPORT_LABEL, supportLines, type SupportLevel } from '@/lib/sentence';
 import type { BuiltSentence, JoinedSentence, Lesson, PhraseUse, Unit } from '@/lib/types';
 import { dictationAvailable, SILENCE_ERROR, useDictation } from '@/lib/voice';
 import { LIMITS } from '@shared/api';
@@ -60,6 +60,8 @@ export function RecordingScreen({
   level,
   chosen,
   chunks,
+  initialSupport = 'keywords',
+  heading,
   uses = {},
   built = {},
   joined,
@@ -77,6 +79,8 @@ export function RecordingScreen({
   /** Phrases picked in chunks mode ([] in freestyle). */
   chosen: string[];
   chunks: boolean;
+  initialSupport?: SupportLevel;
+  heading?: ReactNode;
   uses?: Record<string, PhraseUse>;
   built?: Record<string, BuiltSentence>;
   joined?: JoinedSentence | null;
@@ -90,7 +94,7 @@ export function RecordingScreen({
   onGuard: (guard: RecordingGuard | null) => void;
 }) {
   const theme = useTheme();
-  const [support, setSupport] = useState(() => supportDefault(chosen.map(() => 1)));
+  const [support, setSupport] = useState(initialSupport);
   const lines = supportLines({ level: support, chosen, uses, built, joined });
   const missing = chosen.filter(phrase => !usesPhrase(value, phrase));
   const nextPhrase = missing[0] ?? chosen[0];
@@ -377,6 +381,7 @@ export function RecordingScreen({
       <View style={[styles.body, chunks && styles.compact]}>
         {chunks ? (
           <ScrollView style={styles.supportScroll} contentContainerStyle={styles.compact} keyboardShouldPersistTaps="handled">
+            {heading}
             {question}
             <View accessibilityRole="radiogroup" accessibilityLabel="Mức hỗ trợ" style={styles.chips}>
               {(['full', 'keywords', 'free'] as const).map(option => (

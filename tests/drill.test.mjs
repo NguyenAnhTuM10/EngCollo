@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { UNITS } from '../src/data/lessons.ts';
 import {
   buildDrill,
+  buildDeepDrill,
   checkOwnSentence,
   CONNECTOR_CHOICES,
   drillItems,
@@ -23,6 +24,17 @@ const edu = UNITS.find((u) => u.id === 'education');
 const pool = edu.phrases.map(toDrillItem);
 const item = (name) => pool.find((p) => p.phrase === name);
 const kinds = (run) => run.map((e) => e.kind);
+
+test('C-03 Luyện sâu uses only productive kinds and a miss returns once at the end', () => {
+  const run = buildDeepDrill([item('learn from mistakes'), item('a solid foundation')], pool);
+  assert.deepEqual([...new Set(kinds(run))], ['match', 'gap', 'order', 'write']);
+  const missed = run.findIndex((e) => e.kind === 'order');
+  const retried = withRetry(run, missed);
+  assert.equal(retried.length, run.length + 1);
+  assert.equal(retried.at(-1).kind, 'order');
+  assert.equal(retried.at(-1).again, true);
+  assert.deepEqual(withRetry(retried, retried.length - 1), retried);
+});
 
 test('one phrase: meet → recognise → hear → whole phrase in context → partner word → build → write', () => {
   const run = buildDrill([item('learn from mistakes')], pool);

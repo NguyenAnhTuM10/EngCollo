@@ -29,13 +29,14 @@ import { findLesson } from '@/data/lessons';
 import { usesFor } from '@/data/uses';
 import { requestTurn } from '@/services/feedback';
 import { feel } from '@/lib/motion';
-import { buildUnderstand, CONNECTOR_CHOICES, drillItems, toDrillItem } from '@/lib/drill';
+import { chunkTurnSummary, type ChunkTurnSummary } from '@/lib/chunks-result';
+import { buildDeepDrill, buildUnderstand, CONNECTOR_CHOICES, drillItems, toDrillItem } from '@/lib/drill';
 import { compareTurns, suggestExtras } from '@/lib/extras';
 import { hintedPhrasesUsed } from '@/lib/hints';
 import { dayKey, nextStepBand, XP_LESSON_BONUS, XP_PER_STEP } from '@/lib/logic';
 import { connectorHint } from '@/lib/offline';
 import { questionSummary } from '@/lib/progress';
-import { buildQueue, connectPair } from '@/lib/sentence';
+import { buildQueue, connectPair, lowerSupport, supportForPhrases, type SupportLevel } from '@/lib/sentence';
 import { useStore } from '@/lib/store';
 import type { AnswerFeedback, BankPhrase, Collocation, Correction, Lesson, LessonMode, Turn, Unit } from '@/lib/types';
 
@@ -81,6 +82,7 @@ type Shown = {
   /** Hints the learner opened while recording this turn, and the ones they only said after seeing them. */
   hintsUsed: number;
   hintPhrases: string[];
+  chunks?: ChunkTurnSummary;
 };
 
 function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
@@ -115,9 +117,13 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
   const saveIdeas = useStore((s) => s.saveIdeas);
   const built = useStore((s) => s.built[lesson.id]);
   const joined = useStore((s) => s.joined[lesson.id]);
+  const phraseLevels = useStore((s) => s.phraseLevels);
   const saveBuilt = useStore((s) => s.saveBuilt);
   const saveJoined = useStore((s) => s.saveJoined);
   const uses = usesFor(lesson.id);
+  const queue = buildQueue(chosen, uses, phraseLevels);
+  const builtThisTurn = useRef(new Set<string>());
+  const requestId = useRef(0);
   const [answer, setAnswer] = useState('');
   const [feedback, setFeedback] = useState<AnswerFeedback | null>(null);
   const [last, setLast] = useState<Shown | null>(null);
@@ -125,10 +131,15 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
   const [combined, setCombined] = useState('');
   const [combineFb, setCombineFb] = useState<Correction | null>(null);
   const [recall, setRecall] = useState('');
+  const [retrySupport, setRetrySupport] = useState<SupportLevel>('keywords');
+  const [practiceFirst, setPracticeFirst] = useState<string>();
   // Turns spoken so far: 1 after the first answer, at most 3 with "Nói lại" (4/3/2 studies on repeating).
   const [attempt, setAttempt] = useState(0);
 
-  useEffect(() => () => void Speech.stop(), []);
+  useEffect(() => () => {
+    requestId.current += 1;
+    void Speech.stop();
+  }, []);
 
   const nextBand = nextStepBand(level, targetBand);
   const common = { lessonId: lesson.id, level, targetBand, nextBand };
@@ -147,14 +158,18 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
     .map((name) => unit.phrases.find((p) => p.phrase === name))
     .filter((p): p is BankPhrase => Boolean(p))
     .map(asPicked);
-  const practised: Collocation[] =
-    origin === 'spoken' ? (summary.saved.length > 0 ? summary.saved : focusItems) : mode === 'chunks' ? chosenItems.map(asPicked) : known;
+  const deepPractice = origin === 'spoken' ? summary.latest?.mode === 'chunks' : mode === 'chunks';
+  const savedPractice = summary.saved.length > 0 ? summary.saved : focusItems;
+  const practiceItems = deepPractice && chosenItems.length > 0 ? chosenItems.map(asPicked)
+    : origin === 'spoken' ? savedPractice : known;
+  const first = practiceItems.find((item) => item.phrase === practiceFirst);
+  const practised = first ? [first, ...practiceItems.filter((item) => item !== first)] : practiceItems;
 
   const applies = (s: Step): boolean => {
     // N-01 is always there in Part 2 (cue card + preparation); otherwise only when the learner asked to write ideas first.
     if (s === 'ideas') return lesson.part === 2 || (mode === 'free' && freePath === 'notes');
     if (s === 'understand') return mode === 'chunks';
-    if (s === 'build') return mode === 'chunks' && buildQueue(chosen, uses).length > 0;
+    if (s === 'build') return mode === 'chunks' && queue.length > 0;
     if (s === 'connect') return mode === 'chunks' && connectPair(chosen, uses, built ?? {}) !== null;
     return true;
   };
@@ -173,6 +188,8 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
 
   /** One step back: Học thêm → result; otherwise the previous step of the path, never inside the drill. */
   const goBack = () => {
+    requestId.current += 1;
+    setBusy(false);
     setError(null);
     if (isExtra(step)) return setStep(origin === 'spoken' ? 'spoken' : 'result');
     const prev = dotSteps[dotSteps.indexOf(step) - 1];
@@ -181,7 +198,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
   // The recording screen can hold Back and ✕ (open hint tray, take in progress): it registers a guard here.
   const guard = useRef<RecordingGuard | null>(null);
   const back = () => {
-    if (step === 'question' && guard.current?.('back', goBack)) return;
+    if ((step === 'question' || step === 'retry') && guard.current?.('back', goBack)) return;
     goBack();
   };
   // Android Back, the browser Back and the iOS swipe do the same as ‹; on mode and result they leave.
@@ -189,24 +206,28 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
   /** ✕ = save and exit. Nothing is lost: the turn was saved when the result appeared. */
   const exit = () => {
     const leave = () => {
+      requestId.current += 1;
       disablePrevention();
       router.back();
     };
-    if (step === 'question' && guard.current?.('exit', leave)) return;
+    if ((step === 'question' || step === 'retry') && guard.current?.('exit', leave)) return;
     leave();
   };
 
   /** Runs an AI turn, keeping the learner on the same screen with a friendly message if it fails. */
-  const run = async (work: () => Promise<void>) => {
+  const run = async (work: (isCurrent: () => boolean) => Promise<void>) => {
+    const id = ++requestId.current;
+    const isCurrent = () => requestId.current === id;
     setBusy(true);
     setError(null);
     try {
-      await work();
+      await work(isCurrent);
     } catch (e) {
+      if (!isCurrent()) return;
       console.warn(e);
       setError('Có lỗi xảy ra. Bạn thử lại nhé.');
     } finally {
-      setBusy(false);
+      if (isCurrent()) setBusy(false);
     }
   };
 
@@ -231,7 +252,9 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
   };
 
   // ---- Combine step: two practised phrases joined with a linking word the learner picks ----
-  const pair = allPhrases().slice(0, 2);
+  const pair = (deepPractice && isExtra(step)
+    ? [...practised, ...focusItems.filter((item) => !practised.some((c) => c.phrase === item.phrase))]
+    : allPhrases()).slice(0, 2);
   const fromPhrases = pair.length === 2;
   const builder = fromPhrases
     ? { a: pair[0].example, b: pair[1].example, connector: CONNECTOR_CHOICES[level][0], hint: '' }
@@ -240,6 +263,27 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
     ? [...new Set([...(fromPhrases ? [] : [builder.connector]), ...CONNECTOR_CHOICES[level]])].slice(0, 4)
     : [];
   const link = connector && connectorChoices.includes(connector) ? connector : (builder?.connector ?? 'and');
+
+  const chunkSummaryFor = (
+    turn: Turn,
+    phrases: string[],
+    learnedBefore: string[],
+    rebuilt: string[] = [],
+  ): ChunkTurnSummary => {
+    const saved = useStore.getState();
+    return chunkTurnSummary({
+      chosen: phrases,
+      transcript: turn.transcript,
+      support: turn.support ?? supportForPhrases(phrases, phraseLevels),
+      built: saved.built[lesson.id] ?? {},
+      joined: saved.joined[lesson.id],
+      unitPhrases: unit.phrases.map((p) => p.phrase),
+      learnedBefore,
+      learned: saved.learned,
+      builtThisTurn: rebuilt,
+      canRetry: turn.attempt < 3,
+    });
+  };
 
   /** The turn is saved the moment the result appears, before anything is tapped (SPEAKING.md §2.1). */
   const saveTurn = (n: number, transcript: string, correction: Correction, chosenNow: Collocation[], goal?: string, hints?: HintLog) => {
@@ -258,7 +302,12 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
       ...(goal ? { goal } : {}),
       ...(mode === 'chunks' && hints?.support ? { support: hints.support } : {}),
     };
+    const learnedBefore = useStore.getState().learned;
     recordTurn({ lessonId: lesson.id, question: lesson.question, targetBand, nextBand }, turn, chosenNow);
+    const chunks = mode === 'chunks'
+      ? chunkSummaryFor(turn, chosenNow.map((item) => item.phrase), learnedBefore, [...builtThisTurn.current])
+      : undefined;
+    builtThisTurn.current.clear();
     setAttempt(n);
     const compare =
       n > 1 && last
@@ -278,6 +327,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
       compare,
       hintsUsed,
       hintPhrases: hints ? hintedPhrasesUsed(hints.phrases, transcript) : [],
+      chunks,
     });
     feel('success');
   };
@@ -296,7 +346,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
       : null;
 
   const submitAnswer = (spoken?: string, hints?: HintLog) =>
-    run(async () => {
+    run(async (isCurrent) => {
       const text = (spoken ?? answer).trim();
       const fb = await requestTurn({
         ...common,
@@ -307,29 +357,57 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
         ...(lesson.bullets ? { bullets: lesson.bullets } : {}),
         ...(mode === 'chunks' ? { chosenPhrases: chosen } : {}),
       });
+      if (!isCurrent()) return;
       setFeedback(fb);
       saveTurn(1, text, fb, chosenItems.map(asPicked), undefined, hints);
       go('result', 0);
     });
 
   const submitCombine = () =>
-    run(async () => {
+    run(async (isCurrent) => {
       if (!builder) return;
-      setCombineFb(await requestTurn({ ...common, kind: 'combine', a: builder.a, b: builder.b, connector: link, attempt: combined.trim() }));
+      const fb = await requestTurn({ ...common, kind: 'combine', a: builder.a, b: builder.b, connector: link, attempt: combined.trim() });
+      if (!isCurrent()) return;
+      setCombineFb(fb);
       go('builderFeedback');
     });
 
-  const submitRetry = () =>
-    run(async () => {
+  const submitRetry = (spoken?: string, hints?: HintLog) =>
+    run(async (isCurrent) => {
       const phrases = allPhrases()
         .map((c) => c.phrase)
         .slice(0, 6);
-      const text = recall.trim();
+      const text = (spoken ?? recall).trim();
       const fb = await requestTurn({ ...common, kind: 'recall', question: lesson.question, attempt: text, phrases });
-      saveTurn(attempt + 1, text, fb, [], extras?.retryGoal);
+      if (!isCurrent()) return;
+      saveTurn(attempt + 1, text, fb, chosenItems.map(asPicked), extras?.retryGoal, hints);
       setOrigin('result');
       go('result', 0);
     });
+
+  const startRetry = (support?: SupportLevel) => {
+    setRecall('');
+    if (support) setRetrySupport(support);
+    setOrigin('result');
+    go('retry', 0);
+  };
+
+  const startPractice = (from: 'result' | 'spoken', phrase?: string) => {
+    setOrigin(from);
+    setPracticeFirst(phrase);
+    if ((from === 'spoken' ? summary.latest?.mode : mode) === 'chunks') {
+      setConnector(null);
+      setCombined('');
+      setCombineFb(null);
+    }
+    go('practice', 0);
+  };
+
+  const finishPractice = (pattern: { connector: string; sentence: string } | null, xp: number) => {
+    finishDrill(lesson.id, pattern);
+    if (deepPractice) setOrigin('result');
+    go(deepPractice ? 'result' : origin, xp);
+  };
 
   const extraProgress: Partial<Record<Step, number>> = { builder: 0.8, builderFeedback: 0.9, retry: 0.3 };
   const navFor = (s: Step, fraction = 0): LessonNav => {
@@ -377,7 +455,9 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
 
     case 'spoken': {
       const latest = summary.latest;
-      const pickedNames = (useStore.getState().picked[lesson.id] ?? []).filter((n) => unit.phrases.some((p) => p.phrase === n));
+      const pickedNames = latest?.mode === 'chunks' && chosen.length === 0
+        ? savedPractice.filter((item) => item.picked).slice(0, MAX_CHOSEN).map((item) => item.phrase)
+        : chosen;
       const goal = latest
         ? suggestExtras({
             part: lesson.part,
@@ -388,6 +468,29 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
             hintPhrases: [],
           }).retryGoal
         : '';
+      const showLatest = (turn: Turn) => {
+        const { learned } = useStore.getState();
+        const chunks = turn.mode === 'chunks' ? chunkSummaryFor(turn, pickedNames, learned) : undefined;
+        setMode(turn.mode);
+        if (chunks) setChosen(pickedNames);
+        setLast({
+          transcript: turn.transcript,
+          correction: {
+            source: turn.source,
+            praise: '',
+            natural: turn.natural,
+            nextStep: turn.nextStep,
+            target: turn.target,
+            fixes: turn.fixes,
+          },
+          attempt: turn.attempt,
+          xp: 0,
+          compare: null,
+          hintsUsed: turn.hintsUsed,
+          hintPhrases: [],
+          chunks,
+        });
+      };
       return frame(
         <>
           <Tag label={`${unit.title} · Part ${lesson.part}${lesson.part === 2 ? ' · Cue card' : ''}`} />
@@ -405,29 +508,18 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
             retryGoal={goal}
             onSample={() => setSampleOpen(true)}
             onPractice={() => {
-              setOrigin('spoken');
-              go('practice', 0);
+              if (latest?.mode === 'chunks') {
+                showLatest(latest);
+                setAttempt(latest.attempt);
+              }
+              startPractice('spoken');
             }}
             onRetry={() => {
               if (!latest) return;
-              // The retry is compared with the latest saved turn, so build the "last turn" from it.
-              setMode(latest.mode);
-              setLast({
-                transcript: latest.transcript,
-                correction: {
-                  source: latest.source,
-                  praise: '',
-                  natural: latest.natural,
-                  nextStep: latest.nextStep,
-                  target: latest.target,
-                  fixes: latest.fixes,
-                },
-                attempt: 1,
-                xp: 0,
-                compare: null,
-                hintsUsed: 0,
-                hintPhrases: [],
-              });
+              showLatest(latest);
+              if (latest.mode === 'chunks') {
+                setRetrySupport(lowerSupport(latest.support ?? supportForPhrases(pickedNames, phraseLevels)));
+              }
               setAttempt(1);
               setRecall('');
               setOrigin('spoken');
@@ -490,15 +582,19 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
       return (
         <SentenceBuild
           key={`build:${chosen.join('|')}`}
-          phrases={buildQueue(chosen, uses)
+          phrases={queue
             .map((name) => unit.phrases.find((p) => p.phrase === name))
             .filter((p): p is BankPhrase => Boolean(p))}
           uses={uses}
+          levels={phraseLevels}
           saved={built ?? {}}
           pool={unit.phrases.map((p) => p.phrase)}
           doneLabel={nextAfter('build') === 'connect' ? 'Nối ý' : 'Sang phần nói'}
           frame={(body, footer, fraction) => frame(body, footer, fraction)}
-          onSave={(phrase, sentence) => saveBuilt(lesson.id, phrase, sentence)}
+          onSave={(phrase, sentence) => {
+            saveBuilt(lesson.id, phrase, sentence);
+            builtThisTurn.current.add(phrase);
+          }}
           onDone={() => go(nextAfter('build'), XP_PER_STEP * 2)}
         />
       );
@@ -546,6 +642,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
           level={level}
           chosen={chosenItems.map((p) => p.phrase)}
           chunks={mode === 'chunks'}
+          initialSupport={supportForPhrases(chosen, phraseLevels)}
           uses={uses}
           built={built ?? {}}
           joined={joined}
@@ -562,6 +659,21 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
 
     case 'result': {
       if (!last) return null;
+      const chunks = last.chunks;
+      const doneButton = (
+        <View style={chunks && attempt < 3 ? styles.flex : styles.footerMain}>
+          <Button label="Xong" onPress={() => router.dismissTo('/')} />
+        </View>
+      );
+      const retryButton = attempt < 3 ? (
+        <View style={chunks ? styles.footerMain : styles.flex}>
+          <Button
+            label={chunks ? 'Nói lại, ít gợi ý hơn' : 'Nói lại'}
+            variant="secondary"
+            onPress={() => startRetry(chunks?.retrySupport)}
+          />
+        </View>
+      ) : null;
       return frame(
         <ResultBody
           lessonId={lesson.id}
@@ -574,35 +686,27 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
           transcript={last.transcript}
           correction={last.correction}
           collocations={known}
-          mode={mode}
-          chosen={chosenItems.map((p) => p.phrase)}
+          chunks={chunks ? {
+            summary: chunks,
+            topicTitle: unit.title,
+            onNext: (next) => {
+              if (next.kind === 'practice') return startPractice('result', next.phrase);
+              if (next.kind === 'retry') return startRetry(next.support);
+              setAnswer('');
+              setOrigin('result');
+              pickChunks();
+            },
+          } : undefined}
           stuck={extras?.stuck ?? []}
           hintsUsed={last.hintsUsed}
           canPractice={practised.length > 0}
-          onPractice={() => {
-            setOrigin('result');
-            go('practice', 0);
-          }}
+          onPractice={() => startPractice('result', chunks ? extras?.stuck[0] : undefined)}
           reportKind={last.attempt > 1 ? 'recall' : 'answer'}
           compare={last.compare}
         />,
         <Row>
-          <View style={styles.footerMain}>
-            <Button label="Xong" onPress={() => router.dismissTo('/')} />
-          </View>
-          {attempt < 3 ? (
-            <View style={styles.flex}>
-              <Button
-                label="Nói lại"
-                variant="secondary"
-                onPress={() => {
-                  setRecall('');
-                  setOrigin('result');
-                  go('retry', 0);
-                }}
-              />
-            </View>
-          ) : null}
+          {chunks ? retryButton : doneButton}
+          {chunks ? doneButton : retryButton}
         </Row>,
       );
     }
@@ -613,15 +717,20 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
           key={`practice:${practised.map((c) => c.phrase).join('|')}`}
           items={drillItems(practised, unit.phrases)}
           pool={unit.phrases.map(toDrillItem)}
-          frame={(fraction, body, footer) => frame(body, footer, fraction)}
+          build={deepPractice ? buildDeepDrill : undefined}
+          frame={(fraction, body, footer) => frame(
+            deepPractice ? (
+              <>
+                <T kind="bodyBold" color="textSecondary">Luyện sâu cụm</T>
+                {body}
+              </>
+            ) : body,
+            footer,
+            fraction,
+          )}
           onDone={() => {
-            if (origin === 'spoken') {
-              finishDrill(lesson.id, null);
-              return go('spoken', XP_PER_STEP * 2);
-            }
-            if (builder) return go('builder', XP_PER_STEP * 2);
-            finishDrill(lesson.id, null);
-            go('result', XP_PER_STEP * 2);
+            if (builder && (origin === 'result' || deepPractice)) return go('builder', XP_PER_STEP * 2);
+            finishPractice(null, XP_PER_STEP * 2);
           }}
         />
       );
@@ -657,10 +766,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
           <Button
             label="Bỏ qua"
             variant="ghost"
-            onPress={() => {
-              finishDrill(lesson.id, null);
-              go('result', 0);
-            }}
+            onPress={() => finishPractice(null, 0)}
           />
         </>,
       );
@@ -682,14 +788,39 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
         ) : null,
         <Button
           label="Về kết quả"
-          onPress={() => {
-            finishDrill(lesson.id, combineFb ? { connector: link, sentence: combineFb.natural } : null);
-            go('result', 0);
-          }}
+          onPress={() => finishPractice(combineFb ? { connector: link, sentence: combineFb.natural } : null, 0)}
         />,
       );
 
     case 'retry': {
+      if (mode === 'chunks') {
+        return (
+          <RecordingScreen
+            frame={{ nav: navFor(step), onBack: back, onExit: exit, xp: xpBurst, error }}
+            lesson={lesson}
+            unit={unit}
+            level={level}
+            chosen={chosenItems.map((p) => p.phrase)}
+            chunks
+            initialSupport={retrySupport}
+            heading={(
+              <>
+                <T kind="bodyBold">Nói lại · lần {attempt + 1}/3</T>
+                {extras ? <T color="textSecondary">Mục tiêu: {extras.retryGoal}</T> : null}
+              </>
+            )}
+            uses={uses}
+            built={built ?? {}}
+            joined={joined}
+            value={recall}
+            onChange={setRecall}
+            ideasNote={ideas}
+            busy={busy}
+            onSubmit={submitRetry}
+            onGuard={(g) => { guard.current = g; }}
+          />
+        );
+      }
       const phrases = allPhrases();
       return frame(
         <>

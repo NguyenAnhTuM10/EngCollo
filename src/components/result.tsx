@@ -4,18 +4,21 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Confetti } from '@/components/fun';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import type { ChunkTurnSummary } from '@/lib/chunks-result';
 import { checkFrame, formatBand, type Band, type Level } from '@/lib/logic';
 import { highlightSegments } from '@/lib/offline';
 import { isPhraseSaved } from '@/lib/progress';
 import { useStore } from '@/lib/store';
-import { FIX_CATEGORIES, type Collocation, type Correction, type Fix, type Lesson, type LessonMode, type TurnRequest } from '@/lib/types';
+import { FIX_CATEGORIES, type Collocation, type Correction, type Fix, type Lesson, type TurnRequest } from '@/lib/types';
 
+import { ChunksLearned, ChunksNext, ChunksUsed } from './chunks-result';
 import { HelpLink, ReportAi, SampleNotice, SpeakButton, versionList, type VersionEntry } from './lesson';
 import { Button, Card, Icon, Row, Sheet, T, Tag, type IconName } from './ui';
 
-/** Texts longer than this show a preview; the whole text opens in a sheet, so the screen never scrolls. */
+/** Long answers show a preview, with the whole text available in a sheet. */
 const PREVIEW_WORDS = 25;
 const PREVIEW_LINES = 4;
+const CHUNKS_TRANSCRIPT_PREVIEW_CHARS = 35;
 const words = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
 
 export type ResultProps = {
@@ -32,8 +35,11 @@ export type ResultProps = {
   correction: Correction;
   /** Phrases drawn from the answer (the learner saves them one by one). */
   collocations: Collocation[];
-  mode: LessonMode;
-  chosen: string[];
+  chunks?: {
+    summary: ChunkTurnSummary;
+    topicTitle: string;
+    onNext: (next: NonNullable<ChunkTurnSummary['next']>) => void;
+  };
   /** "Cụm vừa bí": chosen or hinted phrases not said yet. */
   stuck: string[];
   /** Hints opened while recording this turn (0 on turns that did not use the recording screen). */
@@ -47,12 +53,12 @@ export type ResultProps = {
 
 /** K-01: the speaking turn is saved; the learner sees it, saves a phrase, and may study more. */
 export function ResultBody(props: ResultProps) {
-  const { lessonId, lesson, level, targetBand, nextBand, attempt, xp, transcript, correction, collocations, mode, chosen } = props;
+  const { lessonId, lesson, level, targetBand, nextBand, attempt, xp, transcript, correction, collocations, chunks } = props;
   const [phrase, setPhrase] = useState<Collocation | null>(null);
   const [sampleOpen, setSampleOpen] = useState(false);
   const [second, setSecond] = useState(false);
   const [transcriptOpen, setTranscriptOpen] = useState(false);
-  const long = words(transcript) > 25;
+  const long = words(transcript) > PREVIEW_WORDS || Boolean(chunks && transcript.length > CHUNKS_TRANSCRIPT_PREVIEW_CHARS);
   const theme = useTheme();
   const ai = correction.source === 'ai';
 
@@ -60,128 +66,147 @@ export function ResultBody(props: ResultProps) {
   const entries = versionList(correction, nextBand, targetBand);
 
   // One main suggestion; a second one only when asked for. The offline praise is canned text, so it
-  // steps aside for a suggestion (SPEAKING.md: one praise and one thing to fix, no page scroll).
+  // steps aside for a suggestion (SPEAKING.md: one praise and one thing to fix).
   const frameTip = checkFrame(transcript, lesson.part, level).find((p) => !p.done);
   const suggestions = [
     ...correction.fixes.map((f) => ({ kind: 'fix' as const, fix: f })),
     ...(frameTip ? [{ kind: 'tip' as const, tip: frameTip.tip }] : []),
   ].slice(0, 2);
+  const showPraise = correction.praise && (ai || suggestions.length === 0);
+
+  const versions = {
+    entries,
+    nextBand,
+    ai,
+    phrases: collocations.map((c) => c.phrase),
+    onPhrase: open,
+  };
+  const missing = chunks?.summary.next?.kind === 'practice' ? chunks.summary.next.phrase : undefined;
+  const extraButtons = (
+    <>
+      {props.canPractice ? (
+        <ExtraButton
+          icon="puzzle"
+          label={chunks ? 'Luyện sâu cụm' : 'Luyện kỹ cụm'}
+          description={missing ? `Cụm còn thiếu: ${missing}` : undefined}
+          onPress={props.onPractice}
+        />
+      ) : null}
+      <ExtraButton
+        icon="book-open-variant"
+        label="Bài mẫu"
+        onPress={() => setSampleOpen(true)}
+      />
+    </>
+  );
+
+  const phrasePills = !ai && collocations.length > 0 ? (
+    <View style={styles.tight}>
+      <Row style={styles.wrap}>
+        {collocations.map((c) => (
+          <Pressable
+            key={c.phrase}
+            accessibilityRole="button"
+            accessibilityLabel={`Xem cụm ${c.phrase}`}
+            onPress={() => setPhrase(c)}
+            style={[styles.pill, { backgroundColor: theme.card, borderColor: theme.border }]}>
+            <T kind={chunks ? 'bodyBold' : 'small'} color="primary" style={styles.bold}>
+              {c.phrase}
+            </T>
+          </Pressable>
+        ))}
+      </Row>
+    </View>
+  ) : null;
+  const hintCount = props.hintsUsed > 0 ? `Dùng ${props.hintsUsed} gợi ý` : null;
+  const transcriptTextKind = chunks ? 'body' : 'small';
 
   return (
     <View style={styles.stack}>
       <Confetti />
-      <Card tone="successSoft" style={styles.banner}>
+      <Card tone="successSoft" style={[styles.banner, chunks && styles.tight]}>
         <Row>
           <Icon name="check-circle" color="success" />
           <T kind="bodyBold" color="success" style={styles.flex}>
             {attempt > 1 ? `Đã lưu lượt nói lần ${attempt}` : 'Đã lưu lượt nói'}
           </T>
-          <T kind="bodyBold" color="success">
-            +{xp} XP
-          </T>
+          {xp > 0 ? <T kind="bodyBold" color="success">+{xp} XP</T> : null}
         </Row>
         {props.compare ? (
-          <T kind="small" color="success">
+          <T kind={chunks ? 'body' : 'small'} color="success" numberOfLines={chunks ? 1 : undefined}>
             {compareLine(props.compare)}
           </T>
         ) : null}
+        {chunks ? <ChunksLearned summary={chunks.summary} topicTitle={chunks.topicTitle} compact /> : null}
       </Card>
 
+      {chunks ? <ChunksUsed summary={chunks.summary} /> : null}
       <Pressable
         accessibilityRole={long ? 'button' : 'text'}
-        accessibilityLabel={long ? 'Đọc cả bài bạn đã nói' : undefined}
+        accessibilityLabel={long && chunks && hintCount
+          ? `Đọc cả bài bạn đã nói. ${hintCount}`
+          : long ? 'Đọc cả bài bạn đã nói' : undefined}
         disabled={!long}
-        onPress={() => setTranscriptOpen(true)}>
+        onPress={() => setTranscriptOpen(true)}
+        style={chunks && long ? styles.transcriptLink : undefined}>
         <Row>
-          <T kind="small" color="textSecondary" numberOfLines={long ? 1 : 2} style={styles.flex}>
-            <T kind="small" color="textSecondary" style={styles.bold}>
+          <T kind={transcriptTextKind} color="textSecondary" numberOfLines={chunks || long ? 1 : 2} style={styles.flex}>
+            <T kind={transcriptTextKind} color="textSecondary" style={styles.bold}>
               Bạn đã nói:{' '}
             </T>
             {transcript}
           </T>
           {long ? (
-            <T kind="small" color="primary" style={styles.bold}>
+            <T kind={transcriptTextKind} color="primary" style={styles.bold}>
               Đọc cả bài ›
             </T>
           ) : null}
         </Row>
+        {chunks && hintCount ? <T color="textSecondary">{hintCount}</T> : null}
       </Pressable>
-      {props.hintsUsed > 0 ? (
-        <T kind="small" color="textSecondary">
-          Dùng {props.hintsUsed} gợi ý
-        </T>
-      ) : null}
+      {!chunks && hintCount ? <T kind="small" color="textSecondary">{hintCount}</T> : null}
       <Sheet open={transcriptOpen} title="Bạn đã nói" onClose={() => setTranscriptOpen(false)}>
         <T>{transcript}</T>
       </Sheet>
 
-      <VersionCard
-        key={attempt}
-        entries={entries}
-        nextBand={nextBand}
-        ai={ai}
-        phrases={collocations.map((c) => c.phrase)}
-        onPhrase={open}
-      />
-      {!ai ? (
+      <VersionCard key={attempt} {...versions} compact={Boolean(chunks)} />
+      {!ai && !chunks ? (
         <>
           <SampleNotice />
-          {collocations.length > 0 ? (
-            <View style={styles.tight}>
-              <Row style={styles.wrap}>
-                {collocations.map((c) => (
-                  <Pressable
-                    key={c.phrase}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Xem cụm ${c.phrase}`}
-                    onPress={() => setPhrase(c)}
-                    style={[styles.pill, { backgroundColor: theme.card, borderColor: theme.border }]}>
-                    <T kind="small" color="primary" style={styles.bold}>
-                      {c.phrase}
-                    </T>
-                  </Pressable>
-                ))}
-              </Row>
-            </View>
-          ) : null}
+          {phrasePills}
         </>
       ) : null}
 
       <View style={styles.tight}>
-        {correction.praise && (ai || suggestions.length === 0) ? (
-          <T kind="small" numberOfLines={2}>
+        {showPraise ? (
+          <T kind={chunks ? 'body' : 'small'} numberOfLines={chunks && suggestions.length > 0 ? 1 : 2}>
             {correction.praise}
           </T>
         ) : null}
         {suggestions.slice(0, second ? 2 : 1).map((s, i) => (
-          <Suggestion key={i} item={s} />
+          <Suggestion key={i} item={s} compact={Boolean(chunks)} />
         ))}
         {suggestions.length > 1 && !second ? (
           <Pressable accessibilityRole="button" onPress={() => setSecond(true)} style={styles.link}>
-            <T kind="small" color="primary" style={styles.bold}>
+            <T kind={chunks ? 'bodyBold' : 'small'} color="primary" style={styles.bold}>
               Xem góp ý thứ hai ›
             </T>
           </Pressable>
         ) : null}
       </View>
 
-      {mode === 'chunks' && chosen.length > 0 ? <ChosenLine chosen={chosen} text={transcript} /> : null}
+      {chunks && !ai ? (
+        <>
+          <SampleNotice />
+          {phrasePills}
+        </>
+      ) : null}
 
+      {chunks?.summary.next ? <ChunksNext next={chunks.summary.next} onNext={chunks.onNext} /> : null}
       <View style={styles.tight}>
-        <T kind="caption" color="textSecondary">
-          Học thêm
-        </T>
-        <Row>
-          {props.canPractice ? (
-            <ExtraButton
-              icon="puzzle"
-              label="Luyện kỹ cụm"
-              onPress={props.onPractice}
-            />
-          ) : null}
-          <ExtraButton icon="book-open-variant" label="Bài mẫu" onPress={() => setSampleOpen(true)} />
-        </Row>
-        {props.canPractice && props.stuck.length > 0 ? (
+        <T kind={chunks ? 'bodyBold' : 'caption'} color="textSecondary">Học thêm</T>
+        {chunks ? extraButtons : <Row>{extraButtons}</Row>}
+        {!chunks && props.canPractice && props.stuck.length > 0 ? (
           <T kind="small" color="textSecondary">
             Luyện kỹ cụm · cụm vừa bí: {props.stuck.slice(0, 2).join(', ')}
           </T>
@@ -243,12 +268,14 @@ function VersionCard({
   ai,
   phrases,
   onPhrase,
+  compact = false,
 }: {
   entries: VersionEntry[];
   nextBand: number;
   ai: boolean;
   phrases: string[];
   onPhrase: (phrase: string) => void;
+  compact?: boolean;
 }) {
   const theme = useTheme();
   const [showLater, setShowLater] = useState(false);
@@ -261,9 +288,9 @@ function VersionCard({
   const segments = ai ? highlightSegments(tab.text, phrases) : [{ text: tab.text }];
 
   return (
-    <Card>
+    <Card style={compact ? [styles.banner, styles.tight] : undefined}>
       {tabs.length > 1 ? (
-        <View accessibilityRole="tablist" style={[styles.segments, { backgroundColor: theme.backgroundElement }]}>
+        <View accessibilityRole="tablist" style={[styles.segments, compact && styles.compactSegments, { backgroundColor: theme.backgroundElement }]}>
           {tabs.map((e, i) => (
             <Pressable
               key={e.label}
@@ -272,16 +299,16 @@ function VersionCard({
               accessibilityState={{ selected: i === at }}
               onPress={() => setAt(i)}
               style={[styles.segment, i === at && { backgroundColor: theme.card }]}>
-              <T kind="small" color={i === at ? 'primary' : 'textSecondary'} style={[styles.bold, styles.centerText]}>
+              <T kind={compact ? 'bodyBold' : 'small'} color={i === at ? 'primary' : 'textSecondary'} style={[styles.bold, styles.centerText]}>
                 {label(e, i)}
               </T>
             </Pressable>
           ))}
         </View>
       ) : (
-        <Tag label={tab.label} tone={tab.tone} />
+        compact ? <T kind="bodyBold" color="primary">{tab.label}</T> : <Tag label={tab.label} tone={tab.tone} />
       )}
-      <T numberOfLines={long ? PREVIEW_LINES : undefined}>
+      <T numberOfLines={compact ? 3 : long ? PREVIEW_LINES : undefined}>
         {segments.map((s, i) =>
           s.phrase ? (
             <T
@@ -297,12 +324,12 @@ function VersionCard({
           ),
         )}
       </T>
-      {ai && segments.some((s) => s.phrase) ? (
+      {!compact && ai && segments.some((s) => s.phrase) ? (
         <T kind="small" color="textSecondary">
           Chạm cụm tô màu để xem và lưu
         </T>
       ) : null}
-      <Row style={styles.between}>
+      <Row style={compact ? styles.versionActions : styles.between}>
         <View style={styles.flex}>
           {later.length > 0 && !showLater ? (
             <Pressable
@@ -318,7 +345,7 @@ function VersionCard({
             </Pressable>
           ) : null}
         </View>
-        {long ? (
+        {long || (compact && tab.text.length > 100) ? (
           <HelpLink label="Đọc cả bài" title={tab.label} icon="text-box-outline">
             <SpeakButton text={tab.text} />
             <T>{tab.text}</T>
@@ -330,12 +357,12 @@ function VersionCard({
   );
 }
 
-function Suggestion({ item }: { item: { kind: 'fix'; fix: Fix } | { kind: 'tip'; tip: string } }) {
+function Suggestion({ item, compact = false }: { item: { kind: 'fix'; fix: Fix } | { kind: 'tip'; tip: string }; compact?: boolean }) {
   const theme = useTheme();
   if (item.kind === 'tip') {
     return (
       <View style={[styles.suggest, { borderLeftColor: theme.primary }]}>
-        <T kind="bodyBold">Lần sau thử: {item.tip}</T>
+        <T kind="bodyBold" numberOfLines={compact ? 2 : undefined}>Lần sau thử: {item.tip}</T>
       </View>
     );
   }
@@ -343,40 +370,24 @@ function Suggestion({ item }: { item: { kind: 'fix'; fix: Fix } | { kind: 'tip';
   return (
     <View style={[styles.suggest, { borderLeftColor: theme.warning }]}>
       <Row style={styles.wrap}>
-        <T kind="bodyBold">
+        <T kind="bodyBold" numberOfLines={compact ? 2 : undefined} style={compact ? styles.fullWidth : undefined}>
           Thử: <T kind="bodyBold" color="textSecondary" style={styles.strike}>{fix.wrong}</T> → {fix.right}
         </T>
-        {fix.category && fix.category !== 'other' ? <Tag label={FIX_CATEGORIES[fix.category]} tone="warning" /> : null}
+        {!compact && fix.category && fix.category !== 'other' ? <Tag label={FIX_CATEGORIES[fix.category]} tone="warning" /> : null}
       </Row>
-      <T kind="small" color="textSecondary">
-        {fix.why}
-      </T>
+      <T kind={compact ? 'body' : 'small'} color="textSecondary">{fix.why}</T>
     </View>
   );
 }
 
-/** Chunks mode: which chosen phrases made it into the answer. */
-function ChosenLine({ chosen, text }: { chosen: string[]; text: string }) {
+function ExtraButton({ icon, label, description, onPress }: {
+  icon: IconName;
+  label: string;
+  description?: string;
+  onPress: () => void;
+}) {
   const theme = useTheme();
-  return (
-    <Row style={styles.wrap}>
-      {chosen.map((p) => {
-        const used = highlightSegments(text, [p]).some((s) => s.phrase);
-        return (
-          <Row key={p} style={styles.tightRow}>
-            <Icon name={used ? 'check-circle' : 'circle-outline'} size="sm" color={used ? 'success' : 'textSecondary'} />
-            <T kind="small" style={{ color: used ? theme.success : theme.textSecondary }}>
-              {p}
-            </T>
-          </Row>
-        );
-      })}
-    </Row>
-  );
-}
-
-function ExtraButton({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
-  const theme = useTheme();
+  const title = <T kind="bodyBold" color="primary">{label}</T>;
   return (
     <Pressable
       accessibilityRole="button"
@@ -384,9 +395,12 @@ function ExtraButton({ icon, label, onPress }: { icon: IconName; label: string; 
       style={({ pressed }) => [styles.extra, { borderColor: theme.border, backgroundColor: theme.card, opacity: pressed ? 0.85 : 1 }]}>
       <Row style={styles.tightRow}>
         <Icon name={icon} size="sm" color="primary" />
-        <T kind="bodyBold" color="primary">
-          {label}
-        </T>
+        {description ? (
+          <View style={styles.flex}>
+            {title}
+            <T color="textSecondary">{description}</T>
+          </View>
+        ) : title}
       </Row>
     </Pressable>
   );
@@ -440,6 +454,7 @@ export function PhraseSheet({ lessonId, phrase, onClose }: { lessonId: string; p
 const styles = StyleSheet.create({
   stack: { gap: Spacing.two },
   flex: { flex: 1 },
+  fullWidth: { width: '100%' },
   between: { justifyContent: 'space-between' },
   end: { justifyContent: 'flex-end' },
   wrap: { flexWrap: 'wrap' },
@@ -449,11 +464,14 @@ const styles = StyleSheet.create({
   centerText: { textAlign: 'center' },
   banner: { paddingVertical: Spacing.two },
   link: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
+  transcriptLink: { minHeight: 48, justifyContent: 'center' },
   mark: { borderRadius: 4, fontWeight: '700' },
   strike: { textDecorationLine: 'line-through' },
   suggest: { borderLeftWidth: 3, paddingLeft: Spacing.three, gap: Spacing.half },
   pill: { borderWidth: 1.5, borderRadius: Radius.pill, paddingHorizontal: Spacing.three, minHeight: 48, justifyContent: 'center' },
   extra: { borderWidth: 1.5, borderRadius: Radius.md, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two, minHeight: 48, justifyContent: 'center', gap: Spacing.half },
   segments: { flexDirection: 'row', borderRadius: Radius.md, padding: Spacing.one, gap: Spacing.one },
+  compactSegments: { paddingVertical: 0 },
   segment: { flex: 1, minHeight: 48, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.one },
+  versionActions: { minHeight: 48, justifyContent: 'space-between' },
 });
