@@ -118,10 +118,14 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
 - **Bắt buộc có:** hai câu (cụm tô bạc hà); **Bước 1** "Hai ý này quan hệ thế nào?" với 3 chip *Vì… nên* / *Trái ngược* / *Thêm ý*; **Bước 2** (chỉ hiện sau Bước 1) các cách nối của quan hệ đó, mỗi cách một dòng kèm công thức: *although* → "Although + ý 1, ý 2.", *while* → "While + ý 1, ý 2.", *however* → "Ý 1. However, ý 2.", *so* → "Nguyên nhân, so + kết quả.", *because* → "Kết quả + because + nguyên nhân." (app tự đảo thứ tự), *as a result* → "Nguyên nhân. As a result, kết quả."; *and* → "Ý 1, and ý 2.", *also* → "Ý 1. Also, ý 2." cho Thêm ý (`CONNECTORS` trong `src/lib/sentence.ts`); nút **Ghép câu** → câu đã ghép (người học sửa được) và nút nghe.
 - **Luật:** quan hệ suy ra từ `role` của hai cụm (lợi + hại → Trái ngược; nguyên nhân + kết quả → Vì… nên; còn lại → Thêm ý), nên cặp nào cũng nối được. Hai câu lấy từ C-04 (câu người học đã ráp); 3 cụm thì nối cặp có quan hệ Trái ngược hoặc Vì… nên trước, không có thì cặp đầu. Chọn khác quan hệ suy ra: nhắc nhẹ "App nghĩ hai ý này trái ngược, bạn vẫn có thể giữ cách của mình" và cho đi tiếp với lựa chọn của người học (không AI), hoặc AI xét theo đúng câu họ viết. Không bao giờ báo sai, không tính lỗi. Chỉ chọn 1 cụm: bỏ C-05. Câu ghép bỏ *I think* / *I find that* ở đầu vế đi sau *Although* / *While* ("Although big cities offer…", không phải "Although I think big cities…"); thêm vào `joinWith` ở P3, có test.
 - **Nghiệm thu:**
-  - [ ] Với E9, chọn Trái ngược rồi although → đúng câu E9; chọn however → đúng câu E9 dạng hai câu.
-  - [ ] Bước 2 không hiện trước khi chọn quan hệ.
-  - [ ] Mỗi cách nối đều hiện công thức của nó.
-  - [ ] Chọn 1 cụm thì đi thẳng từ C-04 sang R-01.
+  - [x] Với E9, chọn Trái ngược rồi although → đúng câu E9; chọn however → đúng câu E9 dạng hai câu (test; web home-3: "Although big cities offer more job opportunities, because of the cost of living, …", đã bỏ "I think").
+  - [x] Bước 2 không hiện trước khi chọn quan hệ (web: "Chọn quan hệ ở trên trước").
+  - [x] Mỗi cách nối đều hiện công thức của nó.
+  - [x] Chọn 1 cụm thì đi thẳng từ C-04 sang R-01 (web: 6 chấm, nút "Sang phần nói").
+  - [x] Chọn khác quan hệ app suy ra: lời nhắc với "Đổi sang …" / "Giữ …", cả hai đi tiếp; câu đã sửa được lưu (`joined`) với quan hệ người học giữ (web 29/11).
+  - [x] 3 cụm: 7 chấm, Nối ý là chấm 5; Part 2 (edu-p2): 8 chấm, sau Nối ý sang thẻ đề N-01.
+  - [x] 375×812 không cuộn ở mọi trạng thái, nút chính trong 1/3 dưới; 360×640 chỉ vùng nội dung cuộn.
+- **Biết trước (29/11):** câu ghép máy từ hai câu người học có thể gượng ("Although X, because of Y, Z", "Also, I think…"); người học sửa được trong ô, AI làm mượt ở vòng sau. Ô câu ghép là ô gõ thường (không có nút đọc chính tả) để vừa 375×812.
 
 ### C-02 cũ · Nhớ nhanh cụm *(G4, còn trong code tới P2)*
 - **Việc chính:** nhớ lại mỗi cụm một lần rồi đi nói.

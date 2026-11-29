@@ -83,6 +83,14 @@ export type PhraseUse = {
 /** A sentence the learner built with one phrase on one pattern (C-04), kept per question and phrase. */
 export type BuiltSentence = { patternId: string; sentence: string };
 
+/** The two built sentences joined at C-05, kept per question: the relation the learner kept, the linking word, the text (edited). */
+export type JoinedSentence = {
+  phrases: [string, string];
+  relation: 'cause' | 'contrast' | 'add';
+  connector: string;
+  sentence: string;
+};
+
 /** A phrase for everyday conversation (tab "Giao tiếp"): what a practice run needs, nothing IELTS-specific. */
 export type TalkPhrase = Pick<BankPhrase, 'phrase' | 'meaning' | 'example' | 'variations' | 'blank'>;
 

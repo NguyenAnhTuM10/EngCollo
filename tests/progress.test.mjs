@@ -161,3 +161,14 @@ test('saveBuilt keeps one sentence per phrase of a question; building again repl
   assert.deepEqual(Object.keys(p.built['home-3']), ['job opportunities', 'a fast pace of life']);
   assert.equal(p.built['home-3']['a fast pace of life'].patternId, 'op-find');
 });
+
+test('saveJoined keeps one joined sentence per question; saving again replaces it', async () => {
+  const { saveJoined } = await import('../src/lib/progress.ts');
+  let p = { joined: {} };
+  const j = (connector, sentence) => ({ phrases: ['job opportunities', 'the cost of living'], relation: 'contrast', connector, sentence });
+  p = { ...p, ...saveJoined(p, 'home-3', j('although', 'Although a, b.')) };
+  p = { ...p, ...saveJoined(p, 'edu-1', j('while', 'While a, b.')) };
+  p = { ...p, ...saveJoined(p, 'home-3', j('however', 'a. However, b.')) };
+  assert.deepEqual(Object.keys(p.joined), ['home-3', 'edu-1']);
+  assert.equal(p.joined['home-3'].connector, 'however');
+});

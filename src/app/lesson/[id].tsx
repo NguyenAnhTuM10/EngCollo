@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { SentenceBuild } from '@/components/build';
+import { ConnectIdeas } from '@/components/connect';
 import { DrillRun } from '@/components/drill';
 import {
   AnswerInput,
@@ -34,7 +35,7 @@ import { hintedPhrasesUsed } from '@/lib/hints';
 import { dayKey, nextStepBand, XP_LESSON_BONUS, XP_PER_STEP } from '@/lib/logic';
 import { connectorHint } from '@/lib/offline';
 import { questionSummary } from '@/lib/progress';
-import { buildQueue } from '@/lib/sentence';
+import { buildQueue, connectPair } from '@/lib/sentence';
 import { useStore } from '@/lib/store';
 import type { AnswerFeedback, BankPhrase, Collocation, Correction, Lesson, LessonMode, Turn, Unit } from '@/lib/types';
 
@@ -44,7 +45,7 @@ import type { AnswerFeedback, BankPhrase, Collocation, Correction, Lesson, Lesso
 const FREE_STEPS = ['mode', 'ideas', 'question', 'result'] as const;
 // Chunks (SPEAKING.md §2.7): choose phrases, understand them (C-02), build a sentence with each on a
 // pattern (C-04), then answer using them.
-const CHUNK_STEPS = ['mode', 'pick', 'understand', 'build', 'ideas', 'question', 'result'] as const;
+const CHUNK_STEPS = ['mode', 'pick', 'understand', 'build', 'connect', 'ideas', 'question', 'result'] as const;
 // "Học thêm": opened from the result only, always back to the result.
 const EXTRA_STEPS = ['practice', 'builder', 'builderFeedback', 'retry'] as const;
 // Q-02: a question that was already spoken. Outside the paths: ✕ only, no dots.
@@ -114,6 +115,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
   const saveIdeas = useStore((s) => s.saveIdeas);
   const built = useStore((s) => s.built[lesson.id]);
   const saveBuilt = useStore((s) => s.saveBuilt);
+  const saveJoined = useStore((s) => s.saveJoined);
   const uses = usesFor(lesson.id);
   const [answer, setAnswer] = useState('');
   const [feedback, setFeedback] = useState<AnswerFeedback | null>(null);
@@ -152,6 +154,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
     if (s === 'ideas') return lesson.part === 2 || (mode === 'free' && freePath === 'notes');
     if (s === 'understand') return mode === 'chunks';
     if (s === 'build') return mode === 'chunks' && buildQueue(chosen, uses).length > 0;
+    if (s === 'connect') return mode === 'chunks' && connectPair(chosen, uses, built ?? {}) !== null;
     return true;
   };
   const nextAfter = (s: Step): Step => steps.slice(steps.indexOf(s) + 1).find(applies) ?? 'result';
@@ -487,12 +490,26 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
           uses={uses}
           saved={built ?? {}}
           pool={unit.phrases.map((p) => p.phrase)}
-          doneLabel="Sang phần nói"
+          doneLabel={nextAfter('build') === 'connect' ? 'Nối ý' : 'Sang phần nói'}
           frame={(body, footer, fraction) => frame(body, footer, fraction)}
           onSave={(phrase, sentence) => saveBuilt(lesson.id, phrase, sentence)}
           onDone={() => go(nextAfter('build'), XP_PER_STEP * 2)}
         />
       );
+
+    case 'connect': {
+      const pair = connectPair(chosen, uses, built ?? {});
+      if (!pair) return null;
+      return (
+        <ConnectIdeas
+          key={`connect:${chosen.join('|')}`}
+          pair={pair}
+          frame={(body, footer, fraction) => frame(body, footer, fraction)}
+          onSave={(joined) => saveJoined(lesson.id, joined)}
+          onDone={() => go(nextAfter('connect'), XP_PER_STEP)}
+        />
+      );
+    }
 
     case 'ideas':
       return frame(

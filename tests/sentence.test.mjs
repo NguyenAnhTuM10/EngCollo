@@ -9,6 +9,7 @@ import {
   addLearned,
   checkBuilt,
   CONNECTORS,
+  connectPair,
   fits,
   formFor,
   joinConnector,
@@ -371,4 +372,35 @@ test('C-04 tip says what is missing, never "wrong" (E8.4, E8.5, man-hinh C-04c)'
   assert.equal(builtTip(checkBuilt('The fast pace of life is quite tiring.', find, fastPace), find, 'a fast pace of life'), 'Có cụm rồi. Khung cần “I find” trong câu.');
   assert.equal(builtTip(checkBuilt('I find the city quite tiring.', find, fastPace), find, 'a fast pace of life'), 'Khung đúng rồi. Thêm cụm “a fast pace of life” vào câu nhé.');
   for (const tip of [builtTip({ ok: false, missing: ['phrase', 'pattern'] }, find, 'x')]) assert.ok(!/sai/i.test(tip));
+});
+
+test('joinWith drops "I think" and the like from the clause after although / while only', () => {
+  const a = 'I think big cities offer more job opportunities.';
+  const b = 'The cost of living there is very high.';
+  assert.equal(joinWith(a, b, 'although'), 'Although big cities offer more job opportunities, the cost of living there is very high.');
+  assert.equal(joinWith(a, b, 'while'), 'While big cities offer more job opportunities, the cost of living there is very high.');
+  assert.equal(joinWith(a, b, 'however'), 'I think big cities offer more job opportunities. However, the cost of living there is very high.');
+  assert.equal(joinWith('I believe that cities are fun.', b, 'although'), 'Although cities are fun, the cost of living there is very high.');
+  assert.equal(joinWith('i find that cities are fun.', b, 'while'), 'While cities are fun, the cost of living there is very high.');
+  assert.equal(joinWith('I thinking is hard.', b, 'although'), 'Although I thinking is hard, the cost of living there is very high.');
+});
+
+test('connectPair picks the pair and uses built sentences, else the hints', () => {
+  const uses = PHRASE_USES['home-3'];
+  const chosen = ['job opportunities', 'the cost of living', 'a fast pace of life'];
+  const built = {
+    'job opportunities': { patternId: 'op-think', sentence: 'I think big cities offer more job opportunities.' },
+    'the cost of living': { patternId: 'cause-because-of', sentence: 'Because of the cost of living, many young people share a flat.' },
+  };
+  const pair = connectPair(chosen, uses, built);
+  assert.equal(pair.relation, 'contrast');
+  assert.equal(pair.first.phrase, 'job opportunities');
+  assert.equal(pair.first.sentence, built['job opportunities'].sentence);
+  assert.equal(pair.second.phrase, 'the cost of living');
+  assert.equal(pair.second.sentence, built['the cost of living'].sentence);
+  const bare = connectPair(chosen, uses, {});
+  assert.equal(bare.first.sentence, uses['job opportunities'].hint);
+  assert.equal(bare.second.sentence, uses['the cost of living'].hint);
+  assert.equal(connectPair(['job opportunities'], uses, {}), null);
+  assert.equal(connectPair(['job opportunities', 'not a phrase'], uses, {}), null);
 });

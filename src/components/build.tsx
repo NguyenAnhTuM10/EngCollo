@@ -9,9 +9,9 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { PATTERN_BY_ID } from '@/data/patterns';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { highlight, sameWords, shuffle } from '@/lib/drill';
+import { sameWords, shuffle } from '@/lib/drill';
 import { feel } from '@/lib/motion';
-import { usesPhrase } from '@/lib/offline';
+import { highlightSegments, usesPhrase } from '@/lib/offline';
 import { buildsWithTiles, buildTiles, builtTip, checkBuilt, tilesSentence } from '@/lib/sentence';
 import type { BankPhrase, BuiltSentence, Pattern, PatternLevel, PhraseUse } from '@/lib/types';
 
@@ -360,8 +360,8 @@ function PhraseStep({
 function Phrased({ sentence, phrase }: { sentence: string; phrase: string }) {
   return (
     <T>
-      {highlight(sentence, phrase).map((part, i) => (
-        <T key={i} kind={part.strong ? 'bodyBold' : 'body'} color={part.strong ? 'success' : 'text'}>
+      {highlightSegments(sentence, [phrase]).map((part, i) => (
+        <T key={i} kind={part.phrase ? 'bodyBold' : 'body'} color={part.phrase ? 'success' : 'text'}>
           {part.text}
         </T>
       ))}

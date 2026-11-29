@@ -6,7 +6,7 @@
 import { PATTERN_BY_ID, PATTERNS } from '../data/patterns.ts';
 import { sentenceWords, shuffle } from './drill.ts';
 import { joinSentences, phraseSpan, usesPhrase } from './offline.ts';
-import type { BankPhrase, Pattern, PhraseRole, PhraseUse } from './types';
+import type { BankPhrase, BuiltSentence, Pattern, PhraseRole, PhraseUse } from './types';
 
 type PhraseLike = Pick<BankPhrase, 'phrase' | 'kind' | 'ing'>;
 
@@ -90,6 +90,8 @@ function lowerFirst(sentence: string): string {
   if (/^I($|')/.test(first) || /[A-Z].*[A-Z]/.test(first)) return sentence;
   return sentence.charAt(0).toLowerCase() + sentence.slice(1);
 }
+/** Opinion openers that read oddly after "Although" / "While": "Although I think big cities…". */
+const OPINION_OPENER = /^(?:I think(?: that)?|I find that|I believe(?: that)?)\s+/i;
 const withStop = (s: string) => (/[.!?]$/.test(s.trim()) ? s.trim() : `${s.trim()}.`);
 
 /**
@@ -98,7 +100,10 @@ const withStop = (s: string) => (/[.!?]$/.test(s.trim()) ? s.trim() : `${s.trim(
  */
 export function joinWith(a: string, b: string, word: string): string {
   const c = word.trim().toLowerCase();
-  if (LEADING.has(c)) return `${c.charAt(0).toUpperCase()}${c.slice(1)} ${lowerFirst(stripEnd(a))}, ${lowerFirst(withStop(b))}`;
+  if (LEADING.has(c)) {
+    const clause = stripEnd(a).replace(OPINION_OPENER, '');
+    return `${c.charAt(0).toUpperCase()}${c.slice(1)} ${lowerFirst(clause)}, ${lowerFirst(withStop(b))}`;
+  }
   if (c === 'also') return `${stripEnd(a)}. Also, ${lowerFirst(withStop(b))}`;
   return joinSentences(a, withStop(b), c);
 }
@@ -124,6 +129,27 @@ export function pickPair(items: readonly PairItem[]): { first: PairItem; second:
   const effect = find('effect');
   if (cause && effect) return { first: cause, second: effect, relation: 'cause' };
   return { first: items[0], second: items[1], relation: relationOf(items[0].role, items[1].role) };
+}
+
+export type ConnectPair = {
+  first: { phrase: string; sentence: string };
+  second: { phrase: string; sentence: string };
+  relation: Relation;
+};
+
+/**
+ * What C-05 connects: the pair `pickPair` chooses among the chosen phrases that have content, each as
+ * the sentence the learner built or, if not built, the phrase's hint. Null with fewer than two phrases.
+ */
+export function connectPair(
+  chosen: readonly string[],
+  uses: Readonly<Record<string, PhraseUse>>,
+  built: Readonly<Record<string, BuiltSentence>>,
+): ConnectPair | null {
+  const pair = pickPair(chosen.filter((p) => uses[p]).map((phrase) => ({ phrase, role: uses[phrase].role })));
+  if (!pair) return null;
+  const side = (phrase: string) => ({ phrase, sentence: built[phrase]?.sentence ?? uses[phrase].hint });
+  return { first: side(pair.first.phrase), second: side(pair.second.phrase), relation: pair.relation };
 }
 
 export type SupportLevel = 'full' | 'keywords' | 'free';

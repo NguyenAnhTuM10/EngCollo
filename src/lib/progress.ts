@@ -6,7 +6,7 @@
  * when progress is synced.
  */
 import { nextBox, nextDue, suggestTarget, XP_LESSON_BONUS, XP_PER_STEP, type Band, type Level } from './logic.ts';
-import type { BuiltSentence, Collocation, Note, ReviewCard, Turn } from './types';
+import type { BuiltSentence, Collocation, JoinedSentence, Note, ReviewCard, Turn } from './types';
 
 /** Most speaking turns kept per lesson. */
 export const MAX_TURNS = 20;
@@ -41,6 +41,8 @@ export type Progress = {
   ideas: Record<string, string>;
   /** Sentences built at C-04 (chunks path), by lesson id then phrase. Shown again when the lesson reopens and in the hint tray. */
   built: Record<string, Record<string, BuiltSentence>>;
+  /** The sentence joined from two built ones at C-05, by lesson id. */
+  joined: Record<string, JoinedSentence>;
   /**
    * Explicit permission to send the learner's answers to the AI service (Apple guideline 5.1.2(i)).
    * null = not asked yet. Without "granted", lessons run offline and nothing leaves the phone.
@@ -67,6 +69,7 @@ export function newProgress(userId: string, contentVersion = 1): Progress {
     picked: {},
     ideas: {},
     built: {},
+    joined: {},
     aiConsent: null,
   };
 }
@@ -208,6 +211,11 @@ export function saveBuilt(p: Change<'built'>, lessonId: string, phrase: string, 
   return { built: { ...p.built, [lessonId]: { ...(p.built[lessonId] ?? {}), [phrase]: built } } };
 }
 
+/** The sentence joined at C-05 for a question; joining again replaces it. */
+export function saveJoined(p: Change<'joined'>, lessonId: string, joined: JoinedSentence): Change<'joined'> {
+  return { joined: { ...p.joined, [lessonId]: joined } };
+}
+
 export type QuestionSummary = {
   /** Last turn in `turns[lessonId]`. */
   latest: Turn | null;
@@ -272,7 +280,7 @@ const renameKeys = <V>(record: Record<string, V>, renames: Record<string, string
  * Moves saved progress to renamed lesson ids (`data/content.ts`): done marks, notebook entries and
  * review cards keep their history. A card that already exists under the new id is not duplicated.
  */
-export function renameLessons<P extends Pick<Progress, 'completed' | 'talkDone' | 'notes' | 'cards' | 'turns' | 'extras' | 'picked' | 'ideas' | 'built'>>(
+export function renameLessons<P extends Pick<Progress, 'completed' | 'talkDone' | 'notes' | 'cards' | 'turns' | 'extras' | 'picked' | 'ideas' | 'built' | 'joined'>>(
   p: P,
   renames: Record<string, string>,
 ): P {
@@ -301,6 +309,7 @@ export function renameLessons<P extends Pick<Progress, 'completed' | 'talkDone' 
     picked: renameKeys(p.picked, renames),
     ideas: renameKeys(p.ideas, renames),
     built: renameKeys(p.built, renames),
+    joined: renameKeys(p.joined, renames),
     notes,
     cards,
   };

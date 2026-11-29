@@ -101,3 +101,13 @@ test('data saved before built sentences existed (version 3) gets an empty `built
   assert.deepEqual(withDefaults({ built: 'broken' }, { built: {} }).built, {});
   assert.deepEqual(withDefaults({ built: { a: { x: { patternId: 'p', sentence: 's' } } } }, { built: {} }).built.a.x.sentence, 's');
 });
+
+test('data saved at version 3 without `joined` gets an empty `joined`', () => {
+  const v3 = { built: { a: { x: { patternId: 'p', sentence: 's' } } } };
+  const out = migratePersisted(v3, 3, { built: {}, joined: {} });
+  assert.deepEqual(out.joined, {});
+  assert.equal(out.built.a.x.sentence, 's');
+  assert.deepEqual(withDefaults({ joined: 'broken' }, { joined: {} }).joined, {});
+  const j = { phrases: ['a', 'b'], relation: 'add', connector: 'and', sentence: 's' };
+  assert.deepEqual(withDefaults({ joined: { a: j } }, { joined: {} }).joined.a, j);
+});
