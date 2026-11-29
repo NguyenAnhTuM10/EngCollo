@@ -138,6 +138,7 @@ Next, roughly in order (one per session works best):
 
 - Remote: private repo `NguyenAnhTuM10/EngCollo` on GitHub (`gh` CLI is logged in). Default branch `main`.
 - Work on a branch per task (`feat/...`, `fix/...`, `chore/...`), then merge into `main` (PR or fast-forward). Commit only when the owner asks.
+- Every PR names its task code from SPEAKING.md §9 (or the theme plan: T1, T2…) in the title and as the first line of the description, e.g. `feat(P4): support level while speaking` and "Task: **P4**". After merging, mark the item in SPEAKING.md §9 with the date and PR number (owner's rule, 29/11/2026).
 - Never commit `.env` / `server/.env` or keys (already in `.gitignore`). Line endings are LF via `.gitattributes`.
 - Web preview: `.claude/launch.json` runs `npm run web` on port 8081.
 
