@@ -55,7 +55,7 @@ test('content history has one entry per version step', () => {
 });
 
 test('renames chain across versions', () => {
-  const history = { 1: { renamed: { 'edu-1': 'edu-practice' } }, 2: { renamed: { 'edu-practice': 'edu-learn', 'env-1': 'env-a' } } };
+  const history = { 1: { lessons: { 'edu-1': 'edu-practice' } }, 2: { lessons: { 'edu-practice': 'edu-learn', 'env-1': 'env-a' } } };
   assert.deepEqual(lessonRenamesSince(1, history, 3), { 'edu-1': 'edu-learn', 'edu-practice': 'edu-learn', 'env-1': 'env-a' });
   assert.deepEqual(lessonRenamesSince(2, history, 3), { 'edu-practice': 'edu-learn', 'env-1': 'env-a' });
   assert.deepEqual(lessonRenamesSince(3, history, 3), {});

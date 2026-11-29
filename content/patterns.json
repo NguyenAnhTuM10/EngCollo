@@ -1,0 +1,380 @@
+[
+  {
+    "id": "op-think",
+    "formula": "I think + mệnh đề",
+    "vi": "Tôi nghĩ…",
+    "fn": "opinion",
+    "accepts": [
+      "clause"
+    ],
+    "level": "easy",
+    "fixed": [
+      "I think"
+    ],
+    "cue": "I think…",
+    "example": "I think hands-on experience is really useful."
+  },
+  {
+    "id": "op-important-me",
+    "formula": "N + is really important to me",
+    "vi": "… rất quan trọng với tôi",
+    "fn": "opinion",
+    "accepts": [
+      "noun"
+    ],
+    "level": "easy",
+    "fixed": [
+      "important to me"
+    ],
+    "cue": "… is important to me",
+    "example": "A good work-life balance is really important to me."
+  },
+  {
+    "id": "op-find",
+    "formula": "I find + N + quite + adj",
+    "vi": "Tôi thấy … khá …",
+    "fn": "opinion",
+    "accepts": [
+      "noun"
+    ],
+    "level": "mid",
+    "fixed": [
+      "I find"
+    ],
+    "cue": "I find … quite…",
+    "example": "I find the fast pace of life quite stressful."
+  },
+  {
+    "id": "op-important-to",
+    "formula": "It's important to + V",
+    "vi": "Việc … là rất quan trọng",
+    "fn": "opinion",
+    "accepts": [
+      "verb"
+    ],
+    "level": "mid",
+    "fixed": [
+      "important to"
+    ],
+    "cue": "It's important to…",
+    "example": "It's important to get enough sleep."
+  },
+  {
+    "id": "op-believe",
+    "formula": "I strongly believe that + mệnh đề",
+    "vi": "Tôi tin chắc rằng…",
+    "fn": "opinion",
+    "accepts": [
+      "clause"
+    ],
+    "level": "hard",
+    "fixed": [
+      "believe that"
+    ],
+    "cue": "I strongly believe that…",
+    "example": "I strongly believe that theory and practice go hand in hand."
+  },
+  {
+    "id": "hab-try",
+    "formula": "I try to + V",
+    "vi": "Tôi cố gắng…",
+    "fn": "habit",
+    "accepts": [
+      "verb"
+    ],
+    "level": "easy",
+    "fixed": [
+      "try to"
+    ],
+    "cue": "I try to…",
+    "example": "I try to stay in shape."
+  },
+  {
+    "id": "hab-used",
+    "formula": "I'm (not) used to + N / V-ing",
+    "vi": "Tôi (chưa) quen với…",
+    "fn": "habit",
+    "accepts": [
+      "noun",
+      "ing"
+    ],
+    "level": "easy",
+    "fixed": [
+      "used to"
+    ],
+    "cue": "I'm not used to…",
+    "example": "I'm not used to the fast pace of life."
+  },
+  {
+    "id": "hab-enjoy",
+    "formula": "I really enjoy + N / V-ing",
+    "vi": "Tôi rất thích…",
+    "fn": "habit",
+    "accepts": [
+      "noun",
+      "ing"
+    ],
+    "level": "easy",
+    "fixed": [
+      "enjoy"
+    ],
+    "cue": "I really enjoy…",
+    "example": "I really enjoy staying in touch with old friends."
+  },
+  {
+    "id": "hab-tend",
+    "formula": "I tend to + V",
+    "vi": "Tôi thường hay…",
+    "fn": "habit",
+    "accepts": [
+      "verb"
+    ],
+    "level": "mid",
+    "fixed": [
+      "tend to"
+    ],
+    "cue": "I tend to…",
+    "example": "I tend to cut down on sugar during the week."
+  },
+  {
+    "id": "cause-because",
+    "formula": "… because + mệnh đề",
+    "vi": "… vì…",
+    "fn": "cause",
+    "accepts": [
+      "clause"
+    ],
+    "level": "easy",
+    "fixed": [
+      "because"
+    ],
+    "cue": "… because…",
+    "example": "I walk to school because public transport is always crowded."
+  },
+  {
+    "id": "cause-because-of",
+    "formula": "Because of + N, S + V",
+    "vi": "Vì …, nên…",
+    "fn": "cause",
+    "accepts": [
+      "noun"
+    ],
+    "level": "mid",
+    "fixed": [
+      "because of"
+    ],
+    "cue": "Because of…,",
+    "example": "Because of the cost of living, many young people share a flat."
+  },
+  {
+    "id": "cause-reason",
+    "formula": "One reason is that + mệnh đề",
+    "vi": "Một lý do là…",
+    "fn": "cause",
+    "accepts": [
+      "clause"
+    ],
+    "level": "mid",
+    "fixed": [
+      "one reason is that"
+    ],
+    "cue": "One reason is that…",
+    "example": "One reason is that job opportunities are better in big cities."
+  },
+  {
+    "id": "cause-due-to",
+    "formula": "N + is mainly due to + N",
+    "vi": "… chủ yếu là do…",
+    "fn": "cause",
+    "accepts": [
+      "noun"
+    ],
+    "level": "hard",
+    "fixed": [
+      "due to"
+    ],
+    "cue": "… is mainly due to…",
+    "example": "Air pollution is mainly due to traffic."
+  },
+  {
+    "id": "res-help",
+    "formula": "N + helps me + V",
+    "vi": "… giúp tôi…",
+    "fn": "result",
+    "accepts": [
+      "noun"
+    ],
+    "level": "easy",
+    "fixed": [
+      "help me"
+    ],
+    "cue": "… helps me…",
+    "example": "Hands-on experience helps me remember things."
+  },
+  {
+    "id": "res-easier",
+    "formula": "N + makes it easier to + V",
+    "vi": "… giúp việc … dễ hơn",
+    "fn": "result",
+    "accepts": [
+      "noun"
+    ],
+    "level": "mid",
+    "fixed": [
+      "makes it easier to"
+    ],
+    "cue": "… makes it easier to…",
+    "example": "Public transport makes it easier to get around."
+  },
+  {
+    "id": "res-difficult",
+    "formula": "N + makes it difficult to + V",
+    "vi": "… khiến việc … trở nên khó",
+    "fn": "result",
+    "accepts": [
+      "noun"
+    ],
+    "level": "hard",
+    "fixed": [
+      "makes it difficult to"
+    ],
+    "cue": "… makes it difficult to…",
+    "example": "A fast pace of life makes it difficult to relax."
+  },
+  {
+    "id": "res-as-a-result",
+    "formula": "As a result, + mệnh đề",
+    "vi": "Vì vậy,…",
+    "fn": "result",
+    "accepts": [
+      "clause"
+    ],
+    "level": "mid",
+    "fixed": [
+      "as a result"
+    ],
+    "cue": "As a result,…",
+    "example": "As a result, I have more job opportunities."
+  },
+  {
+    "id": "res-advantage",
+    "formula": "One big advantage is + N",
+    "vi": "Một lợi ích lớn là…",
+    "fn": "result",
+    "accepts": [
+      "noun"
+    ],
+    "level": "mid",
+    "fixed": [
+      "advantage"
+    ],
+    "cue": "One big advantage is…",
+    "example": "One big advantage is a decent salary."
+  },
+  {
+    "id": "con-while",
+    "formula": "While + mệnh đề 1, mệnh đề 2",
+    "vi": "Trong khi…, thì…",
+    "fn": "contrast",
+    "accepts": [
+      "clause"
+    ],
+    "level": "hard",
+    "fixed": [
+      "while"
+    ],
+    "cue": "While…,",
+    "example": "While big cities offer more job opportunities, the cost of living is very high."
+  },
+  {
+    "id": "con-compared",
+    "formula": "Compared with + N, …",
+    "vi": "So với…, thì…",
+    "fn": "contrast",
+    "accepts": [
+      "noun"
+    ],
+    "level": "hard",
+    "fixed": [
+      "compared with"
+    ],
+    "cue": "Compared with…,",
+    "example": "Compared with public transport, cars cause much more air pollution."
+  },
+  {
+    "id": "conc-although",
+    "formula": "Although + mệnh đề 1, mệnh đề 2",
+    "vi": "Mặc dù…, nhưng…",
+    "fn": "concession",
+    "accepts": [
+      "clause"
+    ],
+    "level": "hard",
+    "fixed": [
+      "although"
+    ],
+    "cue": "Although…,",
+    "example": "Although I enjoy my job, I don't earn a decent salary."
+  },
+  {
+    "id": "conc-despite",
+    "formula": "Despite + N / V-ing, S + V",
+    "vi": "Mặc dù có…, …",
+    "fn": "concession",
+    "accepts": [
+      "noun",
+      "ing"
+    ],
+    "level": "hard",
+    "fixed": [
+      "despite"
+    ],
+    "cue": "Despite…,",
+    "example": "Despite the cost of living, I want to stay in the city."
+  },
+  {
+    "id": "exp-always",
+    "formula": "I've always wanted to + V",
+    "vi": "Tôi luôn muốn…",
+    "fn": "experience",
+    "accepts": [
+      "verb"
+    ],
+    "level": "mid",
+    "fixed": [
+      "always wanted to"
+    ],
+    "cue": "I've always wanted to…",
+    "example": "I've always wanted to pursue my passion for music."
+  },
+  {
+    "id": "exp-younger",
+    "formula": "When I was younger, I used to + V",
+    "vi": "Hồi nhỏ, tôi từng…",
+    "fn": "experience",
+    "accepts": [
+      "verb"
+    ],
+    "level": "mid",
+    "fixed": [
+      "when I was younger"
+    ],
+    "cue": "When I was younger, I used to…",
+    "example": "When I was younger, I used to stay in touch with friends by letter."
+  },
+  {
+    "id": "exp-last-time",
+    "formula": "The last time I + V-ed, …",
+    "vi": "Lần gần nhất tôi…",
+    "fn": "experience",
+    "accepts": [
+      "verb"
+    ],
+    "level": "hard",
+    "fixed": [
+      "the last time I"
+    ],
+    "cue": "The last time I…",
+    "example": "The last time I put my English into practice, I felt really confident."
+  }
+]

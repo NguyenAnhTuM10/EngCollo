@@ -2,14 +2,14 @@
 
 Ngày 20/11/2026. Dùng khi nhờ ChatGPT viết **nội dung** (cụm từ, câu hỏi, bài mẫu), rồi đưa lại cho Claude gắn vào code.
 
-Các prompt bên dưới bắt ChatGPT trả về đúng hình dạng dữ liệu trong `src/data/talk.ts` và `src/data/lessons.ts`. Nhờ vậy, khi dán vào gần như không phải sửa.
+Các prompt bên dưới bắt ChatGPT trả về đúng hình dạng dữ liệu trong `content/talk.json`, `content/ielts.json` và `content/uses.json` (JSON thuần, không phải TypeScript). Nhờ vậy, khi dán vào gần như không phải sửa. Kiểu dữ liệu và bộ kiểm tra nằm ở `shared/content.ts` (`validateContent`).
 
 ## 1. Cách dùng
 
 | Muốn thêm | Dùng | Mỗi lần chạy | Đích |
 |---|---|---|---|
-| Chủ đề giao tiếp hằng ngày (tab Giao tiếp, dòng sông) | Prompt A | 1 chủ đề (tối đa 2) | `src/data/talk.ts` |
-| Chủ đề IELTS (tab IELTS, ngọn núi) | Prompt B | 1 chủ đề | `src/data/lessons.ts` |
+| Chủ đề giao tiếp hằng ngày (tab Giao tiếp, dòng sông) | Prompt A | 1 chủ đề (tối đa 2) | `content/talk.json` |
+| Chủ đề IELTS (tab IELTS, ngọn núi) | Prompt B | 1 chủ đề | `content/ielts.json` |
 
 Mỗi lần chạy càng ít chủ đề thì ChatGPT càng ít sai. Muốn làm nhiều chủ đề thì chạy nhiều lần.
 
@@ -20,7 +20,7 @@ Mỗi lần chạy càng ít chủ đề thì ChatGPT càng ít sai. Muốn làm
    - tên chủ đề bạn muốn;
    - **danh sách cụm hiện có** (mục 4). Nhớ thêm cả các cụm ChatGPT đã viết ở lần trước mà chưa gắn vào app.
 4. Đọc qua kết quả. Nếu có câu nghe lạ hay nghĩa tiếng Việt chưa ổn, bảo ChatGPT sửa ngay trong cuộc trò chuyện đó.
-5. Dán **toàn bộ** câu trả lời cho Claude (khối ` ```ts ` và khối "Ghi chú cho Claude"), kèm một câu như: "Thêm chủ đề này vào talk.ts" hoặc "Thêm chủ đề này vào lessons.ts".
+5. Dán **toàn bộ** câu trả lời cho Claude (khối ` ```json ` và khối "Ghi chú cho Claude"), kèm một câu như: "Thêm chủ đề này vào talk.json" hoặc "Thêm chủ đề này vào ielts.json".
 
 Muốn làm chủ đề tiếp theo trong cùng cuộc trò chuyện thì gửi:
 
@@ -33,12 +33,21 @@ Làm tiếp chủ đề: <<tên chủ đề>>. Giữ nguyên mọi quy tắc và
 - thêm id bài mới vào `PUBLISHED` trong `tests/content.test.mjs`;
 - sửa các con số trong test, SPEC và CLAUDE.md (số chủ đề, số bài);
 - thêm câu trả lời mẫu cho tình huống vào `tests/talk.test.mjs`;
-- với IELTS: thêm chặng vào bản đồ núi (`CLIMB` trong `src/app/(tabs)/index.tsx`) và vào `UNIT_ORDER`;
-- chạy `npm test`, `npm run typecheck`, `npm run lint`, rồi sửa chỗ nào hỏng.
+- với IELTS: thêm chặng vào bản đồ núi (`CLIMB` trong `src/app/(tabs)/index.tsx`) và đặt chủ đề đúng chỗ trong `content/ielts.json` (mảng đã xếp sẵn theo thứ tự đường đi);
+- chạy `npm test` (có `validateContent` kiểm hình dạng và tham chiếu của mọi file JSON), `npm run typecheck`, `npm run lint`, rồi sửa chỗ nào hỏng.
 
-Chỉ thêm bài mới thì **không cần** tăng `CONTENT_VERSION`. Chỉ đổi tên id bài đã phát hành mới cần (xem `src/data/content.ts`).
+Chỉ thêm bài mới thì **không cần** tăng `CONTENT_VERSION`. Chỉ đổi tên id bài đã phát hành mới cần (xem `src/data/content.ts` và `content/meta.json`). Sửa chính tả một cụm đã phát hành thì ghi cặp cũ → mới vào `changes[…].phrases` trong `content/meta.json` để thẻ ôn và sổ tay của người học đi theo.
 
-## 2. Prompt A: chủ đề giao tiếp hằng ngày (`talk.ts`)
+### Thêm một chủ đề mới
+
+1. Chạy prompt tương ứng (bảng trên), đọc lại kết quả, dán object vào đúng file trong `content/`:
+   - giao tiếp: thêm vào mảng của `content/talk.json`;
+   - IELTS: thêm vào mảng của `content/ielts.json` (mảng đã xếp theo thứ tự đường đi; trong `lessons` xếp theo `part`), rồi gộp phần cụm × câu hỏi (Prompt C) vào `content/uses.json`. Mẫu câu mới (nếu có) vào `content/patterns.json`.
+2. Thêm id bài mới vào `PUBLISHED` trong `tests/content.test.mjs` (không bao giờ xoá dòng nào).
+3. Chạy `npm test`: `validateContent` (`shared/content.ts`) báo đúng chỗ sai, ví dụ "ielts: unit hometown, phrase 'x': kind must be noun or verb". Rồi `npm run typecheck` và `npm run lint`.
+4. Chỉ thêm bài mới thì không đổi `content/meta.json`. Đổi tên id bài hoặc sửa chính tả một cụm đã phát hành thì tăng `version` và ghi cặp cũ → mới vào `changes`.
+
+## 2. Prompt A: chủ đề giao tiếp hằng ngày (`talk.json`)
 
 Mỗi chủ đề gồm 6 cụm, chia thành 2 bài, mỗi bài 3 cụm. Bài nào cũng kết thúc bằng một tình huống: một người bạn nói một câu, người học trả lời bằng một cụm vừa học.
 
@@ -47,7 +56,7 @@ Bạn là người viết nội dung cho EngCollo, một app luyện collocation
 
 NHIỆM VỤ
 Viết 1 chủ đề giao tiếp mới: <<TÊN CHỦ ĐỀ, ví dụ: "Thời tiết", "Ở nhà", "Tiền bạc", "Hẹn hò, rủ rê">>.
-Kết quả phải là MỘT object TypeScript đúng kiểu `TalkTopic` dưới đây, để dán thẳng vào mảng `TALK_TOPICS` trong file `src/data/talk.ts`.
+Kết quả phải là MỘT object JSON đúng kiểu `TalkTopic` dưới đây (kiểu viết bằng TypeScript chỉ để mô tả), để dán thẳng vào mảng trong file `content/talk.json`.
 
 KIỂU DỮ LIỆU (không được thêm hay bớt trường)
 ```ts
@@ -135,10 +144,9 @@ Bài (`lessons`):
 - `scene.line`: câu người đó nói, tiếng Anh, 4–10 từ, giọng bạn bè hoặc đồng nghiệp. Câu này phải để người học trả lời TỰ NHIÊN bằng ít nhất 1 trong 3 cụm của bài (tốt nhất là 2–3 cụm đều dùng được).
 
 ĐỊNH DẠNG ĐẦU RA (bắt buộc)
-1. Một khối ```ts chỉ chứa object `{ id: ..., ... },`. Không có `import`, `export`, tên biến hay chú thích giải thích.
-   - Viết theo kiểu Prettier: thụt lề 2 dấu cách, dấu phẩy cuối mỗi phần tử.
-   - Chuỗi dùng nháy đơn '...'. Chuỗi nào có dấu nháy đơn (I'm, don't, one's) thì dùng nháy kép "...".
-   - Dùng dấu nháy thẳng ' ", không dùng nháy cong ’ “.
+1. Một khối ```json chỉ chứa một object JSON `{ "id": ..., ... }`. Không có chú thích hay chữ giải thích.
+   - JSON hợp lệ: tên trường và chuỗi dùng nháy kép "...", KHÔNG có dấu phẩy ở phần tử cuối, thụt lề 2 dấu cách.
+   - Dấu nháy đơn trong tiếng Anh (I'm, don't, one's) viết nháy thẳng ' ngay trong chuỗi; không dùng nháy cong ’ “.
 2. Sau đó một khối ```text có tiêu đề "Ghi chú cho Claude", gồm:
    - id hai bài;
    - với mỗi bài, 1 câu trả lời mẫu cho `scene.line`: ít nhất 4 từ, có dùng một cụm của bài. Ví dụ: `food-1: Let's grab a bite near the office.`;
@@ -146,71 +154,145 @@ Bài (`lessons`):
 Không viết gì khác ngoài 2 khối này.
 
 VÍ DỤ ĐÚNG ĐỊNH DẠNG (chủ đề "Ăn uống" đang có trong app, KHÔNG được chép lại cụm của nó)
-```ts
-  {
-    id: 'food',
-    title: 'Ăn uống',
-    icon: 'silverware-fork-knife',
-    place: 'Suối rừng',
-    phrases: [
-      {
-        phrase: 'grab a bite',
-        meaning: 'ăn vội chút gì đó',
-        example: "Let's grab a bite before the movie.",
-        variations: ["Let's get something quick to eat before the movie.", "Let's have a snack before the movie."],
-        blank: { word: 'grab', wrong: ['catch', 'hold'], explain: 'grab a bite: ăn nhanh chút gì.' },
-      },
-      {
-        phrase: 'eat out',
-        meaning: 'ăn ở ngoài, đi ăn nhà hàng',
-        example: 'We usually eat out on Friday nights.',
-        variations: ['We usually go to a restaurant on Friday nights.', "We don't cook on Friday nights."],
-        blank: { word: 'out', wrong: ['away', 'off'], explain: 'eat out: ăn ở ngoài, không nấu ở nhà.' },
-      },
-      {
-        phrase: 'make a reservation',
-        meaning: 'đặt bàn, đặt chỗ trước',
-        example: "I'll make a reservation for four people.",
-        variations: ["I'll book a table for four.", "I'll reserve a table for four people."],
-        blank: { word: 'make', wrong: ['do', 'take'], explain: 'make a reservation: đặt chỗ (dùng "make").' },
-      },
-      {
-        phrase: 'ask for the bill',
-        meaning: 'xin thanh toán (ở quán ăn)',
-        example: 'Can we ask for the bill, please?',
-        variations: ['Could we have the bill, please?', 'Can we pay now, please?'],
-        blank: { word: 'for', wrong: ['about', 'to'], explain: 'ask for something: xin, yêu cầu cái gì.' },
-      },
-      {
-        phrase: 'have a sweet tooth',
-        meaning: 'rất thích đồ ngọt',
-        example: 'My little sister has a sweet tooth.',
-        variations: ['My little sister loves sweets.', 'My little sister can never say no to cake.'],
-        blank: { word: 'sweet', wrong: ['sugar', 'candy'], explain: 'have a sweet tooth: hảo ngọt.' },
-      },
-      {
-        phrase: 'skip breakfast',
-        meaning: 'bỏ bữa sáng',
-        example: "I often skip breakfast when I'm in a hurry.",
-        variations: ["I often don't eat breakfast when I'm busy.", 'I sometimes go to work without breakfast.'],
-        blank: { word: 'skip', wrong: ['jump', 'pass'], explain: 'skip a meal: bỏ một bữa ăn.' },
-      },
-    ],
-    lessons: [
-      {
-        id: 'food-1',
-        title: 'Rủ đi ăn',
-        phrases: ['grab a bite', 'eat out', 'make a reservation'],
-        scene: { vi: 'Đồng nghiệp hỏi bạn tối nay ăn gì.', line: "I'm so hungry. Any plans for dinner?" },
-      },
-      {
-        id: 'food-2',
-        title: 'Ở quán',
-        phrases: ['ask for the bill', 'have a sweet tooth', 'skip breakfast'],
-        scene: { vi: 'Bạn và bạn thân vừa ăn xong, bạn ấy hỏi có gọi tráng miệng không.', line: 'That was delicious! Shall we get dessert?' },
-      },
-    ],
-  },
+```json
+{
+  "id": "food",
+  "title": "Ăn uống",
+  "icon": "silverware-fork-knife",
+  "place": "Suối rừng",
+  "phrases": [
+    {
+      "phrase": "grab a bite",
+      "meaning": "ăn vội chút gì đó",
+      "example": "Let's grab a bite before the movie.",
+      "variations": [
+        "Let's get something quick to eat before the movie.",
+        "Let's have a snack before the movie."
+      ],
+      "blank": {
+        "word": "grab",
+        "wrong": [
+          "catch",
+          "hold"
+        ],
+        "explain": "grab a bite: ăn nhanh chút gì."
+      }
+    },
+    {
+      "phrase": "eat out",
+      "meaning": "ăn ở ngoài, đi ăn nhà hàng",
+      "example": "We usually eat out on Friday nights.",
+      "variations": [
+        "We usually go to a restaurant on Friday nights.",
+        "We don't cook on Friday nights."
+      ],
+      "blank": {
+        "word": "out",
+        "wrong": [
+          "away",
+          "off"
+        ],
+        "explain": "eat out: ăn ở ngoài, không nấu ở nhà."
+      }
+    },
+    {
+      "phrase": "make a reservation",
+      "meaning": "đặt bàn, đặt chỗ trước",
+      "example": "I'll make a reservation for four people.",
+      "variations": [
+        "I'll book a table for four.",
+        "I'll reserve a table for four people."
+      ],
+      "blank": {
+        "word": "make",
+        "wrong": [
+          "do",
+          "take"
+        ],
+        "explain": "make a reservation: đặt chỗ (dùng \"make\")."
+      }
+    },
+    {
+      "phrase": "ask for the bill",
+      "meaning": "xin thanh toán (ở quán ăn)",
+      "example": "Can we ask for the bill, please?",
+      "variations": [
+        "Could we have the bill, please?",
+        "Can we pay now, please?"
+      ],
+      "blank": {
+        "word": "for",
+        "wrong": [
+          "about",
+          "to"
+        ],
+        "explain": "ask for something: xin, yêu cầu cái gì."
+      }
+    },
+    {
+      "phrase": "have a sweet tooth",
+      "meaning": "rất thích đồ ngọt",
+      "example": "My little sister has a sweet tooth.",
+      "variations": [
+        "My little sister loves sweets.",
+        "My little sister can never say no to cake."
+      ],
+      "blank": {
+        "word": "sweet",
+        "wrong": [
+          "sugar",
+          "candy"
+        ],
+        "explain": "have a sweet tooth: hảo ngọt."
+      }
+    },
+    {
+      "phrase": "skip breakfast",
+      "meaning": "bỏ bữa sáng",
+      "example": "I often skip breakfast when I'm in a hurry.",
+      "variations": [
+        "I often don't eat breakfast when I'm busy.",
+        "I sometimes go to work without breakfast."
+      ],
+      "blank": {
+        "word": "skip",
+        "wrong": [
+          "jump",
+          "pass"
+        ],
+        "explain": "skip a meal: bỏ một bữa ăn."
+      }
+    }
+  ],
+  "lessons": [
+    {
+      "id": "food-1",
+      "title": "Rủ đi ăn",
+      "phrases": [
+        "grab a bite",
+        "eat out",
+        "make a reservation"
+      ],
+      "scene": {
+        "vi": "Đồng nghiệp hỏi bạn tối nay ăn gì.",
+        "line": "I'm so hungry. Any plans for dinner?"
+      }
+    },
+    {
+      "id": "food-2",
+      "title": "Ở quán",
+      "phrases": [
+        "ask for the bill",
+        "have a sweet tooth",
+        "skip breakfast"
+      ],
+      "scene": {
+        "vi": "Bạn và bạn thân vừa ăn xong, bạn ấy hỏi có gọi tráng miệng không.",
+        "line": "That was delicious! Shall we get dessert?"
+      }
+    }
+  ]
+}
 ```
 
 TỰ KIỂM TRA TRƯỚC KHI TRẢ LỜI
@@ -225,13 +307,13 @@ Làm lần lượt từng mục với từng cụm. Mục nào sai thì sửa r�
 8. `variations` có đúng 2 câu, cùng ý và không chứa cụm.
 9. Câu `scene.line` trả lời tự nhiên được bằng ít nhất 1 cụm của bài. Câu trả lời mẫu trong ghi chú có dùng cụm và dài ≥ 4 từ.
 10. Tiếng Anh trong mọi trường không có dấu tiếng Việt và không có emoji. Chính tả Anh-Anh. Nháy thẳng.
-11. Object là TypeScript hợp lệ: nháy không lỗi, dấu phẩy đủ, đúng tên trường, không thừa trường.
+11. Object là JSON hợp lệ: nháy kép, không dấu phẩy thừa, đúng tên trường, không thừa trường.
 
 DANH SÁCH CỤM ĐÃ CÓ (không được dùng lại)
 <<DÁN DANH SÁCH CỤM HIỆN CÓ Ở ĐÂY: cả cụm Giao tiếp lẫn IELTS>>
 ````
 
-## 3. Prompt B: chủ đề IELTS (`lessons.ts`)
+## 3. Prompt B: chủ đề IELTS (`ielts.json`)
 
 Mỗi chủ đề IELTS gồm:
 - một ngân hàng 7–8 cụm;
@@ -248,9 +330,7 @@ Nguyên tắc cốt lõi của app: người học nói ý CỦA CHÍNH HỌ, kh
 
 NHIỆM VỤ
 Viết 1 chủ đề IELTS mới: <<TÊN CHỦ ĐỀ, ví dụ: "Du lịch và giao thông", "Lễ hội và văn hoá", "Con người và các mối quan hệ">>.
-Kết quả gồm 2 phần:
-- (1) MỘT object kiểu `Unit`, để dán vào mảng `UNITS` trong `src/data/lessons.ts`;
-- (2) MỘT mục cue card Part 2, để dán vào object `PART2` cùng file.
+Kết quả là MỘT object JSON kiểu `Unit` (kiểu viết bằng TypeScript chỉ để mô tả), để dán vào mảng trong `content/ielts.json`. Cue card Part 2 là một phần tử của `lessons`, đứng giữa các câu Part 1 và Part 3 (mảng `lessons` xếp theo `part` tăng dần).
 
 KIỂU DỮ LIỆU (không được thêm hay bớt trường)
 ```ts
@@ -369,184 +449,344 @@ Cue card Part 2 (phần 2):
 - `builder`: như trên.
 
 ĐỊNH DẠNG ĐẦU RA (bắt buộc)
-1. Khối ```ts thứ nhất: chỉ object Unit `{ id: ..., ... },`. Trong đó `lessons` chỉ có 3 câu Part 1/Part 3, xếp Part 1 trước.
-2. Khối ```ts thứ hai: chỉ mục cue card, dạng `<id chủ đề>: { id: '<tiền tố>-p2', part: 2, ... },`.
-   Quy tắc chung cho cả hai khối:
-   - không có import/export, không chú thích;
-   - thụt lề 2 dấu cách, dấu phẩy cuối;
-   - nháy đơn; chuỗi có dấu nháy đơn thì dùng nháy kép;
-   - nháy thẳng, không nháy cong;
-   - bài mẫu dài xuống dòng như ví dụ.
-3. Khối ```text "Ghi chú cho Claude":
+1. Một khối ```json: chỉ một object `Unit` `{ "id": ..., ... }`. Trong `lessons` có 4 bài xếp theo `part`: các câu Part 1, rồi cue card Part 2 (`"id": "<tiền tố>-p2"`, `"part": 2`, có `bullets`), rồi câu Part 3.
+   Quy tắc:
+   - JSON hợp lệ: nháy kép cho tên trường và chuỗi, không dấu phẩy ở phần tử cuối, không chú thích;
+   - thụt lề 2 dấu cách;
+   - nháy đơn thẳng ' ngay trong chuỗi tiếng Anh, không nháy cong;
+   - mỗi bài mẫu nằm trên một dòng.
+2. Khối ```text "Ghi chú cho Claude":
    - 4 id bài;
    - tên chặng trên bản đồ núi (tiếng Việt, 2–3 từ, cảnh núi, cỏ, rừng, hồ, mây; không cảnh đất vàng hay sa mạc);
    - 1 tên icon MaterialCommunityIcons hợp chủ đề;
-   - chủ đề nên đứng sau chủ đề nào (từ cụ thể đến trừu tượng: hometown, education, work, health, technology, environment);
+   - chủ đề nên đứng sau chủ đề nào trong `content/ielts.json` (từ cụ thể đến trừu tượng: hometown, education, work, health, technology, environment);
    - chỗ còn phân vân.
-Không viết gì khác ngoài 3 khối này.
+Không viết gì khác ngoài 2 khối này.
 
 VÍ DỤ ĐÚNG ĐỊNH DẠNG (chủ đề "Quê hương" đang có trong app, KHÔNG được chép lại cụm hay câu hỏi của nó)
-```ts
-  {
-    id: 'hometown',
-    title: 'Quê hương',
-    emoji: '🏡',
-    phrases: [
-      {
-        phrase: 'a peaceful atmosphere',
-        kind: 'noun',
-        meaning: 'bầu không khí yên bình',
-        example: 'My hometown has a peaceful atmosphere.',
-        variations: ['My hometown is quiet and relaxing.', 'Life in my hometown is slow and calm.'],
-        triggers: ['quiet', 'peaceful', 'calm', 'relax', 'relaxing', 'slow', 'not noisy', 'fresh air'],
-        blank: { word: 'atmosphere', wrong: ['atmospheric', 'air'], explain: 'a peaceful atmosphere: bầu không khí yên bình.' },
+```json
+{
+  "id": "hometown",
+  "title": "Quê hương",
+  "emoji": "🏡",
+  "phrases": [
+    {
+      "phrase": "a peaceful atmosphere",
+      "kind": "noun",
+      "meaning": "bầu không khí yên bình",
+      "example": "My hometown has a peaceful atmosphere.",
+      "variations": [
+        "My hometown is quiet and relaxing.",
+        "Life in my hometown is slow and calm."
+      ],
+      "triggers": [
+        "quiet",
+        "peaceful",
+        "calm",
+        "relax",
+        "relaxing",
+        "slow",
+        "not noisy",
+        "fresh air"
+      ],
+      "blank": {
+        "word": "atmosphere",
+        "wrong": [
+          "atmospheric",
+          "air"
+        ],
+        "explain": "a peaceful atmosphere: bầu không khí yên bình."
+      }
+    },
+    {
+      "phrase": "be famous for",
+      "meaning": "nổi tiếng về",
+      "example": "My hometown is famous for its seafood.",
+      "variations": [
+        "My hometown is well known for its seafood.",
+        "Many tourists come to my hometown for its seafood."
+      ],
+      "triggers": [
+        "famous",
+        "known",
+        "popular",
+        "special",
+        "tourist",
+        "tourists",
+        "specialty",
+        "speciality"
+      ],
+      "blank": {
+        "word": "for",
+        "wrong": [
+          "of",
+          "with"
+        ],
+        "explain": "be famous for something: nổi tiếng về."
+      }
+    },
+    {
+      "phrase": "local specialities",
+      "meaning": "đặc sản địa phương",
+      "example": "You should try the local specialities when you visit.",
+      "variations": [
+        "You should try the traditional food there.",
+        "The street food there is amazing."
+      ],
+      "triggers": [
+        "food",
+        "eat",
+        "dish",
+        "dishes",
+        "delicious",
+        "noodle",
+        "noodles",
+        "street food",
+        "pho",
+        "seafood"
+      ],
+      "blank": {
+        "word": "local",
+        "wrong": [
+          "location",
+          "locally"
+        ],
+        "explain": "local specialities: đặc sản địa phương."
+      }
+    },
+    {
+      "phrase": "a close-knit community",
+      "meaning": "một cộng đồng gắn bó",
+      "example": "People there live in a close-knit community.",
+      "variations": [
+        "Everyone in my neighbourhood knows each other.",
+        "My neighbours are very friendly and helpful."
+      ],
+      "triggers": [
+        "friendly",
+        "neighbour",
+        "neighbor",
+        "neighbours",
+        "neighbors",
+        "people are",
+        "kind",
+        "help each other",
+        "know each other"
+      ],
+      "blank": {
+        "word": "close-knit",
+        "wrong": [
+          "close-tied",
+          "tight-close"
+        ],
+        "explain": "a close-knit community: cộng đồng gắn bó."
+      }
+    },
+    {
+      "phrase": "job opportunities",
+      "meaning": "cơ hội việc làm",
+      "example": "Big cities offer more job opportunities.",
+      "variations": [
+        "It's easier to find a job in big cities.",
+        "Big cities have a wider range of jobs."
+      ],
+      "triggers": [
+        "job",
+        "jobs",
+        "work",
+        "career",
+        "opportunity",
+        "opportunities",
+        "earn",
+        "salary",
+        "money"
+      ],
+      "blank": {
+        "word": "opportunities",
+        "wrong": [
+          "occasions",
+          "possibilities"
+        ],
+        "explain": "job opportunities: cơ hội việc làm."
+      }
+    },
+    {
+      "phrase": "the cost of living",
+      "meaning": "chi phí sinh hoạt",
+      "example": "The cost of living in big cities is very high.",
+      "variations": [
+        "Life in big cities is very expensive.",
+        "Rent in big cities is very high."
+      ],
+      "triggers": [
+        "expensive",
+        "cost",
+        "rent",
+        "price",
+        "prices",
+        "cheap"
+      ],
+      "blank": {
+        "word": "living",
+        "wrong": [
+          "life",
+          "live"
+        ],
+        "explain": "the cost of living: chi phí sinh hoạt."
+      }
+    },
+    {
+      "phrase": "a fast pace of life",
+      "meaning": "nhịp sống nhanh",
+      "example": "Many young people enjoy the fast pace of life in the city.",
+      "variations": [
+        "City life is busy and exciting.",
+        "Things move quickly in the city."
+      ],
+      "triggers": [
+        "busy",
+        "crowded",
+        "noisy",
+        "fast",
+        "exciting",
+        "modern",
+        "traffic",
+        "entertainment"
+      ],
+      "blank": {
+        "word": "pace",
+        "wrong": [
+          "speed",
+          "step"
+        ],
+        "explain": "the pace of life: nhịp sống."
+      }
+    }
+  ],
+  "lessons": [
+    {
+      "id": "home-1",
+      "part": 1,
+      "question": "Where is your hometown, and what is it like?",
+      "questionVi": "Quê bạn ở đâu và nơi đó như thế nào?",
+      "hints": [
+        "Vị trí: miền nào, gần thành phố nào.",
+        "Đặc điểm: yên tĩnh, đông đúc, gần biển…",
+        "Một điều nổi tiếng ở đó."
+      ],
+      "starter": "My hometown is... It is known for...",
+      "focus": [
+        "be famous for",
+        "a peaceful atmosphere",
+        "local specialities"
+      ],
+      "sample": {
+        "simple": "My hometown is Hue, a city in central Vietnam. It is quiet and beautiful. It is famous for its old buildings and delicious food.",
+        "strong": "I'm from Hue, a small city in central Vietnam. It has a really peaceful atmosphere, and it's famous for its royal history and its local specialities, especially the spicy beef noodle soup."
       },
-      {
-        phrase: 'be famous for',
-        meaning: 'nổi tiếng về',
-        example: 'My hometown is famous for its seafood.',
-        variations: ['My hometown is well known for its seafood.', 'Many tourists come to my hometown for its seafood.'],
-        triggers: ['famous', 'known', 'popular', 'special', 'tourist', 'tourists', 'specialty', 'speciality'],
-        blank: { word: 'for', wrong: ['of', 'with'], explain: 'be famous for something: nổi tiếng về.' },
+      "builder": {
+        "a": "My hometown is quite small.",
+        "b": "It is famous for its history.",
+        "connector": "but",
+        "hint": "Mệnh đề 1, but + mệnh đề 2.",
+        "combined": "My hometown is quite small, but it is famous for its history."
+      }
+    },
+    {
+      "id": "home-2",
+      "part": 1,
+      "question": "What do you like most about living there?",
+      "questionVi": "Bạn thích nhất điều gì khi sống ở đó?",
+      "hints": [
+        "Con người, đồ ăn, không khí.",
+        "Một nơi bạn hay đến.",
+        "So sánh ngắn với nơi khác."
+      ],
+      "starter": "What I like most is...",
+      "focus": [
+        "a close-knit community",
+        "local specialities",
+        "a peaceful atmosphere"
+      ],
+      "sample": {
+        "simple": "What I like most is the food. It is cheap and very delicious. Also, the people there are very friendly.",
+        "strong": "What I like most is the sense of community. People there live in a close-knit community, so neighbours always look out for each other, which I really miss now that I live in a big city."
       },
-      {
-        phrase: 'local specialities',
-        meaning: 'đặc sản địa phương',
-        example: 'You should try the local specialities when you visit.',
-        variations: ['You should try the traditional food there.', 'The street food there is amazing.'],
-        triggers: ['food', 'eat', 'dish', 'dishes', 'delicious', 'noodle', 'noodles', 'street food', 'pho', 'seafood'],
-        blank: { word: 'local', wrong: ['location', 'locally'], explain: 'local specialities: đặc sản địa phương.' },
+      "builder": {
+        "a": "People in my hometown are very friendly.",
+        "b": "Neighbours always help each other.",
+        "connector": "so",
+        "hint": "Mệnh đề 1, so + mệnh đề 2.",
+        "combined": "People in my hometown are very friendly, so neighbours always help each other."
+      }
+    },
+    {
+      "id": "home-3",
+      "part": 3,
+      "question": "Why do many young people move to big cities?",
+      "questionVi": "Tại sao nhiều người trẻ chuyển lên thành phố lớn?",
+      "hints": [
+        "Cơ hội việc làm và học tập.",
+        "Dịch vụ, giải trí tốt hơn.",
+        "Mặt trái: chi phí cao, áp lực."
+      ],
+      "starter": "Many young people move to big cities because...",
+      "focus": [
+        "job opportunities",
+        "the cost of living",
+        "a fast pace of life"
+      ],
+      "sample": {
+        "simple": "Many young people move to big cities because there are more jobs. They can also study at good universities. But life in the city is expensive.",
+        "strong": "Many young people move to big cities because there are far more job opportunities and better universities. They also enjoy the fast pace of life, even though the cost of living is much higher."
       },
-      {
-        phrase: 'a close-knit community',
-        meaning: 'một cộng đồng gắn bó',
-        example: 'People there live in a close-knit community.',
-        variations: ['Everyone in my neighbourhood knows each other.', 'My neighbours are very friendly and helpful.'],
-        triggers: ['friendly', 'neighbour', 'neighbor', 'neighbours', 'neighbors', 'people are', 'kind', 'help each other', 'know each other'],
-        blank: { word: 'close-knit', wrong: ['close-tied', 'tight-close'], explain: 'a close-knit community: cộng đồng gắn bó.' },
-      },
-      {
-        phrase: 'job opportunities',
-        meaning: 'cơ hội việc làm',
-        example: 'Big cities offer more job opportunities.',
-        variations: ["It's easier to find a job in big cities.", 'Big cities have a wider range of jobs.'],
-        triggers: ['job', 'jobs', 'work', 'career', 'opportunity', 'opportunities', 'earn', 'salary', 'money'],
-        blank: { word: 'opportunities', wrong: ['occasions', 'possibilities'], explain: 'job opportunities: cơ hội việc làm.' },
-      },
-      {
-        phrase: 'the cost of living',
-        meaning: 'chi phí sinh hoạt',
-        example: 'The cost of living in big cities is very high.',
-        variations: ['Life in big cities is very expensive.', 'Rent in big cities is very high.'],
-        triggers: ['expensive', 'cost', 'rent', 'price', 'prices', 'cheap'],
-        blank: { word: 'living', wrong: ['life', 'live'], explain: 'the cost of living: chi phí sinh hoạt.' },
-      },
-      {
-        phrase: 'a fast pace of life',
-        meaning: 'nhịp sống nhanh',
-        example: 'Many young people enjoy the fast pace of life in the city.',
-        variations: ['City life is busy and exciting.', 'Things move quickly in the city.'],
-        triggers: ['busy', 'crowded', 'noisy', 'fast', 'exciting', 'modern', 'traffic', 'entertainment'],
-        blank: { word: 'pace', wrong: ['speed', 'step'], explain: 'the pace of life: nhịp sống.' },
-      },
-    ],
-    lessons: [
-      {
-        id: 'home-1',
-        part: 1,
-        question: 'Where is your hometown, and what is it like?',
-        questionVi: 'Quê bạn ở đâu và nơi đó như thế nào?',
-        hints: ['Vị trí: miền nào, gần thành phố nào.', 'Đặc điểm: yên tĩnh, đông đúc, gần biển…', 'Một điều nổi tiếng ở đó.'],
-        starter: 'My hometown is... It is known for...',
-        focus: ['be famous for', 'a peaceful atmosphere', 'local specialities'],
-        sample: {
-          simple:
-            'My hometown is Hue, a city in central Vietnam. It is quiet and beautiful. It is famous for its old buildings and delicious food.',
-          strong:
-            "I'm from Hue, a small city in central Vietnam. It has a really peaceful atmosphere, and it's famous for its royal history and its local specialities, especially the spicy beef noodle soup.",
-        },
-        builder: {
-          a: 'My hometown is quite small.',
-          b: 'It is famous for its history.',
-          connector: 'but',
-          hint: 'Mệnh đề 1, but + mệnh đề 2.',
-          combined: 'My hometown is quite small, but it is famous for its history.',
-        },
-      },
-      {
-        id: 'home-2',
-        part: 1,
-        question: 'What do you like most about living there?',
-        questionVi: 'Bạn thích nhất điều gì khi sống ở đó?',
-        hints: ['Con người, đồ ăn, không khí.', 'Một nơi bạn hay đến.', 'So sánh ngắn với nơi khác.'],
-        starter: 'What I like most is...',
-        focus: ['a close-knit community', 'local specialities', 'a peaceful atmosphere'],
-        sample: {
-          simple: 'What I like most is the food. It is cheap and very delicious. Also, the people there are very friendly.',
-          strong:
-            'What I like most is the sense of community. People there live in a close-knit community, so neighbours always look out for each other, which I really miss now that I live in a big city.',
-        },
-        builder: {
-          a: 'People in my hometown are very friendly.',
-          b: 'Neighbours always help each other.',
-          connector: 'so',
-          hint: 'Mệnh đề 1, so + mệnh đề 2.',
-          combined: 'People in my hometown are very friendly, so neighbours always help each other.',
-        },
-      },
-      {
-        id: 'home-3',
-        part: 3,
-        question: 'Why do many young people move to big cities?',
-        questionVi: 'Tại sao nhiều người trẻ chuyển lên thành phố lớn?',
-        hints: ['Cơ hội việc làm và học tập.', 'Dịch vụ, giải trí tốt hơn.', 'Mặt trái: chi phí cao, áp lực.'],
-        starter: 'Many young people move to big cities because...',
-        focus: ['job opportunities', 'the cost of living', 'a fast pace of life'],
-        sample: {
-          simple:
-            'Many young people move to big cities because there are more jobs. They can also study at good universities. But life in the city is expensive.',
-          strong:
-            'Many young people move to big cities because there are far more job opportunities and better universities. They also enjoy the fast pace of life, even though the cost of living is much higher.',
-        },
-        builder: {
-          a: 'Big cities offer more job opportunities.',
-          b: 'The cost of living is much higher.',
-          connector: 'although',
-          hint: 'Although + mệnh đề 1, mệnh đề 2.',
-          combined: 'Although big cities offer more job opportunities, the cost of living is much higher.',
-        },
-      },
-    ],
-  },
+      "builder": {
+        "a": "Big cities offer more job opportunities.",
+        "b": "The cost of living is much higher.",
+        "connector": "although",
+        "hint": "Although + mệnh đề 1, mệnh đề 2.",
+        "combined": "Although big cities offer more job opportunities, the cost of living is much higher."
+      }
+    }
+  ]
+}
 ```
-```ts
-  hometown: {
-    id: 'home-p2',
-    part: 2,
-    question: 'Describe a place in your hometown that you like to visit.',
-    questionVi: 'Hãy tả một nơi ở quê bạn mà bạn thích đến.',
-    bullets: ['where it is', 'what it looks like', 'what you usually do there', 'and explain why you like this place'],
-    hints: [
-      'Chọn một nơi bạn thật sự hay đến: công viên, chợ, quán cà phê, bờ sông…',
-      'Tả 2–3 chi tiết bạn nhìn thấy, nghe thấy.',
-      'Kết bằng cảm xúc: vì sao nơi đó quan trọng với bạn.',
-    ],
-    starter: "I'd like to talk about…",
-    focus: ['a peaceful atmosphere', 'be famous for', 'local specialities'],
-    sample: {
-      simple:
-        'I want to talk about the Perfume River in my hometown, Hue. It is in the centre of the city. The river is long and very beautiful, especially in the evening. I usually go there with my friends. We walk along the river and eat street food. I like this place because it is quiet and it makes me feel relaxed.',
-      strong:
-        "I'd like to talk about the Perfume River in my hometown, Hue. It runs right through the city centre, so it's easy to get to. In the evening, it looks really peaceful, with small boats and colourful lights on the bridges. Whenever I go back home, I meet my old friends there, and we walk along the riverbank and try the local specialities from the street stalls. Sometimes we just sit on the grass and chat for hours. What I love most is the peaceful atmosphere. Life in the big city is so hectic, so an evening by the river helps me slow down. It also reminds me of my childhood, which is why it means a lot to me.",
-    },
-    builder: {
-      a: 'The river is in the city centre.',
-      b: 'It is easy to get to.',
-      connector: 'so',
-      hint: 'Mệnh đề 1, so + mệnh đề 2.',
-      combined: 'The river is in the city centre, so it is easy to get to.',
-    },
+Cue card Part 2 của chủ đề đó (một phần tử của `lessons`, đứng giữa Part 1 và Part 3):
+```json
+{
+  "id": "home-p2",
+  "part": 2,
+  "question": "Describe a place in your hometown that you like to visit.",
+  "questionVi": "Hãy tả một nơi ở quê bạn mà bạn thích đến.",
+  "bullets": [
+    "where it is",
+    "what it looks like",
+    "what you usually do there",
+    "and explain why you like this place"
+  ],
+  "hints": [
+    "Chọn một nơi bạn thật sự hay đến: công viên, chợ, quán cà phê, bờ sông…",
+    "Tả 2–3 chi tiết bạn nhìn thấy, nghe thấy.",
+    "Kết bằng cảm xúc: vì sao nơi đó quan trọng với bạn."
+  ],
+  "starter": "I'd like to talk about…",
+  "focus": [
+    "a peaceful atmosphere",
+    "be famous for",
+    "local specialities"
+  ],
+  "sample": {
+    "simple": "I want to talk about the Perfume River in my hometown, Hue. It is in the centre of the city. The river is long and very beautiful, especially in the evening. I usually go there with my friends. We walk along the river and eat street food. I like this place because it is quiet and it makes me feel relaxed.",
+    "strong": "I'd like to talk about the Perfume River in my hometown, Hue. It runs right through the city centre, so it's easy to get to. In the evening, it looks really peaceful, with small boats and colourful lights on the bridges. Whenever I go back home, I meet my old friends there, and we walk along the riverbank and try the local specialities from the street stalls. Sometimes we just sit on the grass and chat for hours. What I love most is the peaceful atmosphere. Life in the big city is so hectic, so an evening by the river helps me slow down. It also reminds me of my childhood, which is why it means a lot to me."
   },
+  "builder": {
+    "a": "The river is in the city centre.",
+    "b": "It is easy to get to.",
+    "connector": "so",
+    "hint": "Mệnh đề 1, so + mệnh đề 2.",
+    "combined": "The river is in the city centre, so it is easy to get to."
+  }
+}
 ```
 
 TỰ KIỂM TRA TRƯỚC KHI TRẢ LỜI
@@ -563,43 +803,43 @@ Làm lần lượt từng mục. Mục nào sai thì sửa rồi mới trả l�
 10. `bullets` có 4 ý, ý cuối bắt đầu bằng "and explain".
 11. `builder`: connector nằm trong danh sách cho phép, `hint` đúng mẫu, `combined` đúng ngữ pháp và khớp a + b.
 12. Phần tiếng Anh không có dấu tiếng Việt, không có emoji (trừ trường `emoji`). Chính tả Anh-Anh. Nháy thẳng.
-13. TypeScript hợp lệ: nháy không lỗi, dấu phẩy đủ, đúng tên trường, không thừa trường.
+13. JSON hợp lệ: nháy kép, không dấu phẩy thừa, đúng tên trường, không thừa trường.
 
 DANH SÁCH CỤM ĐÃ CÓ (không được dùng lại)
 <<DÁN DANH SÁCH CỤM HIỆN CÓ Ở ĐÂY: cả cụm Giao tiếp lẫn IELTS>>
 ````
 
-## 3b. Prompt C: cụm × câu hỏi cho đường Chọn cụm (`uses.ts`)
+## 3b. Prompt C: cụm × câu hỏi cho đường Chọn cụm (`uses.json`)
 
-Người học chọn bất kỳ 1–3 cụm trong danh sách của câu hỏi, nên mỗi câu hỏi cần nội dung cho **từng cụm** của chủ đề (SPEAKING.md §2.7). Chạy prompt này một lần cho mỗi chủ đề, dán kết quả vào `src/data/uses.ts`. Test `tests/sentence.test.mjs` kiểm mọi tổ hợp.
+Người học chọn bất kỳ 1–3 cụm trong danh sách của câu hỏi, nên mỗi câu hỏi cần nội dung cho **từng cụm** của chủ đề (SPEAKING.md §2.7). Chạy prompt này một lần cho mỗi chủ đề, gộp kết quả vào object ngoài cùng của `content/uses.json`. `validateContent` và `tests/sentence.test.mjs` kiểm mọi tổ hợp.
 
 ````text
-Bạn viết nội dung cho app EngCollo (luyện IELTS Speaking cho người Việt A2–B1). Xuất ĐÚNG một đoạn TypeScript, không giải thích.
+Bạn viết nội dung cho app EngCollo (luyện IELTS Speaking cho người Việt A2–B1). Xuất ĐÚNG một khối JSON, không giải thích.
 
 ĐẦU VÀO
 - Chủ đề: <<TÊN CHỦ ĐỀ>>
 - Các câu hỏi (mã bài + câu hỏi): <<VD: 'home-1': Where is your hometown, and what is it like?>>
 - Các cụm của chủ đề (cụm + kind): <<VD: a fast pace of life (noun); be famous for (verb)>>
-- Pattern Bank (id · công thức · mức · nhận gì): <<DÁN TỪ src/data/patterns.ts: id, formula, level, accepts>>
+- Pattern Bank (id · công thức · mức · nhận gì): <<DÁN TỪ content/patterns.json: id, formula, level, accepts>>
 
 KIỂU DỮ LIỆU
 type PhraseUse = { vi: string; role: 'plus' | 'minus' | 'cause' | 'effect' | 'fact'; patterns: string[]; hint: string };
-Xuất: { '<mã bài>': { '<cụm>': PhraseUse, … }, … } cho MỌI câu hỏi × MỌI cụm.
+Xuất: { "<mã bài>": { "<cụm>": PhraseUse, … }, … } cho MỌI câu hỏi × MỌI cụm.
 
 LUẬT
 1. `vi`: một ý tiếng Việt ngắn (≤ 14 từ) nối cụm với ĐÚNG câu hỏi đó, như ý một người học thật sẽ nói. Không dịch nghĩa cụm.
 2. `role`: vai của ý đó trong câu trả lời: plus (điểm tốt), minus (điểm xấu, khó khăn), cause (nguyên nhân), effect (kết quả), fact (sự thật, mô tả). Trong mỗi câu hỏi cố gắng có ít nhất một plus và một minus, hoặc một cause và một effect, nếu ý hợp lý.
 3. `patterns`: 2–3 id trong Pattern Bank, khung đầu tiên PHẢI có mức easy. Chỉ chọn khung nhận được cụm: khung nhận 'noun' cho cụm noun; 'verb' hoặc 'ing' cho cụm verb; 'clause' hợp mọi cụm. Chọn khung mà câu đặt ra nghe tự nhiên với câu hỏi này (không chọn "I really enjoy job prospects").
 4. `hint`: một câu tiếng Anh nói, B1, ≤ 16 từ, theo khung ĐẦU TIÊN, chứa nguyên cụm (được chia động từ, thay từ giữ chỗ như something/my, thêm tối đa 2 từ nhỏ ở giữa) và chứa đủ phần cố định của khung (vd. "I think", "try to", "used to", "enjoy", "helps me", "important to me").
-5. Chính tả Anh-Anh, nháy thẳng, không emoji, TypeScript hợp lệ.
+5. Chính tả Anh-Anh, nháy thẳng, không emoji, JSON hợp lệ (nháy kép, không dấu phẩy thừa).
 ````
 
 ## 4. Danh sách cụm hiện có (để dán vào chỗ `<<DANH SÁCH CỤM ĐÃ CÓ>>`)
 
-Bản chụp ngày 20/11/2026. Sau khi thêm chủ đề mới, nhờ Claude in lại danh sách mới, hoặc tự chạy lệnh này trong thư mục `EngCollo`:
+Bản chụp ngày 20/11/2026. Sau khi thêm chủ đề mới, nhờ Claude in lại danh sách mới, hoặc tự chạy lệnh này trong thư mục `EngCollo` (đọc thẳng `content/`):
 
 ```bash
-node --input-type=module -e "const {TALK_TOPICS}=await import('./src/data/talk.ts');const {UNITS}=await import('./src/data/lessons.ts');console.log('Giao tiếp: '+TALK_TOPICS.flatMap(t=>t.phrases.map(p=>p.phrase)).join(', '));console.log('IELTS: '+UNITS.flatMap(u=>u.phrases.map(p=>p.phrase)).join(', '))"
+node --input-type=module -e "const TALK_TOPICS=(await import('./content/talk.json',{with:{type:'json'}})).default;const UNITS=(await import('./content/ielts.json',{with:{type:'json'}})).default;console.log('Giao tiếp: '+TALK_TOPICS.flatMap(t=>t.phrases.map(p=>p.phrase)).join(', '));console.log('IELTS: '+UNITS.flatMap(u=>u.phrases.map(p=>p.phrase)).join(', '))"
 ```
 
 ```text

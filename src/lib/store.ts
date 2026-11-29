@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist, type PersistStorage } from 'zustand/middleware';
 
 import type { ThemeId } from '@/constants/palettes';
-import { CONTENT_VERSION, lessonRenamesSince } from '@/data/content';
+import { CONTENT_VERSION, lessonRenamesSince, phraseRenamesSince } from '@/data/content';
 import { progressRepository } from '@/repositories';
 
 import { isUserId, newUserId } from './id';
@@ -52,10 +52,11 @@ function withUserId<T extends { userId: string }>(state: T): T {
   return isUserId(state.userId) ? state : { ...state, userId: newUserId() };
 }
 
-/** Progress saved against older content moves to renamed lesson ids (`data/content.ts`). */
+/** Progress saved against older content moves to renamed lesson ids and bank phrases (`data/content.ts`). */
 function withContent<T extends Progress>(state: T): T {
   if (state.contentVersion >= CONTENT_VERSION) return state;
-  return { ...progress.renameLessons(state, lessonRenamesSince(state.contentVersion)), contentVersion: CONTENT_VERSION };
+  const lessons = progress.renameLessons(state, lessonRenamesSince(state.contentVersion));
+  return { ...progress.renamePhrases(lessons, phraseRenamesSince(state.contentVersion)), contentVersion: CONTENT_VERSION };
 }
 
 /** Every repair run on saved data, in order. */

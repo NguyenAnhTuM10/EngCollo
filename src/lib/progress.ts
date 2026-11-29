@@ -319,6 +319,44 @@ export function renameLessons<P extends Pick<Progress, 'completed' | 'talkDone' 
   };
 }
 
+/**
+ * Moves saved progress to renamed bank phrases (`phraseRenamesSince` in `data/content.ts`), so a
+ * spelling fix of a phrase loses nothing: review cards (id and back), notebook collocations, sentences
+ * built at C-04, the joined sentence (C-05) and picked phrases. A card that already exists under the
+ * new id is not duplicated. The lesson ids themselves do not change (`renameLessons` does that).
+ */
+export function renamePhrases<P extends Pick<Progress, 'notes' | 'cards' | 'built' | 'joined' | 'picked'>>(
+  p: P,
+  renames: Record<string, string>,
+): P {
+  if (Object.keys(renames).length === 0) return p;
+  const to = (phrase: string) => renames[phrase] ?? phrase;
+  const notes = Object.fromEntries(
+    Object.entries(p.notes).map(([id, note]) => [
+      id,
+      { ...note, collocations: uniqueBy(note.collocations.map((c) => (c.phrase in renames ? { ...c, phrase: to(c.phrase) } : c)), (c) => c.phrase) },
+    ]),
+  );
+  const seen = new Set<string>();
+  const cards: ReviewCard[] = [];
+  for (const card of p.cards) {
+    const prefix = `${card.lessonId}:phrase:`;
+    const old = card.kind === 'phrase' && card.id.startsWith(prefix) ? card.id.slice(prefix.length) : null;
+    const moved = old !== null && old in renames ? { ...card, id: `${prefix}${renames[old]}`, back: card.back === old ? renames[old] : card.back } : card;
+    if (seen.has(moved.id)) continue;
+    seen.add(moved.id);
+    cards.push(moved);
+  }
+  return {
+    ...p,
+    notes,
+    cards,
+    picked: Object.fromEntries(Object.entries(p.picked).map(([id, list]) => [id, [...new Set(list.map(to))]])),
+    built: Object.fromEntries(Object.entries(p.built).map(([id, byPhrase]) => [id, Object.fromEntries(Object.entries(byPhrase).map(([phrase, s]) => [to(phrase), s]))])),
+    joined: Object.fromEntries(Object.entries(p.joined).map(([id, j]) => [id, { ...j, phrases: [to(j.phrases[0]), to(j.phrases[1])] as [string, string] }])),
+  };
+}
+
 export function giveConsent(status: AiConsent['status'], at: Date = new Date()): AiConsent {
   return { status, at: at.toISOString(), version: CONSENT_VERSION };
 }

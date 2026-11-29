@@ -83,7 +83,8 @@ main.ts: nơi DUY NHẤT chọn cài đặt cụ thể (Claude, log, bộ đếm
 | `components/` | Giao diện dùng lại: `ui.tsx`, `lesson.tsx`, `fun.tsx` (linh vật, hoạt hình), `choice.tsx` |
 | `services/` | Giao tiếp ra ngoài: `api/client.ts` (HTTP + timeout), `feedback.ts` (AI hoặc bài mẫu, kiểm tra đồng ý), `reports.ts` |
 | `lib/` | Logic thuần và trạng thái: `logic.ts`, `offline.ts`, `store.ts`, `voice.ts`, `motion.ts`, `types.ts` |
-| `data/` | Nội dung: chủ đề, câu hỏi, ngân hàng cụm từ, bài mẫu |
+| `data/` | Chỉ nạp nội dung từ `content/*.json` và tra cứu (`findLesson`, `usesFor`, …); không chứa dữ liệu bài |
+| `content/` (ngoài `src/`) | Nội dung bài học dạng JSON thuần: `ielts.json`, `talk.json`, `patterns.json`, `uses.json`, `meta.json` (phiên bản + đổi tên bài/cụm). Đóng gói trong app (offline-first). Kiểu và bộ kiểm tra `validateContent` nằm ở `shared/content.ts` |
 | `config/app.ts` | Biến `EXPO_PUBLIC_*` (URL API, URL chính sách, email hỗ trợ). Không chứa bí mật |
 | `constants/theme.ts` | Màu, font, khoảng cách |
 
@@ -128,9 +129,9 @@ Hướng giữ nguyên: **offline-first**. Phần học, chấm bài, luyện c�
 4. ✅ `shared/api.ts`: hợp đồng chung giữa app và server, không phụ thuộc thư viện (xem "Hợp đồng chung" ở trên). App kiểm tra response bằng `isFeedbackResponse`, sai dạng thì dùng bài mẫu.
 5. ✅ Id bài cố định + `CONTENT_VERSION` (`src/data/content.ts`). Tiến độ, sổ tay, thẻ ôn vốn đã gắn theo id; giờ thêm luật bảo vệ:
    - `tests/content.test.mjs` giữ danh sách mọi id đã phát hành (36 id). Id nào biến mất mà không khai báo đổi tên là test báo lỗi; bài mới phải thêm id vào danh sách.
-   - Muốn đổi id: đổi trong dữ liệu, tăng `CONTENT_VERSION`, thêm cặp cũ → mới vào `CONTENT_CHANGES`. Lần mở app sau, `renameLessons` chuyển dấu xong bài, sổ tay, thẻ ôn sang id mới.
+   - Muốn đổi id: đổi trong `content/*.json`, tăng `version` trong `content/meta.json`, thêm cặp cũ → mới vào `changes[<bản trước>].lessons`. Lần mở app sau, `renameLessons` chuyển dấu xong bài, sổ tay, thẻ ôn sang id mới.
    - Sửa câu chữ (câu hỏi, bài mẫu, gợi ý) không cần làm gì.
-   - Còn lại: id thẻ ôn có chứa nguyên văn cụm từ (`lessonId:phrase:<cụm>`), nên sửa chính tả một cụm sẽ tạo thẻ mới và thẻ cũ vẫn nằm đó. Nên xử lý khi chuyển nội dung lên server.
+   - Id thẻ ôn có chứa nguyên văn cụm từ (`lessonId:phrase:<cụm>`). Sửa chính tả một cụm: ghi cặp cũ → mới vào `changes[<bản trước>].phrases` trong `content/meta.json`; `renamePhrases` (`src/lib/progress.ts`) chuyển thẻ ôn, cụm trong sổ tay, câu đã ráp, câu đã nối và cụm đã chọn sang chữ mới, không tạo thẻ trùng. Chưa có id cụm ổn định; làm khi cần.
 6. ✅ CI: `.github/workflows/ci.yml` chạy typecheck, lint, test của app và `server run check` mỗi lần push / PR (hai job riêng; job server không cài gói của app). `src/expo-types.d.ts` để bản checkout mới typecheck được mà không cần `expo start`.
    ✅ Sentry đã gắn sẵn (`src/lib/monitoring.ts`) nhưng **tắt** cho tới khi có `EXPO_PUBLIC_SENTRY_DSN`, và luôn tắt khi dev. Không quay màn hình, không chụp ảnh, không gửi thông tin cá nhân hay `userId`, bỏ log console. Các bước bật: `docs/store-checklist.md`, mục "Báo lỗi crash (Sentry)".
    ⬜ Kênh EAS Update: làm khi có bản build EAS đầu tiên.
@@ -139,6 +140,6 @@ Hướng giữ nguyên: **offline-first**. Phần học, chấm bài, luyện c�
 
 1. Tài khoản + đồng bộ: Supabase (đăng nhập Apple/Google/email + Postgres, có gói miễn phí). Giữ server Hono cho AI; Hono kiểm token Supabase và đếm lượt AI theo người thay vì theo IP. Cần sửa màn đồng ý AI và chính sách riêng tư, vì đồng bộ sổ tay nghĩa là lưu câu đã sửa của người học.
 2. Gói trả phí qua RevenueCat (kiểm hoá đơn App Store/Google Play, gửi webhook về server). Miễn phí tới một mức doanh thu, cần xem lại giá trước khi dùng.
-3. Nội dung bài học tải từ server, lưu đệm theo `contentVersion`.
+3. Nội dung bài học tải từ server, lưu đệm theo `contentVersion`. Bước 1 đã xong (29/11/2026): nội dung tách khỏi code thành `content/*.json` + `shared/content.ts` (`validateContent`). Server sẽ phục vụ đúng các file này, app kiểm tra bằng cùng hàm `validateContent` trước khi dùng bản tải về (hỏng thì giữ bản đóng gói sẵn). Chưa làm: endpoint, lưu đệm, EAS Update.
 
 Yêu cầu store khi có tài khoản: nút **xoá tài khoản trong app** (Apple); có đăng nhập Google thì phải có **Sign in with Apple**.
