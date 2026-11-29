@@ -204,6 +204,24 @@ export function buildDrill(input: DrillItem[], pool: DrillItem[] = []): Exercise
   return run;
 }
 
+/**
+ * C-02 "Hiểu cụm" on the chunks path (SPEAKING.md §2.7): the four receptive exercises for each
+ * chosen phrase, in order: meet it, pick it from its meaning, hear it, pick it for its sentence.
+ * The productive ones (match, gap, order, write) are "Luyện sâu" after the turn.
+ */
+export function buildUnderstand(input: DrillItem[], pool: DrillItem[] = []): Exercise[] {
+  const items = input.slice(0, MAX_DRILL_ITEMS);
+  const run: Exercise[] = [];
+  for (const item of items) {
+    run.push({ id: `intro:${item.phrase}`, kind: 'intro', item });
+    run.push(meaningExercise(item, items, pool));
+    run.push(listenExercise(item, items, pool));
+    const chunk = chunkExercise(item, items, pool);
+    if (chunk) run.push(chunk);
+  }
+  return run;
+}
+
 /** The gap-fill needs the quiz word to appear in the example sentence. */
 function usesBlank(item: DrillItem): boolean {
   if (!item.blank) return false;

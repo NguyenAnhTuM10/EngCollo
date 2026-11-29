@@ -9,7 +9,7 @@ import { dayKey, type Band, type Level } from './logic';
 import { migratePersisted, STORE_VERSION, withDefaults } from './persist';
 import * as progress from './progress';
 import type { AiConsent, Progress } from './progress';
-import type { Collocation, Note, Turn } from './types';
+import type { BuiltSentence, Collocation, JoinedSentence, Note, Turn } from './types';
 
 export { CONSENT_VERSION, type AiConsent } from './progress';
 
@@ -35,6 +35,10 @@ type Actions = {
   pickPhrases: (lessonId: string, phrases: string[]) => void;
   /** Idea notes before speaking (N-01), saved as typed. */
   saveIdeas: (lessonId: string, text: string) => void;
+  /** A sentence built at C-04 with one phrase. */
+  saveBuilt: (lessonId: string, phrase: string, built: BuiltSentence) => void;
+  /** The sentence joined at C-05. */
+  saveJoined: (lessonId: string, joined: JoinedSentence) => void;
   rateCard: (id: string, remembered: boolean) => void;
   reset: () => void;
 };
@@ -78,6 +82,8 @@ export const useStore = create<State & Actions>()(
       finishDrill: (lessonId, pattern) => set((s) => progress.finishDrill(s, lessonId, pattern, dayKey())),
       pickPhrases: (lessonId, phrases) => set((s) => progress.pickPhrases(s, lessonId, phrases)),
       saveIdeas: (lessonId, text) => set((s) => progress.saveIdeas(s, lessonId, text)),
+      saveBuilt: (lessonId, phrase, built) => set((s) => progress.saveBuilt(s, lessonId, phrase, built)),
+      saveJoined: (lessonId, joined) => set((s) => progress.saveJoined(s, lessonId, joined)),
       rateCard: (id, remembered) => set((s) => progress.rateCard(s, id, remembered, dayKey())),
       // "Xoá dữ liệu" also forgets the id: the phone starts as a new, unlinked learner.
       reset: () => set({ ...progress.newProgress(newUserId(), CONTENT_VERSION), hydrated: true }),

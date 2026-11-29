@@ -230,3 +230,10 @@ test('quickRecall over every real unit: blank ___, whole-word answer, 3 distinct
     }
   }
 });
+
+test('a phrase starting with "a" keeps "the" inside its gap ("enjoy ____", never "enjoy the ____")', () => {
+  const home = UNITS.find((u) => u.id === 'hometown').phrases.map(toDrillItem);
+  const fast = home.find((p) => p.phrase === 'a fast pace of life');
+  assert.equal(fast.example, 'Many young people enjoy the fast pace of life in the city.');
+  assert.equal(chunkSentence(fast), 'Many young people enjoy ____ in the city.');
+});
