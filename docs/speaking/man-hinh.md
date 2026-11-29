@@ -187,10 +187,11 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
 - **Bắt buộc có:** 3 lựa chọn: **Nhìn cả câu** (các câu đã ráp và câu đã nối) / **Chỉ từ khoá** (cụm + từ nối + đầu khung, vd. "a fast pace of life · although · I'm not used to…") / **Tự nói** (chỉ câu hỏi). Mặc định theo E10. Chạm micro là bắt đầu với mức đang chọn.
 - **Khi đang ghi:** phần hỗ trợ nằm ngay trên khay R-02, mỗi dòng tự tick khi cụm của nó được nói ra. Khay R-02 vẫn mở được ở mọi mức; nấc Khung câu thêm nút **Xem cả câu** (hiện câu đã ráp của cụm đang thiếu). Mở thêm không trừ gì; K-01 chỉ ghi lại.
 - **Nghiệm thu:**
-  - [ ] Lần đầu học ba cụm mới, mặc định là Chỉ từ khoá.
-  - [ ] Đổi mức không dừng micro nếu đang ghi (đổi được cả khi đang ghi).
-  - [ ] Ở Chỉ từ khoá không hiện câu đầy đủ nào, trừ khi chạm Xem cả câu.
-  - [ ] Ở 375×812 phần hỗ trợ không che dòng transcript cuối và nút 72px.
+  - [x] Lần đầu học ba cụm mới, mặc định là Chỉ từ khoá (web 29/11).
+  - [ ] Đổi mức không dừng micro nếu đang ghi (đổi được cả khi đang ghi): mới kiểm bằng nhận dạng giả lập trên Chrome, chưa kiểm micro thật.
+  - [x] Ở Chỉ từ khoá không hiện câu đầy đủ nào, trừ khi chạm Xem cả câu (web; Xem cả câu tính 1 gợi ý, K-01 ghi "Dùng 4 gợi ý").
+  - [x] Ở 375×812 phần hỗ trợ không che dòng transcript cuối và nút 72px (cả khi khay nấc 3 mở và ở Nhìn cả câu).
+  - [x] Dòng tự tick khi cụm được nói; dòng câu nối cần đủ hai cụm. Lượt nói lưu `support` (đường Chọn cụm).
 
 ## Kết quả: điểm hoàn thành
 

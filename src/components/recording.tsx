@@ -17,16 +17,17 @@ import { nextHint, shouldNudge, type Hint, type HintLevel, type HintPhrase } fro
 import type { Level } from '@/lib/logic';
 import { Durations, feel } from '@/lib/motion';
 import { usesPhrase } from '@/lib/offline';
-import type { Lesson, Unit } from '@/lib/types';
+import { fullSentenceFor, lineSaid, SUPPORT_LABEL, supportDefault, supportLines, type SupportLevel } from '@/lib/sentence';
+import type { BuiltSentence, JoinedSentence, Lesson, PhraseUse, Unit } from '@/lib/types';
 import { dictationAvailable, SILENCE_ERROR, useDictation } from '@/lib/voice';
 import { LIMITS } from '@shared/api';
 
 import { LessonFrame, type LessonNav } from './lesson-frame';
-import { ChunkChecklist, CueSummary, SpeakButton } from './lesson';
-import { Button, Card, Icon, Row, Sheet, T, usePressScale, type IconName } from './ui';
+import { CueSummary, SpeakButton } from './lesson';
+import { Button, Card, Chip, Icon, Row, Sheet, T, usePressScale, type IconName } from './ui';
 
 /** What the learner saw from the hint tray during this turn, handed to the lesson screen on submit. */
-export type HintLog = { hintsUsed: number; phrases: { phrase: string; transcriptAtShow: string }[] };
+export type HintLog = { hintsUsed: number; phrases: { phrase: string; transcriptAtShow: string }[]; support?: SupportLevel };
 
 /**
  * Lets the lesson screen ask this screen before it leaves (Back, ✕). Returns true when the request was
@@ -59,6 +60,9 @@ export function RecordingScreen({
   level,
   chosen,
   chunks,
+  uses = {},
+  built = {},
+  joined,
   value,
   onChange,
   ideasNote,
@@ -73,6 +77,9 @@ export function RecordingScreen({
   /** Phrases picked in chunks mode ([] in freestyle). */
   chosen: string[];
   chunks: boolean;
+  uses?: Record<string, PhraseUse>;
+  built?: Record<string, BuiltSentence>;
+  joined?: JoinedSentence | null;
   value: string;
   onChange: (text: string) => void;
   /** The learner's saved notes for this question (tray level 1). */
@@ -83,6 +90,12 @@ export function RecordingScreen({
   onGuard: (guard: RecordingGuard | null) => void;
 }) {
   const theme = useTheme();
+  const [support, setSupport] = useState(() => supportDefault(chosen.map(() => 1)));
+  const lines = supportLines({ level: support, chosen, uses, built, joined });
+  const missing = chosen.filter(phrase => !usesPhrase(value, phrase));
+  const nextPhrase = missing[0] ?? chosen[0];
+  const nextSentence = nextPhrase ? fullSentenceFor(nextPhrase, uses, built) : '';
+  const [revealed, setRevealed] = useState('');
   const [canDictate] = useState(dictationAvailable);
   const [typing, setTyping] = useState(!canDictate);
   const { listening, heard, error, level: volume, start, stop, abort } = useDictation(onChange);
@@ -121,6 +134,7 @@ export function RecordingScreen({
     .flatMap((p) => (p ? [{ phrase: p.phrase, meaning: p.meaning }] : []));
 
   const showHint = (hintLevel: HintLevel) => {
+    setRevealed('');
     const hint = nextHint({
       level: hintLevel,
       transcript: value,
@@ -209,6 +223,7 @@ export function RecordingScreen({
 
   const endRecording = () => {
     feel('tap');
+    if (chunks) hintLog.current.support = support;
     wantRef.current = false;
     stoppingRef.current = true;
     stop();
@@ -287,6 +302,7 @@ export function RecordingScreen({
       if (e.code !== 'Space') return;
       const el = e.target as HTMLElement | null;
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
+      if (chunks && el?.closest('button, [role="button"], [role="radio"]')) return;
       e.preventDefault();
       e.stopPropagation(); // a focused button would also click on Space
       if (e.type === 'keydown' && !e.repeat) toggleRef.current();
@@ -297,7 +313,7 @@ export function RecordingScreen({
       document.removeEventListener('keydown', onKey, true);
       document.removeEventListener('keyup', onKey, true);
     };
-  }, [typing]);
+  }, [typing, chunks]);
 
   const reduced = useReducedMotion();
   const { height } = useWindowDimensions();
@@ -312,6 +328,11 @@ export function RecordingScreen({
           <HintTray
             hint={tray}
             transcript={value}
+            sentence={revealed}
+            onReveal={chunks && tray.level === 3 && nextSentence ? () => {
+              setRevealed(nextSentence);
+              hintLog.current.hintsUsed += 1;
+            } : undefined}
             maxHeight={Math.round(height * MAX_TRAY_SHARE)}
             onMore={() => showHint((tray.level + 1) as HintLevel)}
             onClose={() => setTray(null)}
@@ -322,7 +343,7 @@ export function RecordingScreen({
         <SideButton icon="lightbulb-on-outline" label="Gợi ý" active={tray?.level === 1} nudge={nudge && !tray} onPress={() => toggleLevel(1)} />
         {typing ? (
           <View style={styles.sendWrap}>
-            <Button label="Gửi để chữa bài" onPress={() => onSubmit(value.trim(), hintLog.current)} disabled={!value.trim()} loading={busy} />
+            <Button label="Gửi để chữa bài" onPress={() => onSubmit(value.trim(), chunks ? { ...hintLog.current, support } : hintLog.current)} disabled={!value.trim()} loading={busy} />
           </View>
         ) : (
           <MicButton recording={recording} busy={busy} onPress={recording ? endRecording : beginRecording} />
@@ -344,21 +365,42 @@ export function RecordingScreen({
     </>
   );
 
+  const question = (
+    <Pressable accessibilityRole="button" accessibilityLabel="Xem đủ câu hỏi" onPress={() => setQuestionOpen(true)} style={styles.question}>
+      <T kind="bodyBold" numberOfLines={1} style={styles.flex}>{lesson.question}</T>
+      <Icon name="chevron-down" color="textSecondary" />
+    </Pressable>
+  );
+
   return (
     <LessonFrame {...frame} fixed footer={footer}>
-      <View style={styles.body}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Xem đủ câu hỏi"
-          onPress={() => setQuestionOpen(true)}
-          style={styles.question}>
-          <T kind="bodyBold" numberOfLines={1} style={styles.flex}>
-            {lesson.question}
-          </T>
-          <Icon name="chevron-down" color="textSecondary" />
-        </Pressable>
-        {lesson.bullets ? <CueSummary bullets={lesson.bullets} /> : null}
-        {chunks ? <ChunkChecklist phrases={chosen} text={value} /> : null}
+      <View style={[styles.body, chunks && styles.compact]}>
+        {chunks ? (
+          <ScrollView style={styles.supportScroll} contentContainerStyle={styles.compact} keyboardShouldPersistTaps="handled">
+            {question}
+            <View accessibilityRole="radiogroup" accessibilityLabel="Mức hỗ trợ" style={styles.chips}>
+              {(['full', 'keywords', 'free'] as const).map(option => (
+                <Chip key={option} label={SUPPORT_LABEL[option]} active={option === support} onPress={() => setSupport(option)} style={styles.supportChip} />
+              ))}
+            </View>
+            {lines.map(line => {
+              const said = lineSaid(line, value);
+              return (
+                <Row key={line.phrases[0]} style={[styles.supportLine, { backgroundColor: said ? theme.successSoft : theme.card }]}>
+                  <Icon name={said ? 'check-circle' : 'circle-outline'} color={said ? 'success' : 'textSecondary'} label={said ? 'Đã dùng' : 'Chưa dùng'} />
+                  <T style={styles.flex}>{line.text}</T>
+                </Row>
+              );
+            })}
+            <T color={missing.length < chosen.length ? 'success' : 'textSecondary'}>Đã dùng {chosen.length - missing.length}/{chosen.length}</T>
+            {lesson.bullets ? <CueSummary bullets={lesson.bullets} /> : null}
+          </ScrollView>
+        ) : (
+          <>
+            {question}
+            {lesson.bullets ? <CueSummary bullets={lesson.bullets} /> : null}
+          </>
+        )}
 
         {typing ? (
           <>
@@ -391,7 +433,7 @@ export function RecordingScreen({
                 {message}
               </T>
             ) : null}
-            <Card style={styles.transcript}>
+            <Card style={[styles.transcript, chunks && styles.chunkTranscript]}>
               {/* While the tray is open the card is short: the label gives way so the last line stays readable. */}
               {tray ? null : (
                 <T kind="caption" color="textSecondary">
@@ -527,12 +569,16 @@ const TRAY_TITLE: Record<HintLevel, { title: string; icon: IconName }> = {
 function HintTray({
   hint,
   transcript,
+  sentence,
+  onReveal,
   maxHeight,
   onMore,
   onClose,
 }: {
   hint: Hint;
   transcript: string;
+  sentence: string;
+  onReveal?: () => void;
   maxHeight: number;
   onMore: () => void;
   onClose: () => void;
@@ -582,7 +628,7 @@ function HintTray({
       break;
     case 'empty':
       content = (
-        <T kind="small" color="textSecondary">
+        <T kind="small" color="textSecondary" style={onReveal ? styles.hintText : undefined}>
           Bạn đã xem hết gợi ý cho câu này.
         </T>
       );
@@ -611,7 +657,16 @@ function HintTray({
           <Icon name="chevron-down" color="textSecondary" />
         </Pressable>
       </Row>
-      {content}
+      {onReveal ? (
+        <ScrollView keyboardShouldPersistTaps="handled" style={styles.trayScroll}>
+          {content}
+          {sentence ? <T style={styles.hintText}>{sentence}</T> : (
+            <Pressable accessibilityRole="button" onPress={onReveal} style={styles.more}>
+              <T color="primary" style={styles.hintText}>Xem cả câu</T>
+            </Pressable>
+          )}
+        </ScrollView>
+      ) : content}
     </View>
   );
 }
@@ -620,6 +675,13 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   bold: { fontFamily: Fonts.bodyBold },
   body: { flex: 1, minHeight: 0, gap: Spacing.two + 4 },
+  compact: { gap: Spacing.one },
+  chips: { flexDirection: 'row', gap: Spacing.one, justifyContent: 'space-between' },
+  supportChip: { flexGrow: 1, minHeight: 48, alignItems: 'center', paddingHorizontal: Spacing.one },
+  supportScroll: { flexGrow: 0, flexShrink: 1 },
+  supportLine: { borderRadius: Radius.md, paddingHorizontal: Spacing.two, paddingVertical: 2 },
+  chunkTranscript: { minHeight: 64, padding: Spacing.two },
+  trayScroll: { flexGrow: 0 },
   question: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   status: { minHeight: 32 },
   recDot: { width: 12, height: 12, borderRadius: Radius.pill },

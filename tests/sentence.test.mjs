@@ -22,10 +22,57 @@ import {
   skipsBuild,
   supportDefault,
   supportKeywords,
+  supportLines,
+  fullSentenceFor,
+  lineSaid,
   topicProgress,
 } from '../src/lib/sentence.ts';
 
 const P = PATTERN_BY_ID;
+const r03 = {
+  uses: PHRASE_USES['home-3'],
+  chosen: ['job opportunities', 'the cost of living', 'a fast pace of life'],
+  built: {
+    'job opportunities': { patternId: 'op-think', sentence: 'I think big cities offer more job opportunities.' },
+    'the cost of living': { patternId: 'cause-because-of', sentence: 'Because of the cost of living, many young people share a flat.' },
+    'a fast pace of life': { patternId: 'hab-used', sentence: "I'm not used to a fast pace of life." },
+  },
+  joined: {
+    phrases: ['job opportunities', 'the cost of living'], relation: 'contrast', connector: 'although',
+    sentence: 'Although big cities offer more job opportunities, because of the cost of living, many young people share a flat.',
+  },
+};
+
+test('R-03 keywords follow the chosen order, connector and built pattern cues', () => {
+  const lines = supportLines({ ...r03, level: 'keywords' });
+  assert.deepEqual(lines.map(l => l.text), ['job opportunities · although', 'the cost of living · Because of…,', "a fast pace of life · I'm not used to…"]);
+  assert.deepEqual(lines.map(l => l.phrases), r03.chosen.map(p => [p]));
+  assert.equal(lineSaid(lines[0], r03.built['job opportunities'].sentence), true);
+});
+
+test('R-03 full starts with the joined line, which needs both phrases, and free hides every line', () => {
+  const lines = supportLines({ ...r03, level: 'full' });
+  assert.deepEqual(lines, [
+    { text: r03.joined.sentence, phrases: r03.joined.phrases },
+    { text: "I'm not used to a fast pace of life.", phrases: ['a fast pace of life'] },
+  ]);
+  for (const phrase of r03.joined.phrases) assert.equal(lineSaid(lines[0], phrase), false);
+  assert.equal(lineSaid(lines[0], r03.joined.sentence), true);
+  assert.deepEqual(supportLines({ ...r03, level: 'free' }), []);
+  assert.equal(fullSentenceFor(r03.chosen[0], r03.uses, r03.built), r03.built[r03.chosen[0]].sentence);
+});
+
+test('R-03 without preparation uses easiest cues and individual hints', () => {
+  const input = { ...r03, built: {}, joined: null };
+  const texts = level => supportLines({ ...input, level }).map(l => l.text);
+  assert.deepEqual(texts('keywords'), input.chosen.map(p => p + ' · ' + P[input.uses[p].patterns[0]].cue));
+  assert.deepEqual(texts('full'), input.chosen.map(p => input.uses[p].hint));
+});
+
+test('R-03 full ignores a saved pair when one phrase is no longer chosen', () => {
+  const phrase = r03.chosen[0];
+  assert.deepEqual(supportLines({ ...r03, chosen: [phrase], level: 'full' }), [{ phrases: [phrase], text: r03.built[phrase].sentence }]);
+});
 const ids = (list) => list.map((p) => p.id);
 const allPhrases = UNITS.flatMap((u) => u.phrases);
 const bank = (name) => allPhrases.find((p) => p.phrase === name);

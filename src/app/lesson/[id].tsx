@@ -114,6 +114,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
   const ideas = useStore((s) => s.ideas[lesson.id] ?? '');
   const saveIdeas = useStore((s) => s.saveIdeas);
   const built = useStore((s) => s.built[lesson.id]);
+  const joined = useStore((s) => s.joined[lesson.id]);
   const saveBuilt = useStore((s) => s.saveBuilt);
   const saveJoined = useStore((s) => s.saveJoined);
   const uses = usesFor(lesson.id);
@@ -255,6 +256,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
       fixes: correction.fixes,
       hintsUsed,
       ...(goal ? { goal } : {}),
+      ...(mode === 'chunks' && hints?.support ? { support: hints.support } : {}),
     };
     recordTurn({ lessonId: lesson.id, question: lesson.question, targetBand, nextBand }, turn, chosenNow);
     setAttempt(n);
@@ -544,6 +546,9 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
           level={level}
           chosen={chosenItems.map((p) => p.phrase)}
           chunks={mode === 'chunks'}
+          uses={uses}
+          built={built ?? {}}
+          joined={joined}
           value={answer}
           onChange={setAnswer}
           ideasNote={ideas}
