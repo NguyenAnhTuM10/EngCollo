@@ -79,6 +79,34 @@
       "w": 870,
       "h": 964,
       "title": "C-05 · Nối ý (đường Chọn cụm, P3)"
+    },
+    "SupportLevel.dc.html": {
+      "x": 0,
+      "y": 7454,
+      "w": 1285,
+      "h": 964,
+      "title": "R-03, R-01 · Mức hỗ trợ khi nói (đường Chọn cụm, P4)"
+    },
+    "ChunksResult.dc.html": {
+      "x": 1365,
+      "y": 7454,
+      "w": 1285,
+      "h": 964,
+      "title": "K-01 · Kết quả ở đường Chọn cụm (P5)"
+    },
+    "LearnedChunks.dc.html": {
+      "x": 2730,
+      "y": 7454,
+      "w": 870,
+      "h": 964,
+      "title": "C-01, Q-02 · Học tiếp cụm khác (P5)"
+    },
+    "ChunksExtras.dc.html": {
+      "x": 3680,
+      "y": 7454,
+      "w": 1285,
+      "h": 964,
+      "title": "C-06, C-07, N-03 · Học thêm sau đường Chọn cụm (P6)"
     }
   },
   "createdOnFiles": {
@@ -96,7 +124,9 @@
     "proposalTitle",
     "proposalRules",
     "chunksTitle",
-    "chunksRules"
+    "chunksRules",
+    "chunksTitle2",
+    "chunksRules2"
   ],
   "notes": {
     "flow": {
@@ -154,6 +184,22 @@
       "size": 24,
       "color": "teal",
       "text": "SPEAKING §2.7, man-hinh.md C-02, C-04, C-05. Dữ liệu thật của câu home-3 (Why do many young people move to big cities?) trong src/data/uses.ts. Màu Biển sâu (mặc định cho người mới, đã làm ở T1); nút chính đặc, sẽ thành gradient ở T2. Khung chỉ hiện khi khớp loại cụm; người học chọn khung nào cũng được. Không AI: chỉ kiểm đúng cụm và đúng khung, ghi rõ trên màn. Sai không đỏ, không trừ gì."
+    },
+    "chunksTitle2": {
+      "kind": "title1",
+      "x": 0,
+      "y": 7184,
+      "text": "Đường Chọn cụm học kỹ: Nói, Kết quả, Học tiếp, Học thêm (29/11/2026)",
+      "maxW": 4965,
+      "w": 240
+    },
+    "chunksRules2": {
+      "x": 5045,
+      "y": 7454,
+      "w": 420,
+      "size": 24,
+      "color": "teal",
+      "text": "SPEAKING §2.7, man-hinh.md R-03, K-01 (đường Chọn cụm), C-01, Q-02, C-06, C-07, N-03; E10, E11. Dữ liệu thật câu home-3 và chủ đề Quê hương (7 cụm). Câu đã ráp và câu nối như hai bảng trên. Chấm tiến độ 7 (Câu hỏi · Chọn · Hiểu · Ráp · Nối · Nói · Kết quả). Một nút đậm mỗi màn; Tiếp theo và Học tiếp là nút viền. Dùng nhiều gợi ý không bị chê, không trừ gì."
     }
   },
   "order": [
@@ -167,7 +213,11 @@
     "Palette.dc.html",
     "Buttons.dc.html",
     "BuildSentence.dc.html",
-    "Connect.dc.html"
+    "Connect.dc.html",
+    "SupportLevel.dc.html",
+    "ChunksResult.dc.html",
+    "LearnedChunks.dc.html",
+    "ChunksExtras.dc.html"
   ],
   "pages": [],
   "title": "EngCollo – Màn hình luyện nói"

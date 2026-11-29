@@ -9,7 +9,7 @@ Cách dùng:
 
 Đổi ngày 27/11/2026 (lần 2): rút gọn luồng theo SPEAKING §2. Lượt học xong ở K-01; Học thêm chỉ hiện sau lượt nói; thêm Q-02, C-02 (nhớ nhanh), C-03 (luyện kỹ), luật Back; câu mẫu từ ghi chú tách khỏi N-01 thành N-02 (Học thêm); K-03 thành Nói lại có mục tiêu; S-01 và M-05 theo kiểu kiểm tra trước.
 
-Đổi ngày 29/11/2026: đường Chọn cụm thành đường học kỹ (SPEAKING §2.7): C-02 thành Hiểu cụm (4 dạng đầu), thêm C-04 Ráp câu, C-05 Nối ý, R-03 Mức hỗ trợ, khối "Bạn đã dùng" và thẻ Tiếp theo ở K-01; Học thêm thêm C-06, C-07, N-03; C-03 thành Luyện sâu ở đường này; ví dụ chuẩn E8–E10. Bản thiết kế C-02, C-04 (4 trạng thái) và C-05 (2 bước) có trên canvas từ 29/11 (`BuildSentence.dc.html`, `Connect.dc.html`); R-03, K-01 đường Chọn cụm, C-06, C-07, N-03 chưa vẽ.
+Đổi ngày 29/11/2026: đường Chọn cụm thành đường học kỹ (SPEAKING §2.7): C-02 thành Hiểu cụm (4 dạng đầu), thêm C-04 Ráp câu, C-05 Nối ý, R-03 Mức hỗ trợ, khối "Bạn đã dùng" và thẻ Tiếp theo ở K-01; Học thêm thêm C-06, C-07, N-03; C-03 thành Luyện sâu ở đường này; ví dụ chuẩn E8–E10. Bản thiết kế C-02, C-04 (4 trạng thái) và C-05 (2 bước) có trên canvas từ 29/11 (`BuildSentence.dc.html`, `Connect.dc.html`); R-03, K-01 đường Chọn cụm, C-01/Q-02 khi đã học vài cụm, C-06, C-07, N-03 vẽ ngày 29/11 (`SupportLevel.dc.html`, `ChunksResult.dc.html`, `LearnedChunks.dc.html`, `ChunksExtras.dc.html`).
 
 Tick ngày 28/11/2026 sau G1–G4 (đã merge vào `main`): chỉ những ô đã kiểm trên web (375×812, 360×640) hoặc bằng `node --test`. Ô cần máy thật (Back Android, vuốt iOS, micro, âm thanh), cần AI, hoặc thuộc phần chưa làm (file ghi âm N4, xoay máy N2, N-02, S-01, M-01…M-05, L-01…L-03) vẫn để trống.
 
