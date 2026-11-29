@@ -267,51 +267,58 @@ Luật:
 
 ## 9. Kế hoạch làm (mỗi mục khoảng một phiên)
 
+**Trạng thái ngày 29/11/2026** (cập nhật mỗi khi gộp một PR; PR luôn ghi mã task, vd. `feat(P4): …`):
+- **Xong:** G1–G4 (PR #2–#6), P1a–P3 (PR #8), P4 (PR #11), P5a (PR #14), tách nội dung ra `content/*.json` (PR #10); ngoài §9: T1 4 giao diện + T2 nút gradient (PR #9).
+- **Xong một phần:** K1, K2 (phần không cần N4 đã làm cùng G1–G3).
+- **Tiếp theo:** P5b, rồi P6.
+- **Chưa làm:** N1–N4, K3, S1–S4, W1–W3, AI1–AI3.
+- **Chưa kiểm trên máy thật** (chờ N1): ghi âm và nhận dạng giọng (cả đổi mức hỗ trợ khi đang ghi), haptics, âm thanh nút nghe, Back Android, vuốt iOS, dải sáng nút chính khi giảm chuyển động.
+
 Rút gọn luồng (G1) lên đầu vì làm được ngay trên code hiện có, không cần ghi âm mới. Gợi ý trong lúc nói lên sớm vì là điểm khác biệt và bản đầu không cần AI. Các mục cần AI chạy thật (K3, W1, AI1–AI3) phải chờ việc 2 trong `CLAUDE.md` (có Anthropic API key); trước đó vẫn làm được phần không AI.
 
 **Giai đoạn 0: nền móng**
-- N1. Chạy trên iPhone và Android thật bằng Expo Go, sửa lỗi. Tạo development build (EAS, gói miễn phí) để có nhận dạng giọng trên máy.
-- N2. Responsive (§5): `useLayout()`, `app.json`, `Screen` hai ô, sheet thành ô hỗ trợ ở màn rộng, điều hướng dọc ở màn rộng. Chỉnh các màn đang có cho đủ các kích thước ở §5.
-- N3. Phòng trưng bày màn hình, dữ liệu mẫu từ bản mô tả, script kiểm tra kích thước (§10).
-- N4. Lõi ghi âm: ghi và nhận dạng cùng lúc, đồng hồ, lưu file trên máy, phát lại có vị trí đang nghe, sóng âm. Chạy trên iOS, Android, web.
+- N1. Chạy trên iPhone và Android thật bằng Expo Go, sửa lỗi. Tạo development build (EAS, gói miễn phí) để có nhận dạng giọng trên máy. **Chưa làm.**
+- N2. Responsive (§5): `useLayout()`, `app.json`, `Screen` hai ô, sheet thành ô hỗ trợ ở màn rộng, điều hướng dọc ở màn rộng. Chỉnh các màn đang có cho đủ các kích thước ở §5. **Chưa làm.**
+- N3. Phòng trưng bày màn hình, dữ liệu mẫu từ bản mô tả, script kiểm tra kích thước (§10). **Chưa làm.**
+- N4. Lõi ghi âm: ghi và nhận dạng cùng lúc, đồng hồ, lưu file trên máy, phát lại có vị trí đang nghe, sóng âm. Chạy trên iOS, Android, web. **Chưa làm.** R-01 hiện chỉ nhận dạng giọng thành chữ, chưa lưu file ghi âm.
 
 **Giai đoạn 1: một lượt nói ngắn, hai đường vào, gợi ý trong lúc nói (bản trên máy)**
-- G1. Rút gọn bài học đang có (§2, làm được trước N1–N4): lượt học xong ở màn kết quả (lưu lượt nói, XP, tick bản đồ, nút Xong / Nói lại); một góp ý chính dưới bản sửa, góp ý thứ hai gập; chạm cụm để lưu, bỏ màn "Thêm cụm từ ý riêng"; điểm cần nhớ, luyện cụm, ghép câu, nói lại thành Học thêm; "Xem bài mẫu" chuyển khỏi màn câu hỏi; chấm tiến độ theo đường; luật Back §2.5; lưu tiến trình §2.6 (`STORE_VERSION`); `extras.ts` với E7.
-- G2. Màn câu hỏi: Nói ngay / Ghi ý trước (ghi chú tự lưu; Part 2 gộp với phút chuẩn bị). Trang câu đã nói (Q-02).
-- G3. Màn ghi âm và khay gợi ý 3 nấc, nút Cụm từ chạm thẳng. Dữ liệu câu hỏi gợi mở và khung câu cho 24 câu hiện có. `hints.ts` với test theo ví dụ chuẩn.
-- G4. Đường chọn cụm rút gọn: nghe và nghĩa trên thẻ, nhớ nhanh mỗi cụm một lần, "Dùng cụm này để nói ngay", cụm vào khay và tự tick.
+- G1. Rút gọn bài học đang có (§2, làm được trước N1–N4): lượt học xong ở màn kết quả (lưu lượt nói, XP, tick bản đồ, nút Xong / Nói lại); một góp ý chính dưới bản sửa, góp ý thứ hai gập; chạm cụm để lưu, bỏ màn "Thêm cụm từ ý riêng"; điểm cần nhớ, luyện cụm, ghép câu, nói lại thành Học thêm; "Xem bài mẫu" chuyển khỏi màn câu hỏi; chấm tiến độ theo đường; luật Back §2.5; lưu tiến trình §2.6 (`STORE_VERSION`); `extras.ts` với E7. **Xong 28/11/2026** (PR #2).
+- G2. Màn câu hỏi: Nói ngay / Ghi ý trước (ghi chú tự lưu; Part 2 gộp với phút chuẩn bị). Trang câu đã nói (Q-02). **Xong 28/11/2026** (PR #3, #4).
+- G3. Màn ghi âm và khay gợi ý 3 nấc, nút Cụm từ chạm thẳng. Dữ liệu câu hỏi gợi mở và khung câu cho 24 câu hiện có. `hints.ts` với test theo ví dụ chuẩn. **Xong 28/11/2026** (PR #5).
+- G4. Đường chọn cụm rút gọn: nghe và nghĩa trên thẻ, nhớ nhanh mỗi cụm một lần, "Dùng cụm này để nói ngay", cụm vào khay và tự tick. **Xong 28/11/2026** (PR #6); bước nhớ nhanh đã thay bằng Hiểu cụm ở P2.
 
 **Giai đoạn 1b: đường Chọn cụm học kỹ (§2.7, chốt 29/11/2026; làm được ngay, không cần AI hay máy thật)**
-- P1a *(xong 29/11/2026)*. Pattern Bank và logic thuần: `src/data/patterns.ts`, loại cụm + dạng V-ing cho mọi cụm trong ngân hàng, `src/lib/sentence.ts` (khung khớp cụm, kiểm câu đã ráp, quan hệ từ hai `role`, nối hai câu theo cách nối, từ khoá cho mức hỗ trợ, mức của cụm, cụm đã học), test E8–E11 và test đi hết mọi tổ hợp cụm. Chưa có màn nào.
-- P1b *(xong 29/11/2026: 24 câu × mọi cụm của chủ đề, 176 mục)*. Nội dung khớp: `vi` / `role` / `hint` cho mọi cụm × mọi câu hỏi (24 câu), tới khi test mọi tổ hợp qua hết; prompt sinh nội dung trong `docs/prompt-chatgpt-noi-dung.md`.
-- P2 *(xong 29/11/2026)*. C-02 Hiểu cụm (4 dạng đầu) và C-04 Ráp câu; lưu câu đã ráp (trường mới `built`, `withDefaults` tự điền, không cần tăng `STORE_VERSION`).
-- P3 *(xong 29/11/2026)*. C-05 Nối ý (chọn quan hệ → chọn cách nối kèm công thức); câu ghép lưu ở `joined`.
-- P4 *(xong 29/11/2026, code bởi Codex gpt-6.2-astra)*. R-03 Mức hỗ trợ và khay gợi ý dùng câu đã ráp, tự tick.
+- P1a *(xong 29/11/2026, PR #8)*. Pattern Bank và logic thuần: `src/data/patterns.ts`, loại cụm + dạng V-ing cho mọi cụm trong ngân hàng, `src/lib/sentence.ts` (khung khớp cụm, kiểm câu đã ráp, quan hệ từ hai `role`, nối hai câu theo cách nối, từ khoá cho mức hỗ trợ, mức của cụm, cụm đã học), test E8–E11 và test đi hết mọi tổ hợp cụm. Chưa có màn nào.
+- P1b *(xong 29/11/2026, PR #8: 24 câu × mọi cụm của chủ đề, 176 mục)*. Nội dung khớp: `vi` / `role` / `hint` cho mọi cụm × mọi câu hỏi (24 câu), tới khi test mọi tổ hợp qua hết; prompt sinh nội dung trong `docs/prompt-chatgpt-noi-dung.md`.
+- P2 *(xong 29/11/2026, PR #8)*. C-02 Hiểu cụm (4 dạng đầu) và C-04 Ráp câu; lưu câu đã ráp (trường mới `built`, `withDefaults` tự điền, không cần tăng `STORE_VERSION`).
+- P3 *(xong 29/11/2026, PR #8)*. C-05 Nối ý (chọn quan hệ → chọn cách nối kèm công thức); câu ghép lưu ở `joined`.
+- P4 *(xong 29/11/2026, PR #11, code bởi Codex gpt-6.2-astra)*. R-03 Mức hỗ trợ và khay gợi ý dùng câu đã ráp, tự tick.
 - P5. K-01 của đường Chọn cụm (N/3 cụm, khung, ý nối, mức hỗ trợ, thẻ Tiếp theo, "Nói lại, ít gợi ý hơn"); C-03 thành Luyện sâu; lưu mức của cụm; ghi nhận cụm đã học (K-01, ✓ ở C-01, "Học cụm khác" ở Q-02, "N/8 cụm" trên sheet chặng). Chia hai phần:
-  - P5a *(xong 29/11/2026, code bởi Codex gpt-6.2-sol)*. Lưu mức cụm và cụm đã học; K-01 đường Chọn cụm (khối "Bạn đã dùng", dòng đã học xong N cụm, thẻ Tiếp theo, "Nói lại, ít gợi ý hơn"); C-03 Luyện sâu.
+  - P5a *(xong 29/11/2026, PR #14, code bởi Codex gpt-6.2-sol)*. Lưu mức cụm và cụm đã học; K-01 đường Chọn cụm (khối "Bạn đã dùng", dòng đã học xong N cụm, thẻ Tiếp theo, "Nói lại, ít gợi ý hơn"); C-03 Luyện sâu.
   - P5b. ✓ "Đã học" và "Đã học N/8 cụm" ở C-01, "Học cụm khác" ở Q-02, "N/8 cụm" trên sheet chặng.
 - P6. Học thêm mới: C-06 Mở rộng câu, C-07 Đổi khung, N-03 Bài mẫu từ cụm đã chọn; Ráp câu mở từ Học thêm ở đường Tự nói.
 
 **Giai đoạn 2: kết quả và Học thêm**
-- K1. Màn kết quả đầy đủ: nghe lại có vị trí đang nghe, transcript, bản tự nhiên + góp ý chính, bản nâng cấp gập, chạm cụm → nghĩa, ví dụ, lưu sổ tay.
-- K2. Học thêm: Nói lại có mục tiêu (so với lần trước), Luyện kỹ cụm ưu tiên cụm vừa bí (tám dạng hiện có, gồm ghép câu), Câu mẫu từ ý đã ghi (N-02; không AI thì khung câu).
-- K3. Trôi chảy, Sửa lỗi dạng so sánh, band ước lượng 4 tiêu chí (§6).
+- K1. Màn kết quả đầy đủ: nghe lại có vị trí đang nghe, transcript, bản tự nhiên + góp ý chính, bản nâng cấp gập, chạm cụm → nghĩa, ví dụ, lưu sổ tay. **Xong một phần:** transcript, bản tự nhiên + góp ý chính, chạm cụm để lưu; chưa có nghe lại (chờ N4).
+- K2. Học thêm: Nói lại có mục tiêu (so với lần trước), Luyện kỹ cụm ưu tiên cụm vừa bí (tám dạng hiện có, gồm ghép câu), Câu mẫu từ ý đã ghi (N-02; không AI thì khung câu). **Xong một phần:** Nói lại có mục tiêu, Luyện kỹ cụm ưu tiên cụm vừa bí; chưa có N-02.
+- K3. Trôi chảy, Sửa lỗi dạng so sánh, band ước lượng 4 tiêu chí (§6). **Chưa làm** (Từ vựng, Ngữ pháp cần AI).
 
 **Giai đoạn 3: shadowing và học thuộc (đều là Học thêm)**
-- S1. Bài học thuộc: dữ liệu, `splitScript`, `fadeSentence`, giọng cố định; mở từ bản sửa ở K-01, câu mẫu từ ý đã ghi và bài mẫu chủ đề. Test bằng bài mẫu chuẩn.
-- S2. Shadowing (bước 1), cuối lượt có Xong / Thử nói khi ẩn mẫu.
-- S3. Thử nói khi ẩn mẫu và tự kiểm tra (bước 6), lưu từng đoạn, thẻ ôn "bài thuộc", câu hỏi dùng lại cụm.
-- S4. Sửa đoạn quên (bước 2–5 cho đúng đoạn thiếu) và Học từng bước.
+- S1. Bài học thuộc: dữ liệu, `splitScript`, `fadeSentence`, giọng cố định; mở từ bản sửa ở K-01, câu mẫu từ ý đã ghi và bài mẫu chủ đề. Test bằng bài mẫu chuẩn. **Chưa làm.**
+- S2. Shadowing (bước 1), cuối lượt có Xong / Thử nói khi ẩn mẫu. **Chưa làm.**
+- S3. Thử nói khi ẩn mẫu và tự kiểm tra (bước 6), lưu từng đoạn, thẻ ôn "bài thuộc", câu hỏi dùng lại cụm. **Chưa làm.**
+- S4. Sửa đoạn quên (bước 2–5 cho đúng đoạn thiếu) và Học từng bước. **Chưa làm.**
 
 **Giai đoạn 4: phần còn lại của web tham khảo**
-- W1. AI hỗ trợ (đều là Học thêm, sau lượt nói): câu mẫu 4 kiểu, chạm chọn cụm để dịch và lưu, luyện phát âm cụm và ô luyện tự do, từ vựng chủ đề.
-- W2. Thi thử một Part và câu yếu nhất.
-- W3. Bài mẫu theo band và cụm hay theo band (bảng vàng bản đầu).
+- W1. AI hỗ trợ (đều là Học thêm, sau lượt nói): câu mẫu 4 kiểu, chạm chọn cụm để dịch và lưu, luyện phát âm cụm và ô luyện tự do, từ vựng chủ đề. **Chưa làm** (cần AI).
+- W2. Thi thử một Part và câu yếu nhất. **Chưa làm.**
+- W3. Bài mẫu theo band và cụm hay theo band (bảng vàng bản đầu). **Chưa làm.**
 
 **Giai đoạn 5: AI trực tiếp**
-- AI1. Gợi ý theo ngữ cảnh bằng AI (§3).
-- AI2. Hội thoại trực tiếp với AI (§7).
-- AI3. Bảng vàng cộng đồng (cần đăng nhập, lưu trữ trên server, đổi chính sách quyền riêng tư).
+- AI1. Gợi ý theo ngữ cảnh bằng AI (§3). **Chưa làm** (cần AI).
+- AI2. Hội thoại trực tiếp với AI (§7). **Chưa làm** (cần AI).
+- AI3. Bảng vàng cộng đồng (cần đăng nhập, lưu trữ trên server, đổi chính sách quyền riêng tư). **Chưa làm** (cần đăng nhập, server).
 
 ## 10. Bảo đảm làm ra đúng như thiết kế
 
