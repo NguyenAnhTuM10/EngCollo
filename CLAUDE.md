@@ -37,7 +37,7 @@ Vietnamese learners at listening/reading A2–B1 practise IELTS Speaking toward 
   - a question already spoken opens on Q-02 (`spoken`): latest turn + history, Học thêm rows with their own counts, saved phrases, "Nói lượt mới"; the map button reads "Mở lại";
   - the turn is saved the moment K-01 shows (`recordTurn`); from K-01: Xong, Nói lại (goal from `suggestExtras`, back on K-01 with a comparison line, up to 3 turns), Luyện kỹ cụm (drill + builder, `finishDrill`), Bài mẫu sheet; tap a highlighted phrase → K-02 sheet → save to notebook.
   - Notebook + Leitner review cards.
-- **Decided 27/11/2026 (SPEAKING.md §2), G1–G4 done: a lesson is one speaking turn and is done on the result screen.** Speak now = 3 screens to the result, notes first 4, chunks 5. Everything after (say it again with a goal, full phrase drill incl. builder, sample from notes, shadowing, memorising) is "Học thêm": shown only after the turn, separate parts, each with saved progress. No model answers before speaking. Back never loses finished work. Do not add screens before the result without the owner's OK.
+- **Decided 27/11/2026 (SPEAKING.md §2), G1–G4 done: a lesson is one speaking turn and is done on the result screen.** Speak now = 3 screens to the result, notes first 4, chunks 5 (7 from 29/11/2026: the chunks path becomes a thorough path, understand → build a sentence on a pattern → connect two ideas → pick a support level → speak, SPEAKING.md §2.7; plan P1–P6 in §9). Everything after (say it again with a goal, full phrase drill incl. builder, sample from notes, shadowing, memorising) is "Học thêm": shown only after the turn, separate parts, each with saved progress. No model answers before speaking. Back never loses finished work. Do not add screens before the result without the owner's OK.
 - Drill ("Luyện cụm", SPEC 1e, research in `docs/nghien-cuu-luyen-collocation.md`):
   - meet → pick by meaning → match → listen → whole phrase in its sentence → partner word → tile sentence → own sentence;
   - a missed item comes back once at the end;
@@ -90,7 +90,7 @@ Vietnamese learners at listening/reading A2–B1 practise IELTS Speaking toward 
 
 ```bash
 npx expo start          # Expo Go on iPhone (same Wi-Fi), press w for web
-npm test                # 131 tests
+npm test                # 163 tests
 npm run typecheck
 npm run lint
 npm --prefix server run check   # backend typecheck + tests

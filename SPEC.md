@@ -167,7 +167,7 @@ Chi tiết đầy đủ trong [SPEAKING.md](SPEAKING.md); từng màn hình và 
 - iOS và Android đều là trải nghiệm chính. Web chạy cùng code và luyện được trọn bài. Bố cục đổi theo chiều rộng thật: điện thoại, web trên điện thoại (một tay), tablet, xoay ngang, chia đôi màn hình.
 - Không đối đầu trực tiếp với web tham khảo; học chức năng của nó rồi thiết kế lại cho điện thoại, giữ giao diện EngCollo.
 - Hai đường vào trên mỗi câu hỏi: tự nói (nói ngay hoặc ghi ý trước) và chọn cụm (học cụm trước, cụm thành gợi ý khi nói).
-- Một lượt học là một lượt nói, xong ở màn kết quả (rút gọn cùng ngày, SPEAKING §2): Nói ngay 3 màn, Ghi ý trước 4, Chọn cụm 5. Nói lại, luyện kỹ cụm, câu mẫu từ ghi chú, shadowing, học thuộc là **Học thêm**: chỉ hiện sau lượt nói, tách riêng, lưu tiến trình từng phần. Back không làm mất thứ đã xong.
+- Một lượt học là một lượt nói, xong ở màn kết quả (rút gọn cùng ngày, SPEAKING §2): Nói ngay 3 màn, Ghi ý trước 4, Chọn cụm 5 (từ 29/11/2026 thành 7: đường học kỹ có hiểu cụm, ráp câu theo khung, nối ý, chọn mức hỗ trợ trước khi nói, SPEAKING §2.7). Nói lại, luyện kỹ cụm, câu mẫu từ ghi chú, shadowing, học thuộc là **Học thêm**: chỉ hiện sau lượt nói, tách riêng, lưu tiến trình từng phần. Back không làm mất thứ đã xong.
 - Điểm khác biệt: gợi ý ngay trong lúc ghi âm, 3 nấc Ý → Cụm từ → Khung câu, micro không dừng.
 - Shadowing và học thuộc chính bài mẫu: nghe và nhại, chia nhịp, học cụm, rút gợi ý dần, ghép bài, tự kiểm tra, lưu để ôn.
 - Sau cùng: gợi ý theo ngữ cảnh bằng AI, hội thoại trực tiếp với AI.
@@ -192,7 +192,7 @@ Từ 27/11/2026 (SPEAKING §2) một lượt học chỉ gồm phần **Lượt 
 | Phần | Màn hình | Người học làm gì | App làm gì |
 |---|---|---|---|
 | Lượt nói | Câu hỏi | Chọn Nói ngay, Ghi ý trước hoặc Chọn cụm | Đọc to câu hỏi; "Gợi ý ý" mở trong bottom sheet. Không có bài mẫu trước khi nói |
-| Lượt nói | (Ghi ý / chọn và nhớ nhanh cụm) | Ghi vài ý, hoặc chọn 1–3 cụm và nhớ lại mỗi cụm một lần | Tự lưu ghi chú và cụm đã chọn |
+| Lượt nói | (Ghi ý / chọn cụm, hiểu cụm, ráp câu, nối ý) | Ghi vài ý, hoặc chọn 1–3 cụm, luyện 4 dạng đầu, ráp mỗi cụm một câu theo khung tự chọn (Dễ/Vừa/Khó), nối hai ý theo quan hệ logic | Tự lưu ghi chú, cụm đã chọn, câu đã ráp và câu đã nối |
 | Lượt nói | Ghi âm | Trả lời 2–4 câu (micro, hoặc gõ khi không nhận dạng được giọng) | Gợi ý 3 nấc khi người học chạm, micro không dừng |
 | Lượt nói | Kết quả (điểm hoàn thành) | Nghe lại, xem bản tự nhiên và một góp ý chính, chạm cụm để lưu, bấm Xong | Lưu lượt nói, XP, chuỗi ngày, tick bản đồ ngay khi màn hiện ra; tối đa 2 lỗi (lỗi thứ hai gập) |
 | Học thêm | Nói lại có mục tiêu | Nói lại cả câu, vd. "Thử dùng *do well at school*" (tối đa 3 lần) | So với lần trước: cụm đã dùng, chỗ rõ hơn |
@@ -206,7 +206,7 @@ Nguyên tắc: không áp đặt nội dung. Ý tưởng luôn là của ngườ
 | | 🗣️ Tự nói theo ý mình (freestyle) | 🧩 Chọn cụm từ để luyện |
 |---|---|---|
 | Bắt đầu | Nói ngay, hoặc ghi ý trước (Việt hoặc Anh) | Xem các cụm của chủ đề (cụm hợp câu hỏi xếp trước, nghe và xem nghĩa ngay trên thẻ), chọn 1–3 cụm |
-| Trước khi trả lời | Có thể mở gợi ý ý tưởng (không có bài mẫu) | Nhớ nhanh mỗi cụm một lần; "Dùng cụm này để nói ngay" để bỏ qua |
+| Trước khi trả lời | Có thể mở gợi ý ý tưởng (không có bài mẫu) | Hiểu cụm (4 dạng) → Ráp câu theo khung → Nối ý → chọn mức hỗ trợ (cả câu / từ khoá / tự nói); "Bỏ qua, nói luôn" vẫn có (SPEAKING §2.7) |
 | Khi trả lời | Ghi âm, ý đã ghi nằm sẵn trong khay gợi ý | Như bên trái, cụm đã chọn nằm sẵn trong khay và tự tick khi đã nói ra |
 | Kết quả (xong bài) | Bản tự nhiên, một góp ý chính, chạm cụm rút từ ý mình để lưu | Xem cụm đã chọn nào đã dùng được; cụm mới từ ý riêng cũng chạm để lưu |
 | Học thêm | Nói lại có mục tiêu, luyện kỹ cụm, câu mẫu từ ý đã ghi, shadowing, học thuộc | như bên trái; luyện kỹ ưu tiên cụm đã chọn mà chưa nói được |

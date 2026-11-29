@@ -9,14 +9,16 @@ Cách dùng:
 
 Đổi ngày 27/11/2026 (lần 2): rút gọn luồng theo SPEAKING §2. Lượt học xong ở K-01; Học thêm chỉ hiện sau lượt nói; thêm Q-02, C-02 (nhớ nhanh), C-03 (luyện kỹ), luật Back; câu mẫu từ ghi chú tách khỏi N-01 thành N-02 (Học thêm); K-03 thành Nói lại có mục tiêu; S-01 và M-05 theo kiểu kiểm tra trước.
 
+Đổi ngày 29/11/2026: đường Chọn cụm thành đường học kỹ (SPEAKING §2.7): C-02 thành Hiểu cụm (4 dạng đầu), thêm C-04 Ráp câu, C-05 Nối ý, R-03 Mức hỗ trợ, khối "Bạn đã dùng" và thẻ Tiếp theo ở K-01; Học thêm thêm C-06, C-07, N-03; C-03 thành Luyện sâu ở đường này; ví dụ chuẩn E8–E10. Chưa có bản thiết kế trên canvas cho các màn mới (mới có bản phác trong phiên 29/11).
+
 Tick ngày 28/11/2026 sau G1–G4 (đã merge vào `main`): chỉ những ô đã kiểm trên web (375×812, 360×640) hoặc bằng `node --test`. Ô cần máy thật (Back Android, vuốt iOS, micro, âm thanh), cần AI, hoặc thuộc phần chưa làm (file ghi âm N4, xoay máy N2, N-02, S-01, M-01…M-05, L-01…L-03) vẫn để trống.
 
 ## Chung cho mọi màn
 
 - **Lớp chiều rộng** (SPEAKING §5): Gọn < 600, Vừa 600–839, Rộng ≥ 840; Thấp khi cao < 480.
 - **Khung bài học** (đã có, `LessonFrame`): nút đầu màn, chỉ báo tiến độ, thanh hành động dưới cùng. Ở lớp Rộng thanh hành động nằm dưới ô luyện, không kéo dài hết màn.
-- **Nút đầu màn:** Q-01, Q-02, K-01 có ✕ bên trái (về bản đồ; ✕ luôn là "lưu rồi thoát"). Các màn khác trong lượt nói (N-01, C-01, C-02, R-01, K-03) có ‹ bên trái (về một bước, theo bảng Back) và ✕ bên phải. Màn Học thêm (C-03, N-02, S-01, M-01 … M-05) chỉ có ‹ về nơi đã mở.
-- **Chỉ báo tiến độ trong lượt nói:** các chấm, chỉ đếm màn của đường đã chọn: Nói ngay 3 (Câu hỏi · Nói · Kết quả), Ghi ý trước 4, Chọn cụm 5 (C-02 tính là một chấm dù có nhiều cụm); Part 2 thêm thẻ đề vào Nói ngay. Q-01 chưa có chấm vì chưa chọn đường. Mỗi phần Học thêm có chỉ báo riêng của nó.
+- **Nút đầu màn:** Q-01, Q-02, K-01 có ✕ bên trái (về bản đồ; ✕ luôn là "lưu rồi thoát"). Các màn khác trong lượt nói (N-01, C-01, C-02, C-04, C-05, R-01, K-03) có ‹ bên trái (về một bước, theo bảng Back) và ✕ bên phải. Màn Học thêm (C-03, N-02, S-01, M-01 … M-05) chỉ có ‹ về nơi đã mở.
+- **Chỉ báo tiến độ trong lượt nói:** các chấm, chỉ đếm màn của đường đã chọn: Nói ngay 3 (Câu hỏi · Nói · Kết quả), Ghi ý trước 4, Chọn cụm 7 từ P2–P3 (Câu hỏi · Chọn · Hiểu · Ráp · Nối · Nói · Kết quả; C-02 và C-04 mỗi màn tính một chấm dù có nhiều cụm; trước đó 5); Part 2 thêm thẻ đề vào Nói ngay. Q-01 chưa có chấm vì chưa chọn đường. Mỗi phần Học thêm có chỉ báo riêng của nó.
 - **Thứ tự** (SPEAKING §2.1): trước lượt nói không có bài mẫu, câu mẫu, shadowing. Học thêm chỉ hiện từ K-01 trở đi. Không dùng icon ổ khoá.
 - **Token:** màu, font, bo góc, khoảng cách lấy từ `src/constants/theme.ts`. Không thêm màu mới khi chưa hỏi chủ app.
 - **Chỗ chạm** ≥ 48px; nút ghi âm 72px. Chữ đọc ≥ 16px; chữ trong khay gợi ý ≥ 18px.
@@ -31,7 +33,7 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
 |---|---|
 | Khay gợi ý hoặc sheet đang mở | Thu lại trước |
 | R-01, K-03 đang ghi âm | Hỏi "Bỏ lượt đang ghi?" với **Ghi tiếp** (chính) và **Bỏ lượt này** |
-| N-01, C-01, C-02 | Về màn trước, giữ ghi chú và cụm đã chọn |
+| N-01, C-01, C-02, C-04, C-05 | Về màn trước, giữ ghi chú, cụm đã chọn, câu đã ráp và câu đã nối |
 | K-01 | Về bản đồ (lượt nói đã lưu), không hỏi |
 | Q-02 | Về bản đồ |
 | C-03, K-03 (chưa ghi), N-02, S-01, M-01 … M-05 | Về nơi đã mở nó (K-01 hoặc Q-02), giữ tiến trình phần đó |
@@ -82,8 +84,44 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
 ### C-01 · Chọn cụm
 - Giữ `ChunkPicker` hiện có. Thêm: mỗi thẻ cụm có nút nghe và nghĩa tiếng Việt ngay trên thẻ; tối đa 3 cụm; nút chính "Học nhanh N cụm" (sang C-02).
 - **Nghiệm thu:** [x] nghe được từng cụm mà không rời màn; [x] chọn cụm thứ 4 không được và có lời nhắc nhẹ.
+- **Từ P1b/P5 (29/11/2026):** chỉ liệt kê cụm có đủ dữ liệu `vi` / `role` / `hint` cho câu hỏi này. Cụm chưa học xếp trước (cụm hợp câu hỏi đầu tiên như nay); cụm **đã học** có dấu ✓ "Đã học", xếp sau, vẫn chọn được để ôn. Đầu màn: "Đã học 3/8 cụm của chủ đề". Nút chính đổi thành "Học N cụm".
+  - [ ] Đã học 3 cụm ở câu khác cùng chủ đề → 3 cụm đó có ✓ ở đây và nằm sau các cụm chưa học.
+  - [ ] Chọn lại cụm đã học vẫn đi trọn đường như cụm mới.
 
-### C-02 · Nhớ nhanh cụm
+### C-02 · Hiểu cụm *(thay "Nhớ nhanh" từ P2, 29/11/2026)*
+- **Việc chính:** hiểu nghĩa, nghe và nhận ra cụm trong câu, trước khi ráp câu.
+- **Bắt buộc có:** 4 dạng đầu của `buildDrill` cho mỗi cụm đã chọn: `intro` (nghe, nghĩa, ví dụ), `meaning`, `listen`, `chunk`. Câu sai quay lại một lần ở cuối (`withRetry`), không bắt làm lại ngay. Liên kết nhỏ "Bỏ qua, nói luôn" (sang R-01; không phải nút chính, vì SPEC §2.5: mọi bước bỏ qua được).
+- **Không có:** `match`, `gap`, `order`, `write`, ghép câu (chuyển sang C-03 Luyện sâu).
+- **Chỉ báo tiến độ:** cả C-02 tính một chấm; bên trong có thanh nhỏ riêng.
+- **Nghiệm thu:**
+  - [ ] Chọn 3 cụm → đúng 12 bài (4 × 3) cộng các bài sai quay lại, rồi sang C-04.
+  - [ ] Không có bài nào thuộc 4 dạng sau.
+  - [ ] Sai không phải làm lại ngay; bài sai xuất hiện lại đúng một lần ở cuối.
+  - [ ] Ở 375×812 và 360×640 mỗi bài không cần cuộn trang, nút Kiểm tra trong 1/3 dưới.
+
+### C-04 · Ráp câu *(P2)*
+- **Việc chính:** mỗi cụm ráp được một câu của mình theo một khung.
+- **Bắt buộc có**, mỗi cụm một màn: cụm (nút nghe, nghĩa); 2–3 chip khung có nhãn mức **Dễ / Vừa / Khó**, một chip có tag "gợi ý cho bạn" theo mức của cụm; công thức khung khi đã chọn, vd. *I'm not used to + N*; ý tiếng Việt gợi ý (vd. "Tôi chưa quen nhịp sống hối hả"); ô ráp câu (thẻ từ ở mức cụm 1–2, ô gõ ở mức 3+); nút **Kiểm tra**. Đúng: câu hiện với cụm tô bạc hà, sang cụm sau. Chưa đạt: chỉ ra phần thiếu ("Thiếu cụm *a fast pace of life*" hoặc "Khung cần *I'm not used to* ở đầu câu"), sửa lại hoặc **Xem gợi ý câu** (hiện câu ví dụ của khung với cụm này, không tính lỗi).
+- **Luật:** chỉ hiện khung có loại chỗ trống khớp loại cụm (E8). Người học chọn khung nào cũng được. Cụm đã ở mức 4–5 được bỏ qua. Có AI: sửa câu đầy đủ (tối đa 2 lỗi); không AI: nhãn "Kiểm tra cơ bản: đúng cụm và đúng khung".
+- **Trạng thái:** chưa chọn khung (ô ráp ẩn); đã chọn; đang kiểm (AI); đạt; chưa đạt; đã ráp trước đó (mở lại bài: câu cũ hiện sẵn, sửa được).
+- **Nghiệm thu:**
+  - [ ] Với E8, *a fast pace of life* chỉ có các khung nhận N; *do well at school* chỉ có khung nhận V hoặc V-ing, và câu ví dụ dùng *doing well at school* khi khung cần V-ing.
+  - [ ] Câu "I'm not used to the fast pace of life." đạt với khung *I'm not used to + N* (chấp nhận *the* thay *a*).
+  - [ ] Câu không có cụm thì chưa đạt và màn ghi đúng phần thiếu.
+  - [ ] Câu đã ráp còn nguyên khi thoát và mở lại bài.
+  - [ ] Ô gõ ≥ 16px; chip khung ≥ 48px cao.
+
+### C-05 · Nối ý *(P3)*
+- **Việc chính:** nối hai ý thành một câu có quan hệ logic rõ.
+- **Bắt buộc có:** hai câu (cụm tô bạc hà); **Bước 1** "Hai ý này quan hệ thế nào?" với 3 chip *Vì… nên* / *Trái ngược* / *Thêm ý*; **Bước 2** (chỉ hiện sau Bước 1) các cách nối của quan hệ đó, mỗi cách một dòng kèm công thức: *although* → "Although + ý 1, ý 2.", *while* → "While + ý 1, ý 2.", *however* → "Ý 1. However, ý 2.", *so* → "Nguyên nhân, so + kết quả.", *because* → "Kết quả + because + nguyên nhân." (app tự đảo thứ tự), *as a result* → "Nguyên nhân. As a result, kết quả."; *and* → "Ý 1, and ý 2.", *also* → "Ý 1. Also, ý 2." cho Thêm ý (`CONNECTORS` trong `src/lib/sentence.ts`); nút **Ghép câu** → câu đã ghép (người học sửa được) và nút nghe.
+- **Luật:** quan hệ suy ra từ `role` của hai cụm (lợi + hại → Trái ngược; nguyên nhân + kết quả → Vì… nên; còn lại → Thêm ý), nên cặp nào cũng nối được. Hai câu lấy từ C-04 (câu người học đã ráp); 3 cụm thì nối cặp có quan hệ Trái ngược hoặc Vì… nên trước, không có thì cặp đầu. Chọn khác quan hệ suy ra: nhắc nhẹ "App nghĩ hai ý này trái ngược, bạn vẫn có thể giữ cách của mình" và cho đi tiếp với lựa chọn của người học (không AI), hoặc AI xét theo đúng câu họ viết. Không bao giờ báo sai, không tính lỗi. Chỉ chọn 1 cụm: bỏ C-05.
+- **Nghiệm thu:**
+  - [ ] Với E9, chọn Trái ngược rồi although → đúng câu E9; chọn however → đúng câu E9 dạng hai câu.
+  - [ ] Bước 2 không hiện trước khi chọn quan hệ.
+  - [ ] Mỗi cách nối đều hiện công thức của nó.
+  - [ ] Chọn 1 cụm thì đi thẳng từ C-04 sang R-01.
+
+### C-02 cũ · Nhớ nhanh cụm *(G4, còn trong code tới P2)*
 - **Việc chính:** nhớ lại mỗi cụm một lần rồi đi nói.
 - **Bắt buộc có:** mỗi cụm đã chọn một màn: nghĩa tiếng Việt (vd. "làm bố mẹ tự hào"), nút nghe, cụm có một chỗ trống (vd. *make my parents ___*), chọn hoặc gõ phần còn thiếu. Đúng: hiện cả cụm và câu ví dụ. Sai: hiện đáp án ngay, không bắt làm lại. Nút **Dùng cụm này để nói ngay** (bỏ qua các cụm còn lại, sang R-01).
 - **Luật:** phương án sai lấy từ cụm khác (đã chọn hoặc của bài), không bao giờ là chữ viết sai của đáp án (luật luyện cụm hiện có trong `drill.ts`).
@@ -94,7 +132,20 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
 
 ### C-03 · Luyện kỹ cụm (Học thêm)
 - Tám dạng luyện cụm hiện có (`DrillRun`), gồm ghép câu. Mở từ K-01, Q-02 hoặc tab Ôn tập. Cụm vừa bí đứng đầu (E7).
-- **Nghiệm thu:** [x] mở từ K-01 thì xong quay về K-01; [x] tiến trình lưu khi xong một lượt; [ ] câu sai quay lại một lần ở cuối như hiện tại.
+- **Từ P5, ở đường Chọn cụm là "Luyện sâu cụm":** chỉ `match`, `gap`, `order`, `write` và ghép câu (4 dạng đầu đã làm ở C-02); đứng đầu hàng Học thêm.
+- **Nghiệm thu:** [x] mở từ K-01 thì xong quay về K-01; [x] tiến trình lưu khi xong một lượt; [ ] câu sai quay lại một lần ở cuối như hiện tại; [ ] mở từ K-01 của đường Chọn cụm thì không có `intro`, `meaning`, `listen`, `chunk`.
+
+### C-06 · Mở rộng câu (Học thêm) *(P6)*
+- Từ một câu đã ráp ở C-04: câu đơn → **thêm lý do** (người học tự viết vế *because…*) → **thêm đối lập** (*Although…, …*). Mỗi bậc người học tự nối trước; "Xem gợi ý" mới hiện câu mẫu của bậc đó.
+- **Nghiệm thu:** [ ] không bậc nào hiện câu hoàn chỉnh trước khi người học thử; [ ] xong quay về K-01, Q-02 đếm số lần.
+
+### C-07 · Đổi khung (Học thêm) *(P6)*
+- Cùng một ý, nói bằng khung khác cùng chức năng, vd. *I don't like the fast pace of life* → *I'm not comfortable with…*. Chỉ đề xuất khi cụm đã ráp đạt ở khung Dễ.
+- **Nghiệm thu:** [ ] khung đưa ra khác khung đã dùng và khớp loại cụm; [ ] xong quay về K-01.
+
+### N-03 · Bài mẫu từ cụm đã chọn (Học thêm) *(P6)*
+- Ghép các câu người học đã ráp (C-04) và câu đã nối (C-05) thành một câu trả lời ngắn có nhãn **Trả lời** → **Lý do** → **Ví dụ**; câu nào cũng nghe được. Hành động: **Shadowing bài này** (S-01) và **Thử nói khi ẩn mẫu** (M-05). Có AI: AI làm mượt bài, giữ đúng các câu của người học; không AI: nối bằng câu ví dụ của cụm, nhãn "Ghép từ câu của bạn".
+- **Nghiệm thu:** [ ] không thấy trước lượt nói; [ ] mỗi câu người học đã ráp có trong bài; [ ] Shadowing mở S-01 với tag "Từ cụm bạn chọn".
 
 ## Ghi âm và gợi ý
 
@@ -125,6 +176,16 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
   - [ ] Back trên Android thu khay trước, không thoát bài.
   - [x] Màn kết quả ghi đúng số gợi ý đã mở; dùng gợi ý không trừ điểm, không mất XP.
 
+### R-03 · Chọn mức hỗ trợ (đường Chọn cụm) *(P4)*
+- **Việc chính:** chọn mình cần nhìn bao nhiêu khi nói. Là trạng thái đầu của R-01 trước khi chạm micro, không phải màn riêng (không thêm chấm).
+- **Bắt buộc có:** 3 lựa chọn: **Nhìn cả câu** (các câu đã ráp và câu đã nối) / **Chỉ từ khoá** (cụm + từ nối + đầu khung, vd. "a fast pace of life · although · I'm not used to…") / **Tự nói** (chỉ câu hỏi). Mặc định theo E10. Chạm micro là bắt đầu với mức đang chọn.
+- **Khi đang ghi:** phần hỗ trợ nằm ngay trên khay R-02, mỗi dòng tự tick khi cụm của nó được nói ra. Khay R-02 vẫn mở được ở mọi mức; nấc Khung câu thêm nút **Xem cả câu** (hiện câu đã ráp của cụm đang thiếu). Mở thêm không trừ gì; K-01 chỉ ghi lại.
+- **Nghiệm thu:**
+  - [ ] Lần đầu học ba cụm mới, mặc định là Chỉ từ khoá.
+  - [ ] Đổi mức không dừng micro nếu đang ghi (đổi được cả khi đang ghi).
+  - [ ] Ở Chỉ từ khoá không hiện câu đầy đủ nào, trừ khi chạm Xem cả câu.
+  - [ ] Ở 375×812 phần hỗ trợ không che dòng transcript cuối và nút 72px.
+
 ## Kết quả: điểm hoàn thành
 
 ### K-01 · Kết quả: đã lưu lượt nói
@@ -149,6 +210,12 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
   - [ ] Shadowing bản này mở S-01 với đúng bản ở tab đang chọn.
   - [x] Back và ✕ ở đây về bản đồ, không hỏi lại.
   - [ ] Cả hai bản giữ ý của người học (kiểm bằng bộ câu trả lời mẫu khi đánh giá AI).
+- **K-01 ở đường Chọn cụm** *(P5)*: thêm khối "Bạn đã dùng" ngay dưới dải đã lưu: "N/3 cụm", khung đã dùng, "1 ý nối: although" (hoặc "Chưa có ý nối"), "Mức hỗ trợ: Chỉ từ khoá". Thẻ **Tiếp theo** (một việc, có lý do: vd. "Lần sau thử mức Tự nói · cụm còn thiếu: heavy traffic"; nút Học tiếp mở đúng việc đó). Nút phụ đổi thành **Nói lại, ít gợi ý hơn** (K-03 với mức hỗ trợ thấp hơn một bậc). Hàng Học thêm: Luyện sâu cụm đứng đầu, rồi Mở rộng câu, Bài mẫu từ cụm đã chọn.
+  - Ghi nhận cụm đã học (E11): dòng "Bạn đã học xong 3 cụm: …" và "Chủ đề: 3/8 cụm"; thẻ Tiếp theo đề xuất "Học cụm khác" khi chủ đề còn cụm chưa học.
+  - [ ] Với E10, khối "Bạn đã dùng" ghi đúng số cụm, khung, ý nối và mức.
+  - [ ] Với E11, dòng ghi nhận đúng số cụm; thoát app rồi mở lại thì ✓ vẫn còn ở C-01.
+  - [ ] Vẫn thấy dải đã lưu, khối "Bạn đã dùng", góp ý chính và nút Xong mà không cuộn ở 375×812.
+  - [ ] Nút nổi nhất vẫn là Xong; không có chữ nào chê vì dùng nhiều gợi ý.
 
 ### K-02 · Thẻ cụm
 - **Việc chính:** hiểu một cụm và lưu lại, ngay trên K-01.
@@ -173,7 +240,7 @@ Band ước lượng và 4 tiêu chí dạng tab (SPEAKING §6); tab Trôi chả
 ### Q-02 · Câu đã nói
 - **Việc chính:** xem mình đã làm gì với câu này, rồi học thêm hoặc nói lượt mới.
 - **Mở từ:** chạm chặng đã nói trên bản đồ → sheet → **Mở lại**.
-- **Bắt buộc có:** câu hỏi (thu gọn như N-01); thẻ **Lượt gần nhất** (ngày, nút nghe lại, một dòng bản tự nhiên, "Đã nói N lần · Xem lịch sử ›"); danh sách **Học thêm**, mỗi mục có tiến trình riêng: Nói lại, Luyện kỹ cụm, Câu mẫu từ ý đã ghi (khi có ghi chú), Shadowing, Học thuộc (vd. "3/4 đoạn · Tiếp đoạn còn thiếu"), Bài mẫu chủ đề; các cụm đã lưu từ câu này; nút chính **Nói lượt mới** (mở hai đường vào như Q-01).
+- **Bắt buộc có:** câu hỏi (thu gọn như N-01); thẻ **Lượt gần nhất** (ngày, nút nghe lại, một dòng bản tự nhiên, "Đã nói N lần · Xem lịch sử ›"); danh sách **Học thêm**, mỗi mục có tiến trình riêng: Nói lại, Luyện kỹ cụm, Câu mẫu từ ý đã ghi (khi có ghi chú), Shadowing, Học thuộc (vd. "3/4 đoạn · Tiếp đoạn còn thiếu"), Bài mẫu chủ đề; các cụm đã lưu từ câu này; dòng **Học cụm khác · còn N cụm** (từ P5, mở C-01; ẩn khi đã học hết, thay bằng "Đã học hết 8 cụm"); nút chính **Nói lượt mới** (mở hai đường vào như Q-01).
 - **Bố cục:** Gọn: một cột. Rộng: lượt gần nhất và nút chính ở ô luyện, Học thêm ở ô hỗ trợ.
 - **Nghiệm thu:**
   - [ ] Học thuộc đang dở mở thẳng đoạn còn thiếu.
@@ -290,6 +357,36 @@ Dữ liệu mẫu cho test và phòng trưng bày, không vào hành trình họ
 3. Bản sửa không còn cụm nào người học chưa nói; transcript "I rarely buy gifts for my parents." (có ý chính, thiếu lý do) → mục tiêu "Thêm lý do với because…".
 4. Như dòng 3, transcript "I rarely buy gifts for my parents because I want to make them proud." (có lý do, thiếu ví dụ) → mục tiêu "Thêm ví dụ: For example, the last time I…".
 
+Dữ liệu cho E8–E10 (chỉ dùng trong test, không vào hành trình học): ba cụm chủ đề thành phố *a fast pace of life* (nhịp sống hối hả, danh từ), *heavy traffic congestion* (ùn tắc giao thông nghiêm trọng, danh từ), *better career opportunities* (cơ hội nghề nghiệp tốt hơn, danh từ); thêm *do well at school* (động từ, V-ing *doing well at school*) để kiểm loại chỗ trống. Câu hỏi "Do you prefer living in a big city or the countryside?".
+
+**E8 · Khung khớp cụm và kiểm câu** (`patternsFor`, `checkBuilt`). Khung mẫu: P-a *I'm not used to + N* (Dễ, nhận N hoặc V-ing), P-b *I find + N + quite + adj* (Vừa, N), P-c *N + makes it difficult to + V* (Khó, N làm chủ ngữ), P-d *I try to + V* (Dễ, V).
+1. *a fast pace of life* → P-a, P-b, P-c; không có P-d.
+2. *do well at school* → P-a (với *doing well at school*), P-d; không có P-b, P-c.
+3. `checkBuilt("I'm not used to the fast pace of life.", P-a, a fast pace of life)` → đạt (chấp nhận *the* thay *a*).
+4. `checkBuilt("I'm not used to the city.", P-a, a fast pace of life)` → chưa đạt, thiếu: cụm.
+5. `checkBuilt("The fast pace of life is stressful.", P-a, a fast pace of life)` → chưa đạt, thiếu: phần khung *I'm not used to*.
+
+**E9 · Nối ý** (`joinWith`). Ý 1 "Cities offer better career opportunities." Ý 2 "The fast pace of life can be exhausting." Quan hệ đúng: Trái ngược.
+1. although → "Although cities offer better career opportunities, the fast pace of life can be exhausting."
+2. while → "While cities offer better career opportunities, the fast pace of life can be exhausting."
+3. however → "Cities offer better career opportunities. However, the fast pace of life can be exhausting."
+4. `role`: *better career opportunities* = lợi, *a fast pace of life* = hại → `relationOf` = Trái ngược. Người học chọn Vì… nên → lời nhắc "App nghĩ hai ý này trái ngược, bạn vẫn có thể giữ cách của mình", vẫn cho chọn *because* / *so*, không tính lỗi. Khi viết test, kiểm lại `joinSentences` hiện có trong `offline.ts` (viết thường chữ đầu ý 1 sau *Although*).
+5. `relationOf(nguyên nhân, kết quả)` = Vì… nên; `relationOf(lợi, lợi)` = Thêm ý; `relationOf(sự thật, hại)` = Thêm ý.
+
+**E11 · Cụm đã học** (`learnedPhrases`, `phraseListFor`). Chủ đề có 8 cụm; lượt nói ở câu A đã ráp câu với *a solid foundation*, *go hand in hand*, *learn from mistakes* và tới K-01.
+1. `learnedPhrases` → 3 cụm đó; K-01 ghi "Bạn đã học xong 3 cụm" và "Giáo dục: 3/8 cụm".
+2. Mở C-01 ở câu B cùng chủ đề → 5 cụm chưa học đứng trước, 3 cụm có ✓ đứng sau.
+3. Một lượt chọn cụm thoát trước K-01 → không cụm nào thành đã học.
+4. Chọn lại một cụm đã học và học xong → vẫn 3/8 (không đếm trùng).
+
+**Test mọi tổ hợp** (`tests/sentence.test.mjs`): với mọi bài và mọi tổ hợp 1–3 cụm C-01 liệt kê: cụm nào cũng có ≥ 2 khung khớp (≥ 1 khung Dễ) và đủ `vi` / `role` / `hint`; cặp nào cũng có `relationOf` và ≥ 1 cách nối; `joinWith` ra câu không rỗng, có đủ hai cụm.
+
+**E10 · Mức hỗ trợ và mức cụm** (`supportDefault`, `supportKeywords`, `nextPhraseLevel`).
+1. Ba cụm mới (mức 1) → mặc định Chỉ từ khoá; từ khoá: "a fast pace of life · I'm not used to…", "better career opportunities · although", "heavy traffic congestion · … makes it difficult to…" (theo khung đã chọn).
+2. Cả ba cụm ở mức 3+ → mặc định Tự nói.
+3. Cụm mức 1, đã ráp đạt và nói ra trong lượt → mức 2. Không nói ra → vẫn mức 1 (không tụt). Cụm mức 4–5 → C-04 bỏ qua.
+4. K-01: đã nói 2/3 cụm (thiếu *heavy traffic congestion*), có *although*, mức Chỉ từ khoá → khối "Bạn đã dùng": "2/3 cụm", "1 ý nối: although", "Mức hỗ trợ: Chỉ từ khoá"; Tiếp theo: "Luyện sâu: heavy traffic congestion".
+
 ## Bảng truy vết: bản mô tả của chủ app → màn → kiểm tra
 
 | # | Ý trong bản mô tả (27/11/2026) | Màn | Kiểm bằng |
@@ -338,11 +435,27 @@ Dữ liệu mẫu cho test và phòng trưng bày, không vào hành trình họ
 | 37 | Part 2: dùng lại ghi chú cho phút chuẩn bị | N-01 | Nghiệm thu N-01 dòng 4 |
 | 38 | Tạo bài mẫu từ ghi chú chỉ khi người học muốn xem cách diễn đạt | N-02 | Nghiệm thu N-02 dòng 1 |
 
+**Bổ sung 29/11/2026: đường Chọn cụm học kỹ (SPEAKING §2.7)**
+
+| # | Ý của chủ app | Màn | Kiểm bằng |
+|---|---|---|---|
+| 39 | Chọn cụm và luyện cụm phải nằm trên một đường học chính thì mới nhớ được | C-01, C-02, C-04, C-05, R-01 | Đếm màn: Chọn cụm 7; nghiệm thu C-02 |
+| 40 | Người học cụm trước thường nói yếu: cần khung câu (pattern) để ghép với cụm thành câu hoàn chỉnh | C-04, Pattern Bank | E8; nghiệm thu C-04 |
+| 41 | Khung có mức Dễ / Vừa / Khó, không ép một khung | C-04 | Nghiệm thu C-04 |
+| 42 | Nối ý: hiểu quan hệ logic trước, rồi chọn từ nối kèm cấu trúc | C-05 | E9; nghiệm thu C-05 |
+| 43 | Khi nói: 3 mức hỗ trợ (cả câu / từ khoá / tự nói) | R-03, R-02 | E10 dòng 1–2; nghiệm thu R-03 |
+| 44 | Màn kết quả phải xác định rõ cho đường này | K-01 | E10 dòng 4; nghiệm thu K-01 đường Chọn cụm |
+| 45 | Bài học tuỳ chọn: học bài mẫu từ chính các cụm đã chọn | N-03, C-06, C-07 | Nghiệm thu N-03 |
+| 46 | Sau mỗi màn người học biết nên làm gì tiếp | K-01 (thẻ Tiếp theo) | Nghiệm thu K-01 đường Chọn cụm; dải lộ trình chờ chốt (SPEAKING §11 câu 9) |
+| 47 | Người học tự chọn cụm, nên nội dung phải khớp với mọi cách chọn | C-01, C-04, C-05, dữ liệu bài | Test mọi tổ hợp; E9 dòng 4–5 |
+| 48 | Học xong 3 cụm đầu thì được ghi nhận, rồi học tiếp các cụm khác trong danh sách | K-01, C-01, Q-02, sheet chặng | E11; nghiệm thu C-01, K-01 đường Chọn cụm |
+
 ## Kiểm tra
 
 - **Phòng trưng bày** (`src/app/dev/screens.tsx`, chỉ khi phát triển): danh sách mã màn × trạng thái, dữ liệu từ E1–E7, không cần AI hay micro. Mỗi mục mở được bằng đường dẫn có `?screen=R-02b`.
 - **Script kích thước** (Playwright trên bản web): mở từng mục của phòng trưng bày ở 360×640, 375×812, 412×915, 844×390, 768×1024, 1024×768, 1280×800, 507×800; báo lỗi khi trang tràn ngang, khi hành động chính nằm ngoài màn, khi chỗ chạm nhỏ hơn 48px; lưu ảnh `docs/design/screens/<mã>-<rộng>x<cao>.png`.
-- **Đếm màn:** đi trọn ba đường tới K-01 và báo lỗi khi vượt 3 / 4 / 5 màn (SPEAKING §10.6).
+- **Đếm màn:** đi trọn ba đường tới K-01 và báo lỗi khi vượt 3 / 4 / 7 màn (SPEAKING §10.6; Chọn cụm 5 cho tới P2).
+- **Test thuần** cho E8–E10 trong `tests/sentence.test.mjs` (P1).
 - **Test thuần** cho E1–E5 và E7 trong `tests/`.
 - **Máy thật:** R-01, S-01, M-03 đến M-05 (micro, phát và thu cùng lúc), Back trên Android và vuốt trên iOS thử trên iPhone và Android trước khi coi là xong.
 - **Người thật:** SPEAKING §10.7.

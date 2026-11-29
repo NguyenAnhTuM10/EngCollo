@@ -30,12 +30,54 @@ export type Collocation = {
   picked?: boolean;
 };
 
+/** What a phrase is in a sentence, so a sentence pattern only offers slots it fits (SPEAKING §2.7). */
+export type PhraseKind = 'noun' | 'verb';
+
 /** A topic phrase in the built-in bank, used for hints and when no AI is connected. */
 export type BankPhrase = Omit<Collocation, 'fromYou' | 'picked'> & {
+  kind: PhraseKind;
+  /** Verb phrases: the whole phrase in its -ing form ("doing well at school"), for slots that take V-ing. */
+  ing?: string;
   /** Lower-case words or phrases a learner might use for the same idea. */
   triggers: string[];
   /** Quiz: `word` is blanked out of `example`; `wrong` are the two distractors. */
   blank: { word: string; wrong: [string, string]; explain: string };
+};
+
+/** What a pattern's blank takes: a noun phrase, a base verb phrase, a V-ing phrase, or any clause. */
+export type PatternSlot = 'noun' | 'verb' | 'ing' | 'clause';
+export type PatternFunction = 'opinion' | 'habit' | 'cause' | 'result' | 'contrast' | 'concession' | 'experience';
+export type PatternLevel = 'easy' | 'mid' | 'hard';
+
+/** A reusable sentence pattern from the Pattern Bank (`src/data/patterns.ts`), shared by every topic. */
+export type Pattern = {
+  id: string;
+  /** Shown to the learner, e.g. "I'm not used to + N". */
+  formula: string;
+  /** What it says, in Vietnamese. */
+  vi: string;
+  fn: PatternFunction;
+  accepts: PatternSlot[];
+  level: PatternLevel;
+  /** Words a built sentence must contain, in any order, checked like a phrase (inflections allowed). */
+  fixed: string[];
+  /** Short head of the pattern for the "keywords" support level, e.g. "I'm not used to…". */
+  cue: string;
+  example: string;
+};
+
+/** The part an idea plays in an answer; two roles decide how two ideas connect (C-05). */
+export type PhraseRole = 'plus' | 'minus' | 'cause' | 'effect' | 'fact';
+
+/** How one bank phrase is used for one question (`src/data/uses.ts`). */
+export type PhraseUse = {
+  /** The idea in Vietnamese that ties the phrase to this question (C-04). */
+  vi: string;
+  role: PhraseRole;
+  /** Pattern ids offered at C-04, easiest first; the first one is always level "easy". */
+  patterns: string[];
+  /** One sentence on the first pattern, shown only on "Xem gợi ý câu". */
+  hint: string;
 };
 
 /** A phrase for everyday conversation (tab "Giao tiếp"): what a practice run needs, nothing IELTS-specific. */
