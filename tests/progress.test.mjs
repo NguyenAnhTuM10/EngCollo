@@ -55,6 +55,14 @@ const turn = (attempt, extra = {}) => ({
 });
 const apply = (p, change) => ({ ...p, ...change });
 
+test('recordTurn saves the selected support on chunks turns and leaves freestyle turns without support', () => {
+  const p = newProgress('id');
+  const chunks = recordTurn(p, lesson, turn(1, { mode: 'chunks', support: 'free' }), [], '2026-11-15');
+  const free = recordTurn(apply(p, chunks), lesson, turn(1), [], '2026-11-15');
+  assert.equal(free.turns.l1[0].support, 'free');
+  assert.equal(Object.hasOwn(free.turns.l1[1], 'support'), false);
+});
+
 test('first turn: XP, done day, fix and chosen cards, no card for answer phrases', () => {
   const p = newProgress('id');
   const out = apply(p, recordTurn(p, lesson, turn(1), [phrase('make friends')], '2026-11-15'));

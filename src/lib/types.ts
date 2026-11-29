@@ -2,6 +2,7 @@ import type * as Api from '../../shared/api.ts';
 
 import type { Builder } from '../../shared/content.ts';
 import type { Band, Level } from './logic';
+import type { SupportLevel } from './sentence.ts';
 
 // Content types live in shared/content.ts (the JSON files in content/ and the server use them too).
 export type {
@@ -134,6 +135,7 @@ export type Note = {
 
 /** One speaking turn on a question, saved the moment the result screen (K-01) appears. */
 export type Turn = {
+  support?: SupportLevel;
   date: string; // dayKey()
   mode: LessonMode;
   /** 1 = a new turn; 2–3 = "Nói lại" (say it again with a goal). */

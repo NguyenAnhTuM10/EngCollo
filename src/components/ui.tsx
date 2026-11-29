@@ -254,17 +254,18 @@ export function Button({
 }
 
 /** A pill the learner can pick (one of several), e.g. a phrase or a linking word. */
-export function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+export function Chip({ label, active, onPress, style }: { label: string; active: boolean; onPress: () => void; style?: StyleProp<ViewStyle> }) {
   const theme = useTheme();
   return (
     <Pressable
       accessibilityRole="radio"
-      accessibilityState={{ selected: active }}
+      aria-checked={active}
+      accessibilityState={{ selected: active, checked: active }}
       onPress={() => {
         feel('select');
         onPress();
       }}
-      style={[styles.chip, { backgroundColor: active ? theme.primarySoft : theme.card, borderColor: active ? theme.primary : theme.border }]}>
+      style={[styles.chip, style, { backgroundColor: active ? theme.primarySoft : theme.card, borderColor: active ? theme.primary : theme.border }]}>
       <T kind="bodyBold" color={active ? 'primary' : 'text'}>
         {label}
       </T>

@@ -6,7 +6,7 @@
 import { PATTERN_BY_ID, PATTERNS } from '../data/patterns.ts';
 import { sentenceWords, shuffle } from './drill.ts';
 import { joinSentences, phraseSpan, usesPhrase } from './offline.ts';
-import type { BankPhrase, BuiltSentence, Pattern, PhraseRole, PhraseUse } from './types';
+import type { BankPhrase, BuiltSentence, JoinedSentence, Pattern, PhraseRole, PhraseUse } from './types.ts';
 
 type PhraseLike = Pick<BankPhrase, 'phrase' | 'kind' | 'ing'>;
 
@@ -148,7 +148,7 @@ export function connectPair(
 ): ConnectPair | null {
   const pair = pickPair(chosen.filter((p) => uses[p]).map((phrase) => ({ phrase, role: uses[phrase].role })));
   if (!pair) return null;
-  const side = (phrase: string) => ({ phrase, sentence: built[phrase]?.sentence ?? uses[phrase].hint });
+  const side = (phrase: string) => ({ phrase, sentence: fullSentenceFor(phrase, uses, built) });
   return { first: side(pair.first.phrase), second: side(pair.second.phrase), relation: pair.relation };
 }
 
@@ -178,6 +178,40 @@ export function supportKeywords(
     return cue ? `${phrase} · ${cue}` : phrase;
   });
 }
+
+export function fullSentenceFor(phrase: string, uses: Record<string, PhraseUse>, built: Record<string, BuiltSentence>) {
+  return built[phrase]?.sentence ?? uses[phrase]?.hint ?? '';
+}
+
+type SupportLine = { text: string; phrases: string[] };
+
+export function supportLines({ level, chosen, uses, built, joined }: {
+  level: SupportLevel;
+  chosen: string[];
+  uses: Record<string, PhraseUse>;
+  built: Record<string, BuiltSentence>;
+  joined?: JoinedSentence | null;
+}): SupportLine[] {
+  if (level === 'free') return [];
+  if (level === 'keywords') {
+    const items = chosen.filter(phrase => uses[phrase]).map(phrase => ({
+      phrase,
+      patternId: PATTERN_BY_ID[built[phrase]?.patternId] ? built[phrase].patternId : uses[phrase].patterns[0],
+    }));
+    const texts = supportKeywords(items, joined ? { first: joined.phrases[0], connector: joined.connector } : undefined);
+    return texts.map((text, index) => ({ text, phrases: [items[index].phrase] }));
+  }
+  const pair = joined?.phrases.every(phrase => chosen.includes(phrase)) ? joined : null;
+  const lines: SupportLine[] = pair ? [{ text: pair.sentence, phrases: pair.phrases }] : [];
+  for (const phrase of chosen) {
+    if (pair?.phrases.includes(phrase)) continue;
+    const text = fullSentenceFor(phrase, uses, built);
+    if (text) lines.push({ text, phrases: [phrase] });
+  }
+  return lines;
+}
+
+export const lineSaid = (line: SupportLine, transcript: string) => line.phrases.every(phrase => usesPhrase(transcript, phrase));
 
 export const MAX_PHRASE_LEVEL = 5;
 
