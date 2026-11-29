@@ -15,8 +15,10 @@ import {
   joinConnector,
   joinWith,
   nextPhraseLevel,
+  otherPhrasesFor,
   patternsFor,
   phraseListFor,
+  phrasePickerGroups,
   pickPair,
   relationOf,
   skipsBuild,
@@ -253,7 +255,8 @@ test('E11.1 a turn that reached the result: the 3 built phrases are learned, 3/8
 
 test('E11.2 another question of the topic: 5 not-yet-learned phrases first, the 3 learned after with a tick', () => {
   const edu2 = edu.lessons.find((l) => l.id === 'edu-2');
-  const list = phraseListFor(eduNames, PHRASE_USES['edu-2'], edu2.focus, firstThree);
+  const learnedAtA = addLearned([], { reachedResult: true, built: firstThree });
+  const list = phraseListFor(eduNames, PHRASE_USES['edu-2'], edu2.focus, learnedAtA);
   assert.equal(list.length, 8);
   assert.deepEqual(
     list.slice(0, 5).map((x) => x.learned),
@@ -263,6 +266,9 @@ test('E11.2 another question of the topic: 5 not-yet-learned phrases first, the 
   assert.ok(list.slice(5).every((x) => x.learned));
   // The question's focus phrases lead among the new ones.
   assert.equal(list[0].phrase, 'spark my interest in');
+  const groups = phrasePickerGroups(list, edu2.focus);
+  assert.deepEqual([...groups.focus, ...groups.other, ...groups.learned], list.map(({ phrase }) => phrase));
+  assert.deepEqual(groups.learned, list.slice(5).map(({ phrase }) => phrase));
 });
 
 test('E11.3 leaving before the result learns nothing', () => {
@@ -275,7 +281,29 @@ test('E11.4 learning a learned phrase again does not count twice', () => {
 });
 
 test('phrases without content for a question are not listed', () => {
-  assert.deepEqual(phraseListFor(eduNames, {}, [], []), []);
+  const { ['spark my interest in']: _missing, ...uses } = PHRASE_USES['edu-2'];
+  const list = phraseListFor(eduNames, uses, edu.lessons.find((l) => l.id === 'edu-2').focus, firstThree);
+  assert.equal(list.length, 7);
+  assert.ok(list.every(({ phrase }) => phrase !== 'spark my interest in'));
+});
+
+test('E11: Q-02 offers 5 more phrases after learning 3 of 8 and shows completion at 8 of 8', () => {
+  const edu2 = edu.lessons.find((l) => l.id === 'edu-2');
+  const uses = PHRASE_USES['edu-2'];
+  assert.deepEqual(otherPhrasesFor(eduNames, uses, edu2.focus, firstThree), {
+    kind: 'pick', label: 'Học cụm khác · còn 5 cụm', preview: 'spark my interest in, develop a deeper understanding…',
+  });
+  assert.deepEqual(otherPhrasesFor(eduNames, uses, edu2.focus, eduNames), {
+    kind: 'complete', label: 'Đã học hết 8 cụm',
+  });
+});
+
+test('Q-02 counts only eligible unlearned phrases and hides the action without relevant progress or options', () => {
+  const { ['spark my interest in']: _missing, ...uses } = PHRASE_USES['edu-2'];
+  const focus = edu.lessons.find((l) => l.id === 'edu-2').focus;
+  assert.equal(otherPhrasesFor(eduNames, uses, focus, firstThree)?.label, 'Học cụm khác · còn 4 cụm');
+  assert.equal(otherPhrasesFor(eduNames, uses, focus, ['job opportunities']), null);
+  assert.equal(otherPhrasesFor(eduNames, {}, focus, firstThree), null);
 });
 
 // ---- Content matches every choice (SPEAKING §2.7) ----

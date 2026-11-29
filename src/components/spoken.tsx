@@ -5,6 +5,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { dayLabel } from '@/lib/logic';
 import type { QuestionSummary } from '@/lib/progress';
+import type { otherPhrasesFor } from '@/lib/sentence';
 import type { Collocation, Turn } from '@/lib/types';
 
 import { PhraseSheet } from './result';
@@ -20,6 +21,8 @@ export function SpokenBody({
   summary,
   today,
   retryGoal,
+  otherPhrases,
+  onLearnOtherPhrases,
   onRetry,
   onPractice,
   onSample,
@@ -30,6 +33,8 @@ export function SpokenBody({
   summary: QuestionSummary;
   today: string;
   retryGoal: string;
+  otherPhrases: ReturnType<typeof otherPhrasesFor>;
+  onLearnOtherPhrases: () => void;
   onRetry: () => void;
   onPractice: () => void;
   onSample: () => void;
@@ -54,18 +59,35 @@ export function SpokenBody({
         </Pressable>
       </Card>
 
+      {otherPhrases?.kind === 'pick' ? (
+        <ExtraRow
+          icon="view-grid-plus-outline"
+          title={otherPhrases.label}
+          line={otherPhrases.preview}
+          onPress={onLearnOtherPhrases}
+          highlighted
+        />
+      ) : otherPhrases?.kind === 'complete' ? (
+        <Row style={styles.complete}>
+          <Icon name="check-circle-outline" color="success" />
+          <T kind="bodyBold" color="success">{otherPhrases.label}</T>
+        </Row>
+      ) : null}
+
       <View style={styles.tight}>
         <T kind="caption" color="textSecondary">
           Học thêm
         </T>
-        <ExtraRow
-          icon="microphone-outline"
-          title="Nói lại"
-          line={`${retries > 0 ? `Đã nói lại ${retries} lần` : 'Chưa nói lại'} · ${retryGoal}`}
-          onPress={onRetry}
-        />
-        <ExtraRow icon="puzzle" title={latest?.mode === 'chunks' ? 'Luyện sâu cụm' : 'Luyện kỹ cụm'} line={drills > 0 ? `Đã luyện ${drills} lần` : 'Chưa luyện'} onPress={onPractice} />
-        <ExtraRow icon="book-open-variant" title="Bài mẫu chủ đề" line="Bài mẫu dễ và nâng cao" onPress={onSample} />
+        <Card style={styles.extras}>
+          <ExtraRow
+            icon="microphone-outline"
+            title="Nói lại"
+            line={`${retries > 0 ? `Đã nói lại ${retries} lần` : 'Chưa nói lại'} · ${retryGoal}`}
+            onPress={onRetry}
+          />
+          <ExtraRow icon="puzzle" title={latest?.mode === 'chunks' ? 'Luyện sâu cụm' : 'Luyện kỹ cụm'} line={drills > 0 ? `Đã luyện ${drills} lần` : 'Chưa luyện'} onPress={onPractice} />
+          <ExtraRow icon="book-open-variant" title="Bài mẫu chủ đề" line="Bài mẫu dễ và nâng cao" onPress={onSample} />
+        </Card>
       </View>
 
       {saved.length > 0 ? (
@@ -108,21 +130,27 @@ export function SpokenBody({
   );
 }
 
-function ExtraRow({ icon, title, line, onPress }: { icon: IconName; title: string; line: string; onPress: () => void }) {
+function ExtraRow({ icon, title, line, onPress, highlighted = false }: { icon: IconName; title: string; line: string; onPress: () => void; highlighted?: boolean }) {
   const theme = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.row, { backgroundColor: theme.card, borderColor: theme.border, opacity: pressed ? 0.85 : 1 }]}>
-      <Icon name={icon} color="primary" />
+      style={({ pressed }) => [
+        styles.row,
+        highlighted && [styles.highlighted, { backgroundColor: theme.successSoft, borderColor: theme.successBright }],
+        pressed && styles.pressed,
+      ]}>
+      <View style={[styles.icon, { backgroundColor: highlighted ? theme.card : theme.primarySoft }]}>
+        <Icon name={icon} color={highlighted ? 'success' : 'primary'} />
+      </View>
       <View style={styles.flex}>
         <T kind="bodyBold">{title}</T>
-        <T kind="small" color="textSecondary" numberOfLines={2}>
+        <T color={highlighted ? 'success' : 'textSecondary'} numberOfLines={highlighted ? 1 : 2}>
           {line}
         </T>
       </View>
-      <Icon name="chevron-right" color="textSecondary" />
+      <Icon name="chevron-right" color={highlighted ? 'success' : 'textSecondary'} />
     </Pressable>
   );
 }
@@ -134,15 +162,23 @@ const styles = StyleSheet.create({
   wrap: { flexWrap: 'wrap' },
   bold: { fontWeight: '700' },
   link: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
+  extras: { gap: 0, paddingHorizontal: Spacing.two, paddingVertical: Spacing.half },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.three,
+    gap: Spacing.two,
     minHeight: 56,
-    borderWidth: 1.5,
-    borderRadius: Radius.md,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
+    paddingHorizontal: Spacing.one,
+    paddingVertical: Spacing.one,
   },
+  highlighted: {
+    minHeight: 64,
+    borderWidth: 1.5,
+    borderRadius: Radius.lg,
+    paddingHorizontal: Spacing.two,
+  },
+  pressed: { opacity: 0.85 },
+  icon: { width: 40, height: 40, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center' },
+  complete: { paddingHorizontal: Spacing.two, paddingVertical: Spacing.one },
   pill: { borderWidth: 1.5, borderRadius: Radius.pill, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two, minHeight: 48, justifyContent: 'center' },
 });

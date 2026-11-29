@@ -254,10 +254,41 @@ export function phraseListFor(
   return [...fresh.map((phrase) => ({ phrase, learned: false })), ...old.map((phrase) => ({ phrase, learned: true }))];
 }
 
+export function phrasePickerGroups(list: ReturnType<typeof phraseListFor>, focus: readonly string[]) {
+  const groups: Record<'focus' | 'other' | 'learned', string[]> = { focus: [], other: [], learned: [] };
+  for (const item of list) {
+    if (item.learned) groups.learned.push(item.phrase);
+    else if (focus.includes(item.phrase)) groups.focus.push(item.phrase);
+    else groups.other.push(item.phrase);
+  }
+  return groups;
+}
+
 /** "3/8 cụm" for a topic. */
 export function topicProgress(unitPhrases: readonly string[], learned: readonly string[]): { done: number; total: number } {
   const done = new Set(learned);
   return { done: unitPhrases.filter((p) => done.has(p)).length, total: unitPhrases.length };
+}
+
+/** The topic's progress controls visibility, and the question's content controls what is offered. */
+export function otherPhrasesFor(
+  unitPhrases: readonly string[],
+  uses: Readonly<Record<string, PhraseUse>>,
+  focus: readonly string[],
+  learned: readonly string[],
+) {
+  const { done, total } = topicProgress(unitPhrases, learned);
+  if (done === 0) return null;
+  if (done === total) return { kind: 'complete' as const, label: `Đã học hết ${total} cụm` };
+
+  const remaining = phraseListFor(unitPhrases, uses, focus, learned).filter((item) => !item.learned);
+  if (remaining.length === 0) return null;
+  const preview = remaining.slice(0, 2).map(({ phrase }) => phrase).join(', ');
+  return {
+    kind: 'pick' as const,
+    label: `Học cụm khác · còn ${remaining.length} cụm`,
+    preview: remaining.length > 2 ? `${preview}…` : preview,
+  };
 }
 
 /** The phrases that go through C-04, in the order chosen: those with content for the question, not yet at level 4+. */
