@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { migratePersisted, STORE_VERSION, withDefaults } from '../src/lib/persist.ts';
+import { newProgress } from '../src/lib/progress.ts';
 
 const defaults = {
   onboarded: false,
@@ -120,4 +121,11 @@ test('data saved at version 3 without `joined` gets an empty `joined`', () => {
   assert.deepEqual(withDefaults({ joined: 'broken' }, { joined: {} }).joined, {});
   const j = { phrases: ['a', 'b'], relation: 'add', connector: 'and', sentence: 's' };
   assert.deepEqual(withDefaults({ joined: { a: j } }, { joined: {} }).joined.a, j);
+});
+
+test('P5a fills missing phrase progress in previously saved data', () => {
+  const out = withDefaults({ xp: 42 }, newProgress('id'));
+  assert.deepEqual(out.learned, []);
+  assert.deepEqual(out.phraseLevels, {});
+  assert.equal(out.xp, 42);
 });

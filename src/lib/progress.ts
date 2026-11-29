@@ -7,7 +7,9 @@
  */
 import { nextBox, nextDue, suggestTarget, XP_LESSON_BONUS, XP_PER_STEP, type Band, type Level } from './logic.ts';
 import { DEFAULT_THEME, type ThemeId } from '../constants/palettes.ts';
-import type { BuiltSentence, Collocation, JoinedSentence, Note, ReviewCard, Turn } from './types';
+import { usesPhrase } from './offline.ts';
+import { addLearned, nextPhraseLevel, type ChunksTurn } from './sentence.ts';
+import type { BuiltSentence, Collocation, JoinedSentence, Note, ReviewCard, Turn } from './types.ts';
 
 /** Most speaking turns kept per lesson. */
 export const MAX_TURNS = 20;
@@ -46,6 +48,8 @@ export type Progress = {
   built: Record<string, Record<string, BuiltSentence>>;
   /** The sentence joined from two built ones at C-05, by lesson id. */
   joined: Record<string, JoinedSentence>;
+  learned: string[];
+  phraseLevels: Record<string, number>;
   /**
    * Explicit permission to send the learner's answers to the AI service (Apple guideline 5.1.2(i)).
    * null = not asked yet. Without "granted", lessons run offline and nothing leaves the phone.
@@ -74,6 +78,8 @@ export function newProgress(userId: string, contentVersion = 1): Progress {
     theme: DEFAULT_THEME,
     built: {},
     joined: {},
+    learned: [],
+    phraseLevels: {},
     aiConsent: null,
   };
 }
@@ -127,14 +133,14 @@ const uniqueBy = <T>(items: T[], key: (t: T) => string): T[] => {
   });
 };
 
-type TurnChange = Change<'turns' | 'notes' | 'completed' | 'activeDays' | 'cards' | 'xp' | 'extras'>;
+type TurnChange = Change<'turns' | 'notes' | 'completed' | 'activeDays' | 'cards' | 'xp' | 'extras' | 'learned' | 'phraseLevels'>;
 
 /**
  * A speaking turn is finished (result screen K-01 shows): saves it, the notebook entry, review cards
  * for the fixes and the chosen phrases, XP and the active day. Phrases drawn from the answer are saved
  * one by one by the learner (`savePhrase`).
  */
-export function recordTurn(p: TurnChange, lesson: TurnLesson, turn: Turn, chosen: Collocation[], today: string): TurnChange {
+export function recordTurn(p: TurnChange, lesson: TurnLesson, turn: Turn, chosen: Collocation[], today: string, chunks?: ChunksTurn): TurnChange {
   const { lessonId } = lesson;
   const before = p.notes[lessonId];
   const note: Note = {
@@ -154,7 +160,20 @@ export function recordTurn(p: TurnChange, lesson: TurnLesson, turn: Turn, chosen
   };
   const retry = turn.attempt >= 2;
   const counts = p.extras[lessonId] ?? { retry: 0, drill: 0 };
+  let { learned, phraseLevels } = p;
+  if (turn.mode === 'chunks' && chunks) {
+    learned = addLearned(learned, { reachedResult: true, built: chunks.chosen.filter((phrase) => chunks.built[phrase]) });
+    phraseLevels = { ...phraseLevels };
+    for (const phrase of chunks.chosen) {
+      phraseLevels[phrase] = nextPhraseLevel(p.phraseLevels[phrase] ?? 1, {
+        built: !!chunks.built[phrase],
+        said: usesPhrase(turn.transcript, phrase),
+      });
+    }
+  }
   return {
+    learned,
+    phraseLevels,
     turns: { ...p.turns, [lessonId]: [...(p.turns[lessonId] ?? []), turn].slice(-MAX_TURNS) },
     notes: { ...p.notes, [lessonId]: note },
     completed: { ...p.completed, [lessonId]: p.completed[lessonId] ?? today },
@@ -325,12 +344,17 @@ export function renameLessons<P extends Pick<Progress, 'completed' | 'talkDone' 
  * built at C-04, the joined sentence (C-05) and picked phrases. A card that already exists under the
  * new id is not duplicated. The lesson ids themselves do not change (`renameLessons` does that).
  */
-export function renamePhrases<P extends Pick<Progress, 'notes' | 'cards' | 'built' | 'joined' | 'picked'>>(
+export function renamePhrases<P extends Pick<Progress, 'notes' | 'cards' | 'built' | 'joined' | 'picked' | 'learned' | 'phraseLevels'>>(
   p: P,
   renames: Record<string, string>,
 ): P {
   if (Object.keys(renames).length === 0) return p;
   const to = (phrase: string) => renames[phrase] ?? phrase;
+  const phraseLevels: Record<string, number> = {};
+  for (const [phrase, level] of Object.entries(p.phraseLevels)) {
+    const name = to(phrase);
+    phraseLevels[name] = Math.max(phraseLevels[name] ?? 1, level);
+  }
   const notes = Object.fromEntries(
     Object.entries(p.notes).map(([id, note]) => [
       id,
@@ -352,6 +376,8 @@ export function renamePhrases<P extends Pick<Progress, 'notes' | 'cards' | 'buil
     notes,
     cards,
     picked: Object.fromEntries(Object.entries(p.picked).map(([id, list]) => [id, [...new Set(list.map(to))]])),
+    learned: [...new Set(p.learned.map(to))],
+    phraseLevels,
     built: Object.fromEntries(Object.entries(p.built).map(([id, byPhrase]) => [id, Object.fromEntries(Object.entries(byPhrase).map(([phrase, s]) => [to(phrase), s]))])),
     joined: Object.fromEntries(Object.entries(p.joined).map(([id, j]) => [id, { ...j, phrases: [to(j.phrases[0]), to(j.phrases[1])] as [string, string] }])),
   };

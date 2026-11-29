@@ -219,10 +219,11 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
   - [ ] Cả hai bản giữ ý của người học (kiểm bằng bộ câu trả lời mẫu khi đánh giá AI).
 - **K-01 ở đường Chọn cụm** *(P5)*: thêm khối "Bạn đã dùng" ngay dưới dải đã lưu: "N/3 cụm", khung đã dùng, "1 ý nối: although" (hoặc "Chưa có ý nối"), "Mức hỗ trợ: Chỉ từ khoá". Thẻ **Tiếp theo** (một việc, có lý do: vd. "Lần sau thử mức Tự nói · cụm còn thiếu: heavy traffic"; nút Học tiếp mở đúng việc đó). Nút phụ đổi thành **Nói lại, ít gợi ý hơn** (K-03 với mức hỗ trợ thấp hơn một bậc). Hàng Học thêm: Luyện sâu cụm đứng đầu, rồi Mở rộng câu, Bài mẫu từ cụm đã chọn.
   - Ghi nhận cụm đã học (E11): dòng "Bạn đã học xong 3 cụm: …" và "Chủ đề: 3/8 cụm"; thẻ Tiếp theo đề xuất "Học cụm khác" khi chủ đề còn cụm chưa học.
-  - [ ] Với E10, khối "Bạn đã dùng" ghi đúng số cụm, khung, ý nối và mức.
-  - [ ] Với E11, dòng ghi nhận đúng số cụm; thoát app rồi mở lại thì ✓ vẫn còn ở C-01.
-  - [ ] Vẫn thấy dải đã lưu, khối "Bạn đã dùng", góp ý chính và nút Xong mà không cuộn ở 375×812.
-  - [ ] Nút nổi nhất vẫn là Xong; không có chữ nào chê vì dùng nhiều gợi ý.
+  - [x] Với E10, khối "Bạn đã dùng" ghi đúng số cụm, khung, ý nối và mức (web 29/11, home-3: 2/3 cụm, although, Chỉ từ khoá).
+  - [ ] Với E11, dòng ghi nhận đúng số cụm; thoát app rồi mở lại thì ✓ vẫn còn ở C-01 (dòng ghi nhận và "Quê hương: 3/7 cụm" đã có; dấu ✓ ở C-01 thuộc P5b).
+  - [x] Vẫn thấy dải đã lưu, khối "Bạn đã dùng", góp ý chính và nút Xong mà không cuộn ở 375×812.
+  - [x] Nút nổi nhất vẫn là Xong; không có chữ nào chê vì dùng nhiều gợi ý.
+  - Quyết định của chủ app (29/11/2026): ở đường Chọn cụm, transcript, thẻ bản sửa (chạm cụm để lưu) và hàng Học thêm nằm sau nút "Xem chi tiết lượt nói" để màn tổng kết vừa 375×812; đường Tự nói giữ K-01 đầy đủ.
 
 ### K-02 · Thẻ cụm
 - **Việc chính:** hiểu một cụm và lưu lại, ngay trên K-01.

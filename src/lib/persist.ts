@@ -5,7 +5,7 @@
  * bump STORE_VERSION and add STEPS[old] that upgrades old data. Never edit an old step:
  * a phone may still hold data from any past version.
  *
- * A brand-new field with a default (e.g. `built`, 29/11/2026) needs no step: `withDefaults` fills it
+ * A brand-new field with a default (e.g. `learned` and `phraseLevels` in P5a) needs no step: `withDefaults` fills it
  * from the defaults when older data has none, and that is tested in tests/persist.test.mjs.
  */
 

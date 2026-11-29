@@ -8,6 +8,7 @@ import { usesPhrase } from '../src/lib/offline.ts';
 import {
   addLearned,
   checkBuilt,
+  chunksSummary,
   CONNECTORS,
   connectPair,
   fits,
@@ -15,6 +16,7 @@ import {
   joinConnector,
   joinWith,
   nextPhraseLevel,
+  nextChunksStep,
   patternsFor,
   phraseListFor,
   pickPair,
@@ -358,6 +360,34 @@ import { buildQueue, buildsWithTiles, buildTiles, builtTip, tilesSentence } from
 
 const home = UNITS.find((u) => u.id === 'hometown');
 const homePool = home.phrases.map(toDrillItem);
+
+test('P5a home-3 counts the turn and suggests drill, less support, more phrases, then nothing', () => {
+  const chosen = ['job opportunities', 'the cost of living', 'a fast pace of life'];
+  const unitPhrases = home.phrases.map((p) => p.phrase);
+  const ids = ['op-think', 'cause-because-of', 'hab-used'];
+  const built = Object.fromEntries(chosen.map((p, i) => [p, { patternId: ids[i], sentence: PHRASE_USES['home-3'][p].hint }]));
+  const transcript = 'Big cities have more job opportunities, although the cost of living is high.';
+  const joined = { phrases: chosen.slice(0, 2), connector: 'although', relation: 'contrast', sentence: transcript };
+  const input = { chosen, built, transcript, joined, support: 'keywords', unitPhrases, learned: [] };
+  const summary = chunksSummary(input);
+  assert.deepEqual(summary.used, chosen.slice(0, 2));
+  assert.equal(summary.total, 3);
+  assert.deepEqual(summary.patterns, ids.map((id) => P[id].formula));
+  assert.equal(summary.connector, 'although');
+  assert.equal(summary.supportLabel, 'Chỉ từ khoá');
+  assert.deepEqual(summary.learnedNow, chosen);
+  assert.deepEqual(summary.topic, { done: 3, total: 7 });
+  assert.deepEqual(nextChunksStep(summary, 'keywords', unitPhrases, []), { kind: 'drill', phrase: chosen[2], text: 'Luyện sâu: a fast pace of life' });
+  const all = chunksSummary({ ...input, transcript: transcript + ' I enjoy the fast pace of life.' });
+  assert.deepEqual(nextChunksStep(all, 'keywords', unitPhrases, []), { kind: 'support', level: 'free', text: 'Lần sau thử mức Tự nói' });
+  assert.deepEqual(nextChunksStep(all, 'free', unitPhrases, []), { kind: 'more', text: 'Học cụm khác · còn 4 cụm' });
+  assert.equal(nextChunksStep(all, 'free', unitPhrases, unitPhrases), null);
+  const skipped = chunksSummary({ ...input, chosen: [chosen[1], chosen[2]], built: {}, support: undefined });
+  assert.equal(skipped.connector, null);
+  assert.equal(skipped.supportLabel, null);
+  assert.deepEqual(skipped.learnedNow, []);
+  assert.equal(nextChunksStep(skipped, undefined, unitPhrases, []).phrase, chosen[2]);
+});
 const three = ['job opportunities', 'the cost of living', 'a fast pace of life'].map((n) => homePool.find((p) => p.phrase === n));
 
 test('C-02: three phrases give exactly 12 exercises, the 4 receptive kinds per phrase, in order', () => {

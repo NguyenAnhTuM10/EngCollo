@@ -7,6 +7,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { checkFrame, formatBand, type Band, type Level } from '@/lib/logic';
 import { highlightSegments } from '@/lib/offline';
 import { isPhraseSaved } from '@/lib/progress';
+import type { ChunksStep, ChunksSummary } from '@/lib/sentence';
 import { useStore } from '@/lib/store';
 import { FIX_CATEGORIES, type Collocation, type Correction, type Fix, type Lesson, type LessonMode, type TurnRequest } from '@/lib/types';
 
@@ -19,6 +20,7 @@ const PREVIEW_LINES = 4;
 const words = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
 
 export type ResultProps = {
+  chunks?: { summary: ChunksSummary; title: string; next: ChunksStep | null; onNext: () => void };
   lessonId: string;
   lesson: Lesson;
   level: Level;
@@ -50,6 +52,7 @@ export function ResultBody(props: ResultProps) {
   const { lessonId, lesson, level, targetBand, nextBand, attempt, xp, transcript, correction, collocations, mode, chosen } = props;
   const [phrase, setPhrase] = useState<Collocation | null>(null);
   const [sampleOpen, setSampleOpen] = useState(false);
+  const [details, setDetails] = useState(false);
   const [second, setSecond] = useState(false);
   const [transcriptOpen, setTranscriptOpen] = useState(false);
   const long = words(transcript) > 25;
@@ -67,25 +70,68 @@ export function ResultBody(props: ResultProps) {
     ...(frameTip ? [{ kind: 'tip' as const, tip: frameTip.tip }] : []),
   ].slice(0, 2);
 
+  const saved = (
+    <Card tone="successSoft" style={styles.banner}>
+      <Row>
+        <Icon name="check-circle" color="success" />
+        <T kind="bodyBold" color="success" style={styles.flex}>
+          {attempt > 1 ? `Đã lưu lượt nói lần ${attempt}` : 'Đã lưu lượt nói'}
+        </T>
+        <T kind="bodyBold" color="success">+{xp} XP</T>
+      </Row>
+      {props.compare ? <T kind={props.chunks ? 'body' : 'small'} color="success">{compareLine(props.compare)}</T> : null}
+    </Card>
+  );
+
+  if (props.chunks && !details) {
+    const { summary, title, next, onNext } = props.chunks;
+    return (
+      <View style={styles.stack}>
+        <Confetti />
+        {saved}
+        <Card style={styles.summary}>
+          <T kind="bodyBold">Bạn đã dùng</T>
+          <Row style={styles.wrap}>
+            <T kind="bodyBold" color="primary">{summary.used.length}/{summary.total} cụm</T>
+            <T>{summary.connector ? `1 ý nối: ${summary.connector}` : 'Chưa có ý nối'}</T>
+          </Row>
+          {summary.patterns.length ? <T>Khung: {summary.patterns.join(' · ')}</T> : null}
+          {summary.supportLabel ? <T>Mức hỗ trợ: {summary.supportLabel}</T> : null}
+        </Card>
+        {summary.learnedNow.length ? (
+          <View>
+            <T>Bạn đã học xong {summary.learnedNow.length} cụm: {summary.learnedNow.join(', ')}</T>
+            <T kind="bodyBold" color="success">{title}: {summary.topic.done}/{summary.topic.total} cụm</T>
+          </View>
+        ) : null}
+        {attempt === 1 ? (
+          <View>
+            <T kind="bodyBold">{entries[0].label}</T>
+            <T numberOfLines={2}>{entries[0].text}</T>
+          </View>
+        ) : null}
+        {suggestions[0]?.kind === 'fix' ? (
+          <T kind="bodyBold" numberOfLines={2}>Thử: {suggestions[0].fix.wrong} → {suggestions[0].fix.right}</T>
+        ) : suggestions[0] ? <Suggestion item={suggestions[0]} /> : <T numberOfLines={2}>{correction.praise}</T>}
+        {next ? (
+          <Card tone="primarySoft" style={styles.summary}>
+            <T kind="bodyBold">Tiếp theo</T>
+            <T>{next.text}</T>
+            <Pressable accessibilityRole="button" style={styles.link} onPress={onNext}>
+              <T kind="bodyBold" color="primary">Học tiếp</T>
+            </Pressable>
+          </Card>
+        ) : null}
+        <Button label="Xem chi tiết lượt nói" variant="ghost" onPress={() => setDetails(true)} />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.stack}>
       <Confetti />
-      <Card tone="successSoft" style={styles.banner}>
-        <Row>
-          <Icon name="check-circle" color="success" />
-          <T kind="bodyBold" color="success" style={styles.flex}>
-            {attempt > 1 ? `Đã lưu lượt nói lần ${attempt}` : 'Đã lưu lượt nói'}
-          </T>
-          <T kind="bodyBold" color="success">
-            +{xp} XP
-          </T>
-        </Row>
-        {props.compare ? (
-          <T kind="small" color="success">
-            {compareLine(props.compare)}
-          </T>
-        ) : null}
-      </Card>
+      {saved}
+      {props.chunks ? <Button label="Về tổng kết" variant="ghost" onPress={() => setDetails(false)} /> : null}
 
       <Pressable
         accessibilityRole={long ? 'button' : 'text'}
@@ -448,6 +494,7 @@ const styles = StyleSheet.create({
   bold: { fontWeight: '700' },
   centerText: { textAlign: 'center' },
   banner: { paddingVertical: Spacing.two },
+  summary: { paddingVertical: Spacing.two, gap: Spacing.half },
   link: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
   mark: { borderRadius: 4, fontWeight: '700' },
   strike: { textDecorationLine: 'line-through' },

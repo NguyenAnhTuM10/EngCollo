@@ -106,6 +106,8 @@ const withData = () => ({
   built: { 'home-3': { [OLD]: { patternId: 'p', sentence: 's' }, other: { patternId: 'p', sentence: 't' } } },
   joined: { 'home-3': { phrases: [OLD, 'other'], relation: 'add', connector: 'and', sentence: 'x' } },
   picked: { 'home-3': [OLD, 'other'] },
+  learned: [OLD, NEW, 'other'],
+  phraseLevels: { [OLD]: 4, [NEW]: 2, other: 3 },
 });
 
 test('renamePhrases moves cards, notes, built, joined and picked, and leaves the rest', () => {
@@ -120,6 +122,8 @@ test('renamePhrases moves cards, notes, built, joined and picked, and leaves the
   assert.deepEqual(out.built['home-3'][NEW], { patternId: 'p', sentence: 's' });
   assert.deepEqual(out.joined['home-3'].phrases, [NEW, 'other']);
   assert.deepEqual(out.picked['home-3'], [NEW, 'other']);
+  assert.deepEqual(out.learned, [NEW, 'other']);
+  assert.deepEqual(out.phraseLevels, { [NEW]: 4, other: 3 });
   assert.equal(out.xp, p.xp);
 });
 

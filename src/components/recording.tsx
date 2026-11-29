@@ -59,6 +59,7 @@ export function RecordingScreen({
   unit,
   level,
   chosen,
+  phraseLevels,
   chunks,
   uses = {},
   built = {},
@@ -76,6 +77,7 @@ export function RecordingScreen({
   level: Level;
   /** Phrases picked in chunks mode ([] in freestyle). */
   chosen: string[];
+  phraseLevels: Record<string, number>;
   chunks: boolean;
   uses?: Record<string, PhraseUse>;
   built?: Record<string, BuiltSentence>;
@@ -90,7 +92,7 @@ export function RecordingScreen({
   onGuard: (guard: RecordingGuard | null) => void;
 }) {
   const theme = useTheme();
-  const [support, setSupport] = useState(() => supportDefault(chosen.map(() => 1)));
+  const [support, setSupport] = useState(() => supportDefault(chosen.map((phrase) => phraseLevels[phrase] ?? 1)));
   const lines = supportLines({ level: support, chosen, uses, built, joined });
   const missing = chosen.filter(phrase => !usesPhrase(value, phrase));
   const nextPhrase = missing[0] ?? chosen[0];

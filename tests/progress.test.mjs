@@ -55,6 +55,23 @@ const turn = (attempt, extra = {}) => ({
 });
 const apply = (p, change) => ({ ...p, ...change });
 
+test('P5a records built chosen phrases once, advances only built and said, and ignores freestyle', () => {
+  const chosen = ['job opportunities', 'the cost of living', 'a fast pace of life'];
+  const built = Object.fromEntries(chosen.slice(0, 2).map((p) => [p, { patternId: 'op-think', sentence: 'I think ' + p }]));
+  const data = { chosen, built };
+  const spoken = turn(1, { mode: 'chunks', transcript: 'More job opportunities and a fast pace of life.' });
+  const save = (p, t) => apply(p, recordTurn(p, lesson, t, [], t.date, data));
+  const once = save(newProgress('id'), spoken);
+  assert.deepEqual(once.learned, chosen.slice(0, 2));
+  assert.deepEqual(once.phraseLevels, { [chosen[0]]: 2, [chosen[1]]: 1, [chosen[2]]: 1 });
+  const twice = save(once, { ...spoken, transcript: 'I like cities.' });
+  assert.deepEqual(twice.learned, once.learned);
+  assert.deepEqual(twice.phraseLevels, once.phraseLevels);
+  const free = save(twice, { ...spoken, mode: 'free' });
+  assert.deepEqual(free.learned, once.learned);
+  assert.deepEqual(free.phraseLevels, once.phraseLevels);
+});
+
 test('recordTurn saves the selected support on chunks turns and leaves freestyle turns without support', () => {
   const p = newProgress('id');
   const chunks = recordTurn(p, lesson, turn(1, { mode: 'chunks', support: 'free' }), [], '2026-11-15');

@@ -254,6 +254,53 @@ export function topicProgress(unitPhrases: readonly string[], learned: readonly 
   return { done: unitPhrases.filter((p) => done.has(p)).length, total: unitPhrases.length };
 }
 
+export type ChunksTurn = { chosen: readonly string[]; built: Readonly<Record<string, BuiltSentence>> };
+
+export function chunksSummary({
+  chosen, transcript, built, joined, support, unitPhrases, learned,
+}: ChunksTurn & {
+  transcript: string;
+  joined?: JoinedSentence | null;
+  support?: SupportLevel;
+  unitPhrases: readonly string[];
+  learned: readonly string[];
+}) {
+  const learnedNow = chosen.filter((phrase) => built[phrase]);
+  const used = chosen.filter((phrase) => usesPhrase(transcript, phrase));
+  const patterns = learnedNow.map((phrase) => PATTERN_BY_ID[built[phrase].patternId]?.formula).filter(Boolean);
+  return {
+    used,
+    missing: chosen.filter((phrase) => !used.includes(phrase)),
+    total: chosen.length,
+    patterns: [...new Set(patterns)],
+    connector: joined?.sentence.trim() && joined.phrases.every((phrase) => chosen.includes(phrase)) ? joined.connector : null,
+    supportLabel: support ? SUPPORT_LABEL[support] : null,
+    learnedNow,
+    topic: topicProgress(unitPhrases, [...learned, ...learnedNow]),
+  };
+}
+
+export type ChunksSummary = ReturnType<typeof chunksSummary>;
+export type ChunksStep =
+  | { kind: 'drill'; text: string; phrase: string }
+  | { kind: 'support'; text: string; level: SupportLevel }
+  | { kind: 'more'; text: string };
+
+export const lowerSupport = (level: SupportLevel): SupportLevel => level === 'full' ? 'keywords' : 'free';
+
+export function nextChunksStep(
+  summary: ChunksSummary, support: SupportLevel | undefined, unitPhrases: readonly string[], learned: readonly string[],
+): ChunksStep | null {
+  const phrase = summary.missing[0];
+  if (phrase) return { kind: 'drill', phrase, text: `Luyện sâu: ${phrase}` };
+  if (support && support !== 'free') {
+    const level = lowerSupport(support);
+    return { kind: 'support', level, text: `Lần sau thử mức ${SUPPORT_LABEL[level]}` };
+  }
+  const { done, total } = topicProgress(unitPhrases, [...learned, ...summary.learnedNow]);
+  return done < total ? { kind: 'more', text: `Học cụm khác · còn ${total - done} cụm` } : null;
+}
+
 /** The phrases that go through C-04, in the order chosen: those with content for the question, not yet at level 4+. */
 export function buildQueue(
   chosen: readonly string[],

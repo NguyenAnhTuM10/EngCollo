@@ -35,7 +35,7 @@ import { hintedPhrasesUsed } from '@/lib/hints';
 import { dayKey, nextStepBand, XP_LESSON_BONUS, XP_PER_STEP } from '@/lib/logic';
 import { connectorHint } from '@/lib/offline';
 import { questionSummary } from '@/lib/progress';
-import { buildQueue, connectPair } from '@/lib/sentence';
+import { buildQueue, chunksSummary, connectPair, lowerSupport, nextChunksStep, SUPPORT_LABEL } from '@/lib/sentence';
 import { useStore } from '@/lib/store';
 import type { AnswerFeedback, BankPhrase, Collocation, Correction, Lesson, LessonMode, Turn, Unit } from '@/lib/types';
 
@@ -73,6 +73,7 @@ export default function LessonScreen() {
 
 type Compare = ReturnType<typeof compareTurns>;
 type Shown = {
+  support?: Turn['support'];
   transcript: string;
   correction: Correction;
   attempt: number;
@@ -115,6 +116,8 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
   const saveIdeas = useStore((s) => s.saveIdeas);
   const built = useStore((s) => s.built[lesson.id]);
   const joined = useStore((s) => s.joined[lesson.id]);
+  const learned = useStore((s) => s.learned);
+  const phraseLevels = useStore((s) => s.phraseLevels);
   const saveBuilt = useStore((s) => s.saveBuilt);
   const saveJoined = useStore((s) => s.saveJoined);
   const uses = usesFor(lesson.id);
@@ -154,7 +157,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
     // N-01 is always there in Part 2 (cue card + preparation); otherwise only when the learner asked to write ideas first.
     if (s === 'ideas') return lesson.part === 2 || (mode === 'free' && freePath === 'notes');
     if (s === 'understand') return mode === 'chunks';
-    if (s === 'build') return mode === 'chunks' && buildQueue(chosen, uses).length > 0;
+    if (s === 'build') return mode === 'chunks' && buildQueue(chosen, uses, phraseLevels).length > 0;
     if (s === 'connect') return mode === 'chunks' && connectPair(chosen, uses, built ?? {}) !== null;
     return true;
   };
@@ -258,7 +261,8 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
       ...(goal ? { goal } : {}),
       ...(mode === 'chunks' && hints?.support ? { support: hints.support } : {}),
     };
-    recordTurn({ lessonId: lesson.id, question: lesson.question, targetBand, nextBand }, turn, chosenNow);
+    recordTurn({ lessonId: lesson.id, question: lesson.question, targetBand, nextBand }, turn, chosenNow,
+      mode === 'chunks' ? { chosen, built: built ?? {} } : undefined);
     setAttempt(n);
     const compare =
       n > 1 && last
@@ -271,6 +275,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
           })
         : null;
     setLast({
+      support: turn.support,
       transcript,
       correction,
       attempt: n,
@@ -319,6 +324,9 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
       go('builderFeedback');
     });
 
+  const retrySupport = mode === 'chunks' ? lowerSupport(last?.support ?? 'keywords') : undefined;
+  const retryGoal = retrySupport ? `nói với mức ${SUPPORT_LABEL[retrySupport]}` : extras?.retryGoal;
+
   const submitRetry = () =>
     run(async () => {
       const phrases = allPhrases()
@@ -326,7 +334,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
         .slice(0, 6);
       const text = recall.trim();
       const fb = await requestTurn({ ...common, kind: 'recall', question: lesson.question, attempt: text, phrases });
-      saveTurn(attempt + 1, text, fb, [], extras?.retryGoal);
+      saveTurn(attempt + 1, text, fb, [], retryGoal, retrySupport ? { support: retrySupport, phrases: [], hintsUsed: 0 } : undefined);
       setOrigin('result');
       go('result', 0);
     });
@@ -413,6 +421,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
               // The retry is compared with the latest saved turn, so build the "last turn" from it.
               setMode(latest.mode);
               setLast({
+                support: latest.support,
                 transcript: latest.transcript,
                 correction: {
                   source: latest.source,
@@ -490,7 +499,8 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
       return (
         <SentenceBuild
           key={`build:${chosen.join('|')}`}
-          phrases={buildQueue(chosen, uses)
+          levels={phraseLevels}
+          phrases={buildQueue(chosen, uses, phraseLevels)
             .map((name) => unit.phrases.find((p) => p.phrase === name))
             .filter((p): p is BankPhrase => Boolean(p))}
           uses={uses}
@@ -546,6 +556,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
           level={level}
           chosen={chosenItems.map((p) => p.phrase)}
           chunks={mode === 'chunks'}
+          phraseLevels={phraseLevels}
           uses={uses}
           built={built ?? {}}
           joined={joined}
@@ -562,8 +573,26 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
 
     case 'result': {
       if (!last) return null;
+      const unitPhrases = unit.phrases.map((p) => p.phrase);
+      const chunks = mode === 'chunks' ? chunksSummary({
+        chosen, built: built ?? {}, joined, transcript: last.transcript, support: last.support, unitPhrases, learned,
+      }) : null;
+      const next = chunks && nextChunksStep(chunks, last.support, unitPhrases, learned);
+      const practice = () => {
+        setOrigin('result');
+        go('practice', 0);
+      };
+      const retry = () => {
+        setRecall('');
+        setOrigin('result');
+        go('retry', 0);
+      };
       return frame(
         <ResultBody
+          chunks={chunks ? {
+            summary: chunks, title: unit.title, next: next?.kind === 'support' && attempt >= 3 ? null : next,
+            onNext: next?.kind === 'drill' ? practice : next?.kind === 'support' ? retry : () => router.dismissTo('/'),
+          } : undefined}
           lessonId={lesson.id}
           lesson={lesson}
           level={level}
@@ -579,27 +608,20 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
           stuck={extras?.stuck ?? []}
           hintsUsed={last.hintsUsed}
           canPractice={practised.length > 0}
-          onPractice={() => {
-            setOrigin('result');
-            go('practice', 0);
-          }}
+          onPractice={practice}
           reportKind={last.attempt > 1 ? 'recall' : 'answer'}
           compare={last.compare}
         />,
         <Row>
-          <View style={styles.footerMain}>
+          <View style={chunks ? styles.flex : styles.footerMain}>
             <Button label="Xong" onPress={() => router.dismissTo('/')} />
           </View>
           {attempt < 3 ? (
-            <View style={styles.flex}>
+            <View style={chunks ? styles.chunksRetry : styles.flex}>
               <Button
-                label="Nói lại"
+                label={chunks ? 'Nói lại, ít gợi ý hơn' : 'Nói lại'}
                 variant="secondary"
-                onPress={() => {
-                  setRecall('');
-                  setOrigin('result');
-                  go('retry', 0);
-                }}
+                onPress={retry}
               />
             </View>
           ) : null}
@@ -695,10 +717,10 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
         <>
           <Row style={styles.wrap}>
             <Tag label={`Nói lại · lần ${attempt + 1}/3`} tone="success" />
-            {extras ? <Tag label={`Mục tiêu: ${extras.retryGoal}`} /> : null}
+            {retryGoal ? <Tag label={`Mục tiêu: ${retryGoal}`} /> : null}
           </Row>
           <T kind="heading">{lesson.question}</T>
-          {phrases.length > 0 ? <ChunkChecklist phrases={phrases.map((c) => c.phrase)} text={recall} /> : null}
+          {retrySupport !== 'free' && phrases.length > 0 ? <ChunkChecklist phrases={phrases.map((c) => c.phrase)} text={recall} /> : null}
           <AnswerInput value={recall} onChange={setRecall} placeholder="I think…" lines={3} />
           <HelpLink label="Quên nghĩa? Xem lại" title="Các cụm từ">
             {phrases.map((c) => (
@@ -721,6 +743,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   footerMain: { flex: 2 },
+  chunksRetry: { flex: 1.6 },
   between: { justifyContent: 'space-between', alignItems: 'flex-start' },
   wrap: { flexWrap: 'wrap' },
   gapTop: { paddingTop: Spacing.two },

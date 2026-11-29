@@ -287,7 +287,8 @@ Rút gọn luồng (G1) lên đầu vì làm được ngay trên code hiện có
 - P2 *(xong 29/11/2026)*. C-02 Hiểu cụm (4 dạng đầu) và C-04 Ráp câu; lưu câu đã ráp (trường mới `built`, `withDefaults` tự điền, không cần tăng `STORE_VERSION`).
 - P3 *(xong 29/11/2026)*. C-05 Nối ý (chọn quan hệ → chọn cách nối kèm công thức); câu ghép lưu ở `joined`.
 - P4 *(xong 29/11/2026, code bởi Codex gpt-6.2-astra)*. R-03 Mức hỗ trợ và khay gợi ý dùng câu đã ráp, tự tick.
-- P5. K-01 của đường Chọn cụm (N/3 cụm, khung, ý nối, mức hỗ trợ, thẻ Tiếp theo, "Nói lại, ít gợi ý hơn"); C-03 thành Luyện sâu; lưu mức của cụm; ghi nhận cụm đã học (K-01, ✓ ở C-01, "Học cụm khác" ở Q-02, "N/8 cụm" trên sheet chặng).
+- P5a *(chờ duyệt)*. K-01 của đường Chọn cụm hiển thị cụm đã dùng, khung, ý nối, mức hỗ trợ, cụm đã học và thẻ Tiếp theo. Lưu mức từng cụm cho C-04 và R-03. Nút “Nói lại, ít gợi ý hơn” mở lượt nói lại với mục tiêu mới.
+- P5b. C-03 thành Luyện sâu; dấu ✓ ở C-01, “Học cụm khác” ở Q-02, số cụm đã học và huy hiệu trên sheet chặng.
 - P6. Học thêm mới: C-06 Mở rộng câu, C-07 Đổi khung, N-03 Bài mẫu từ cụm đã chọn; Ráp câu mở từ Học thêm ở đường Tự nói.
 
 **Giai đoạn 2: kết quả và Học thêm**
