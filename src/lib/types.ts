@@ -138,6 +138,8 @@ export type Turn = {
   support?: SupportLevel;
   /** C-04 work from this completed turn, kept apart from drafts for future turns. */
   builtPhrases?: { phrase: string; built: BuiltSentence }[];
+  /** All phrases chosen for this chunks turn, including any skipped at C-04. */
+  chosenPhrases?: string[];
   date: string; // dayKey()
   mode: LessonMode;
   /** 1 = a new turn; 2–3 = "Nói lại" (say it again with a goal). */

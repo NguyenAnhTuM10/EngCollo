@@ -28,6 +28,7 @@ export function SpokenBody({
   onSample,
   onExpand,
   onReframe,
+  onPhraseSample,
 }: {
   lessonId: string;
   /** All turns of this question, oldest first. */
@@ -42,9 +43,10 @@ export function SpokenBody({
   onSample: () => void;
   onExpand?: () => void;
   onReframe?: () => void;
+  onPhraseSample?: () => void;
 }) {
   const theme = useTheme();
-  const { latest, count, retries, drills, expansions, reframes, saved } = summary;
+  const { latest, count, retries, drills, expansions, reframes, phraseSamples, saved } = summary;
   const [historyOpen, setHistoryOpen] = useState(false);
   const [phrase, setPhrase] = useState<Collocation | null>(null);
   const history = [...turns].reverse();
@@ -95,6 +97,14 @@ export function SpokenBody({
           ) : null}
           {onReframe ? (
             <ExtraRow icon="swap-horizontal" title="Đổi khung" line={reframes > 0 ? `Đã đổi khung ${reframes} lần` : 'Nói cùng ý bằng khung khác'} onPress={onReframe} />
+          ) : null}
+          {onPhraseSample ? (
+            <ExtraRow
+              icon="text-box-outline"
+              title="Bài mẫu từ cụm của bạn"
+              line={phraseSamples > 0 ? `Đã học ${phraseSamples} lần` : 'Nghe bài và điền cụm'}
+              onPress={onPhraseSample}
+            />
           ) : null}
           <ExtraRow icon="book-open-variant" title="Bài mẫu chủ đề" line="Bài mẫu dễ và nâng cao" onPress={onSample} />
         </Card>

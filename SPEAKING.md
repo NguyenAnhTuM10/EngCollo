@@ -300,6 +300,7 @@ Rút gọn luồng (G1) lên đầu vì làm được ngay trên code hiện có
 - P6 *(đang làm)*. Học thêm mới: C-06 Mở rộng câu, C-07 Đổi khung, N-03 Bài mẫu từ cụm đã chọn; Ráp câu mở từ Học thêm ở đường Tự nói.
   - C-06 *(triển khai 30/11/2026 trên `feat/p6-hoc-them`, chờ kiểm giao diện và PR)*. Mở từ K-01 và Q-02 của đường Chọn cụm khi có câu đã ráp. Lưu bản nháp theo câu hỏi và đếm số lượt hoàn thành ở Q-02.
   - C-07 *(triển khai 30/11/2026 trên `feat/p6-hoc-them`, chờ kiểm giao diện và PR)*. Mở từ K-01 và Q-02 khi lượt Chọn cụm gần nhất lưu câu ráp đạt ở khung Dễ và còn khung tương thích cùng chức năng. Lưu khung và câu đang viết theo câu hỏi, đếm lượt khi rời màn ghi nhận.
+  - N-03 *(triển khai 30/11/2026 trên `feat/p6-hoc-them`, chờ kiểm giao diện và PR)*. Ghép bài offline từ lượt Chọn cụm có câu đã ráp, nghe từng câu hoặc cả bài, điền cụm và đếm lượt ở Q-02. Nút Shadowing bài này chờ S2, Thử nói khi ẩn mẫu chờ S3.
 
 **Giai đoạn 2: kết quả và Học thêm**
 - K1. Màn kết quả đầy đủ: nghe lại có vị trí đang nghe, transcript, bản tự nhiên + góp ý chính, bản nâng cấp gập, chạm cụm → nghĩa, ví dụ, lưu sổ tay. **Xong một phần:** transcript, bản tự nhiên + góp ý chính, chạm cụm để lưu; chưa có nghe lại (chờ N4).

@@ -21,6 +21,7 @@ import {
   type FreePath,
 } from '@/components/lesson';
 import { LessonFrame, type LessonNav } from '@/components/lesson-frame';
+import { PhraseSampleScreen } from '@/components/phrase-sample';
 import { RecordingScreen, type HintLog, type RecordingGuard } from '@/components/recording';
 import { Reframe } from '@/components/reframe';
 import { ResultBody, SampleSheet } from '@/components/result';
@@ -36,8 +37,10 @@ import { buildDeepDrill, buildUnderstand, CONNECTOR_CHOICES, drillItems, toDrill
 import { expansionFor, restoreExpansion, startExpansion } from '@/lib/expand-sentence';
 import { compareTurns, suggestExtras } from '@/lib/extras';
 import { hintedPhrasesUsed } from '@/lib/hints';
+import { newUserId } from '@/lib/id';
 import { dayKey, nextStepBand, XP_LESSON_BONUS, XP_PER_STEP } from '@/lib/logic';
 import { connectorHint } from '@/lib/offline';
+import { phraseSampleFor, type PhraseSample } from '@/lib/phrase-sample';
 import { questionSummary } from '@/lib/progress';
 import { openReframeDraft, reframeFor } from '@/lib/reframe';
 import { buildQueue, connectPair, lowerSupport, otherPhrasesFor, phraseListFor, phrasePickerGroups, supportForPhrases, topicProgress, type SupportLevel } from '@/lib/sentence';
@@ -52,7 +55,10 @@ const FREE_STEPS = ['mode', 'ideas', 'question', 'result'] as const;
 // pattern (C-04), then answer using them.
 const CHUNK_STEPS = ['mode', 'pick', 'understand', 'build', 'connect', 'ideas', 'question', 'result'] as const;
 // "Học thêm": opened from the result only, always back to the result.
-const EXTRA_STEPS = ['practice', 'builder', 'builderFeedback', 'retry', 'expand', 'expandDone', 'reframe', 'reframeDone'] as const;
+const EXTRA_STEPS = [
+  'practice', 'builder', 'builderFeedback', 'retry', 'expand', 'expandDone', 'reframe', 'reframeDone',
+  'phraseSample', 'phraseSampleDone',
+] as const;
 // Q-02: a question that was already spoken. Outside the paths: ✕ only, no dots.
 type Step = (typeof FREE_STEPS)[number] | (typeof CHUNK_STEPS)[number] | (typeof EXTRA_STEPS)[number] | 'spoken';
 const isExtra = (s: Step) => (EXTRA_STEPS as readonly string[]).includes(s);
@@ -135,6 +141,9 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
   const finishReframe = useStore((s) => s.finishReframe);
   const reframe = reframeFor(summary.latest, unit.phrases);
   const reframeDraft = extrasCount[lesson.id]?.reframe?.draft;
+  const phraseSample = phraseSampleFor(summary.latest, unit.phrases, joined);
+  const finishPhraseSample = useStore((s) => s.finishPhraseSample);
+  const [openedPhraseSample, setOpenedPhraseSample] = useState<{ model: PhraseSample; runId: string } | null>(null);
   const queue = buildQueue(chosen, uses, phraseLevels);
   const builtThisTurn = useRef(new Set<string>());
   const requestId = useRef(0);
@@ -218,6 +227,13 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
     go('reframe', 0);
   };
 
+  const openPhraseSample = (from: 'result' | 'spoken') => {
+    if (!phraseSample) return;
+    setOpenedPhraseSample({ model: phraseSample, runId: newUserId() });
+    setOrigin(from);
+    go('phraseSample', 0);
+  };
+
   /** One step back: Học thêm → result; otherwise the previous step of the path, never inside the drill. */
   const goBack = () => {
     requestId.current += 1;
@@ -225,6 +241,11 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
     setError(null);
     if (step === 'expandDone' && expansionDraft) finishExpansion(lesson.id, expansionDraft);
     if (step === 'reframeDone' && reframeDraft && reframe) finishReframe(lesson.id, reframeDraft, reframe);
+    if (step === 'phraseSample' || step === 'phraseSampleDone') {
+      void Speech.stop();
+      if (step === 'phraseSampleDone' && openedPhraseSample) finishPhraseSample(lesson.id, openedPhraseSample.runId);
+      setOpenedPhraseSample(null);
+    }
     if (isExtra(step)) return setStep(origin === 'spoken' ? 'spoken' : 'result');
     const prev = dotSteps[dotSteps.indexOf(step) - 1];
     if (prev) setStep(prev);
@@ -343,6 +364,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
       ...(goal ? { goal } : {}),
       ...(mode === 'chunks' && hints?.support ? { support: hints.support } : {}),
       ...(mode === 'chunks' ? {
+        chosenPhrases: chosenNow.map(({ phrase }) => phrase),
         builtPhrases: chosenNow.flatMap(({ phrase }) => builtForLesson[phrase] ? [{ phrase, built: builtForLesson[phrase] }] : []),
       } : {}),
     };
@@ -555,6 +577,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
             onSample={() => setSampleOpen(true)}
             onExpand={expansion ? () => openExpansion('spoken') : undefined}
             onReframe={reframe ? () => openReframe('spoken') : undefined}
+            onPhraseSample={phraseSample ? () => openPhraseSample('spoken') : undefined}
             onPractice={() => {
               if (latest?.mode === 'chunks') {
                 showLatest(latest);
@@ -755,6 +778,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
           onPractice={() => startPractice('result', chunks ? extras?.stuck[0] : undefined)}
           onExpand={expansion ? () => openExpansion('result') : undefined}
           onReframe={reframe ? () => openReframe('result') : undefined}
+          onPhraseSample={phraseSample ? () => openPhraseSample('result') : undefined}
           reportKind={last.attempt > 1 ? 'recall' : 'answer'}
           compare={last.compare}
         />,
@@ -789,6 +813,18 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
           onBack={back}
           onSave={(draft) => saveReframe(lesson.id, draft)}
           onChecked={() => go('reframeDone', 0)}
+        />
+      ) : null;
+
+    case 'phraseSample':
+    case 'phraseSampleDone':
+      return openedPhraseSample ? (
+        <PhraseSampleScreen
+          lesson={lesson}
+          sample={openedPhraseSample.model}
+          done={step === 'phraseSampleDone'}
+          onBack={back}
+          onCompleted={() => go('phraseSampleDone', 0)}
         />
       ) : null;
 

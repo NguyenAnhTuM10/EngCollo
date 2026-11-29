@@ -151,6 +151,7 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
 
 ### N-03 · Bài mẫu từ cụm đã chọn (Học thêm) *(P6)*
 - Ghép các câu người học đã ráp (C-04) và câu đã nối (C-05) thành một câu trả lời ngắn có nhãn **Trả lời** → **Lý do** → **Ví dụ**; câu nào cũng nghe được. Hành động: **Shadowing bài này** (S-01) và **Thử nói khi ẩn mẫu** (M-05). Có AI: AI làm mượt bài, giữ đúng các câu của người học; không AI: nối bằng câu ví dụ của cụm, nhãn "Ghép từ câu của bạn".
+- **Tạm thời (30/11/2026):** bản offline có **Điền cụm vào bài** và **Nghe cả bài**. Nút **Shadowing bài này** chờ S2, **Thử nói khi ẩn mẫu** chờ S3.
 - **Nghiệm thu:** [ ] không thấy trước lượt nói; [ ] mỗi câu người học đã ráp có trong bài; [ ] Shadowing mở S-01 với tag "Từ cụm bạn chọn".
 
 ## Ghi âm và gợi ý

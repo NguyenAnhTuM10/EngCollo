@@ -48,6 +48,7 @@ export type ResultProps = {
   onPractice: () => void;
   onExpand?: () => void;
   onReframe?: () => void;
+  onPhraseSample?: () => void;
   reportKind: TurnRequest['kind'];
   /** After "Nói lại": what got better since the turn before; null on the first turn. */
   compare: { gainedPhrases: string[]; gainedParts: string[]; wordDelta: number } | null;
@@ -98,11 +99,12 @@ export function ResultBody(props: ResultProps) {
           onPress={props.onPractice}
         />
       ) : null}
-      {props.onReframe ? (
+      {props.onReframe || props.onPhraseSample ? (
         <>
           <Row style={styles.wrap}>
             {expandButton}
-            <ExtraButton icon="swap-horizontal" label="Đổi khung" onPress={props.onReframe} />
+            {props.onReframe ? <ExtraButton icon="swap-horizontal" label="Đổi khung" onPress={props.onReframe} /> : null}
+            {props.onPhraseSample ? <ExtraButton icon="text-box-outline" label="Bài mẫu từ cụm" onPress={props.onPhraseSample} /> : null}
           </Row>
           {sampleButton}
         </>
