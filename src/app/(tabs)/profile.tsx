@@ -1,24 +1,25 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ChoiceChips } from '@/components/choice';
 import { Button, Card, Icon, Row, Screen, Sheet, T, type IconName } from '@/components/ui';
-import { Spacing } from '@/constants/theme';
+import { Fonts, PALETTES, Radius, Spacing, THEME_IDS, THEME_LABELS } from '@/constants/theme';
 import { TOTAL_LESSONS } from '@/data/lessons';
 import { useTheme } from '@/hooks/use-theme';
 import { aiConnected } from '@/services/feedback';
 import { BANDS, dayKey, formatBand, LEVELS, nextStepBand, streak } from '@/lib/logic';
+import type { ThemeId } from '@/constants/palettes';
 import { useStore } from '@/lib/store';
 import { FIX_CATEGORIES, type FixCategory } from '@/lib/types';
 
 const GOALS = [3, 5, 7] as const;
 
-type Panel = 'level' | 'band' | 'goal' | 'ai' | 'reset';
+type Panel = 'level' | 'band' | 'goal' | 'theme' | 'ai' | 'reset';
 
 /** Stats and "favourite mistakes" up top; every setting is one row that opens its own sheet. */
 export default function ProfileScreen() {
-  const { level, targetBand, weeklyGoal, xp, activeDays, completed, cards, notes, aiConsent, setLevel, setTargetBand, setWeeklyGoal, reset } =
+  const { level, targetBand, weeklyGoal, xp, activeDays, completed, cards, notes, aiConsent, theme: themeId, setTheme, setLevel, setTargetBand, setWeeklyGoal, reset } =
     useStore();
   const [panel, setPanel] = useState<Panel | null>(null);
   const close = () => setPanel(null);
@@ -73,6 +74,7 @@ export default function ProfileScreen() {
         <SettingRow icon="signal-cellular-2" label="Trình độ nói" value={levelInfo?.cefr ?? ''} onPress={() => setPanel('level')} />
         <SettingRow icon="flag-checkered" label="Band mục tiêu" value={formatBand(targetBand)} onPress={() => setPanel('band')} />
         <SettingRow icon="calendar-check" label="Mục tiêu mỗi tuần" value={`${weeklyGoal} ngày`} onPress={() => setPanel('goal')} />
+        <SettingRow icon="palette-outline" label="Giao diện" value={THEME_LABELS[themeId]} onPress={() => setPanel('theme')} />
         <SettingRow
           icon="robot-happy-outline"
           label="AI và quyền riêng tư"
@@ -105,6 +107,15 @@ export default function ProfileScreen() {
           Số ngày bạn muốn học mỗi tuần. Nghỉ một ngày không mất chuỗi.
         </T>
         <ChoiceChips options={GOALS} value={weeklyGoal as (typeof GOALS)[number]} onChange={setWeeklyGoal} format={(g) => `${g} ngày`} />
+      </Sheet>
+
+      <Sheet open={panel === 'theme'} title="Giao diện" onClose={close}>
+        <T kind="small" color="textSecondary">
+          Chỉ đổi màu nhấn (nút, thẻ câu hỏi, thẻ nhãn). Nền và bản đồ giữ nguyên. Đổi lúc nào cũng được.
+        </T>
+        {THEME_IDS.map((id) => (
+          <ThemeCard key={id} id={id} selected={id === themeId} onPress={() => setTheme(id)} />
+        ))}
       </Sheet>
 
       <Sheet open={panel === 'ai'} title="AI và quyền riêng tư" onClose={close}>
@@ -194,6 +205,36 @@ function SettingRow({
   );
 }
 
+/** One theme as it will look: tinted question card, a button, its name; ✓ on the one in use. */
+function ThemeCard({ id, selected, onPress }: { id: ThemeId; selected: boolean; onPress: () => void }) {
+  const current = useTheme();
+  const p = PALETTES[id];
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ selected }}
+      accessibilityLabel={THEME_LABELS[id]}
+      onPress={onPress}
+      style={[styles.themeCard, { backgroundColor: current.card, borderColor: selected ? p.primary : current.border, borderWidth: selected ? 2 : 1 }]}>
+      <View style={[styles.themeQuestion, { backgroundColor: p.questionBg === 'transparent' ? current.backgroundElement : p.questionBg }]}>
+        <Text style={[styles.themeQuestionText, { color: p.questionText }]}>
+          Do you work or{' '}
+          <Text style={p.marker === 'transparent' ? undefined : { backgroundColor: p.marker }}>study</Text>?
+        </Text>
+      </View>
+      <View style={styles.themeFoot}>
+        <View style={[styles.themeButton, { backgroundColor: p.accent }]}>
+          <Text style={[styles.themeButtonText, { color: p.onAccent }]}>Tiếp tục</Text>
+        </View>
+        <T kind="bodyBold" style={styles.flex}>
+          {THEME_LABELS[id]}
+        </T>
+        {selected ? <Icon name="check-circle" color="primary" label="Đang dùng" /> : null}
+      </View>
+    </Pressable>
+  );
+}
+
 function Stat({ value, label }: { value: string; label: string }) {
   return (
     <View style={styles.stat}>
@@ -210,5 +251,11 @@ const styles = StyleSheet.create({
   between: { justifyContent: 'space-between' },
   stat: { flex: 1, alignItems: 'center' },
   list: { paddingVertical: Spacing.one, gap: 0 },
+  themeCard: { borderRadius: Radius.md, padding: Spacing.two + 2, gap: Spacing.two, minHeight: 48 },
+  themeQuestion: { borderRadius: Radius.sm, padding: Spacing.three },
+  themeQuestionText: { fontFamily: Fonts.headingSemi, fontSize: 18, lineHeight: 28 },
+  themeFoot: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
+  themeButton: { minHeight: 48, paddingHorizontal: Spacing.four, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center' },
+  themeButtonText: { fontFamily: Fonts.bodyBold, fontSize: 16 },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, minHeight: 52 },
 });

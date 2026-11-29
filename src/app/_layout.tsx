@@ -5,24 +5,26 @@ import { useFonts } from 'expo-font';
 import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 
-import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { initMonitoring, withMonitoring } from '@/lib/monitoring';
 import { useStore } from '@/lib/store';
 
 initMonitoring();
 SplashScreen.preventAutoHideAsync();
 
-// Light only: the navigator background matches the app's misty-white page.
-const c = Colors.light;
-const NAV_THEME = {
-  ...DefaultTheme,
-  colors: { ...DefaultTheme.colors, primary: c.primary, background: c.background, card: c.card, text: c.text, border: c.border },
-};
-
 function RootLayout() {
   const hydrated = useStore((s) => s.hydrated);
+  const c = useTheme();
+  // Light only: the navigator background matches the app's misty-white page; accent follows the picked theme.
+  const navTheme = useMemo(
+    () => ({
+      ...DefaultTheme,
+      colors: { ...DefaultTheme.colors, primary: c.primary, background: c.background, card: c.card, text: c.text, border: c.border },
+    }),
+    [c],
+  );
   // Only the weights the app uses, plus the icon font, so text and icons never flash in a fallback.
   const [fontsLoaded, fontError] = useFonts({
     Baloo2_700Bold,
@@ -41,7 +43,7 @@ function RootLayout() {
   if (!ready) return null;
 
   return (
-    <ThemeProvider value={NAV_THEME}>
+    <ThemeProvider value={navTheme}>
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />

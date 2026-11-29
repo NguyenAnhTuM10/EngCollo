@@ -17,6 +17,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Fonts, IconSize, MaxContentWidth, Radius, softShadow, Spacing, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { PrimarySurface } from '@/components/primary-surface';
 import { feel, PRESS_SCALE, Springs } from '@/lib/motion';
 
 type TextKind = 'title' | 'heading' | 'body' | 'bodyBold' | 'small' | 'caption';
@@ -161,6 +162,15 @@ export function Card({ children, tone = 'card', style }: { children: ReactNode; 
   );
 }
 
+/** The question on Q-01: tinted with the theme's question colour (plain page in Sương sớm). Text inside reads `questionText`. */
+export function QuestionCard({ children }: { children: ReactNode }) {
+  const theme = useTheme();
+  const tinted = theme.questionBg !== 'transparent';
+  return (
+    <View style={[styles.questionCard, tinted && styles.questionTinted, { backgroundColor: theme.questionBg }]}>{children}</View>
+  );
+}
+
 /** Scale-on-press for any pressable: springs down while held, bounces back on release. */
 export function usePressScale(enabled = true) {
   const scale = useSharedValue(1);
@@ -199,7 +209,7 @@ export function Button({
   const inactive = disabled || loading;
   const press = usePressScale(!inactive);
   const look = {
-    primary: { bg: theme.accent, border: theme.accent, color: 'onAccent' as ThemeColor, shadow: true },
+    primary: { bg: 'transparent', border: 'transparent', color: 'onGradient' as ThemeColor, shadow: true },
     success: { bg: theme.successBright, border: theme.successBright, color: 'onSuccess' as ThemeColor, shadow: true },
     secondary: { bg: theme.card, border: theme.border, color: 'primary' as ThemeColor, shadow: true },
     ghost: { bg: 'transparent', border: 'transparent', color: 'primary' as ThemeColor, shadow: false },
@@ -223,9 +233,11 @@ export function Button({
             backgroundColor: inactive && variant !== 'ghost' ? theme.backgroundSelected : look.bg,
             borderColor: inactive && variant !== 'ghost' ? theme.border : look.border,
             boxShadow: look.shadow && !inactive ? softShadow(theme.shadow) : undefined,
-            opacity: inactive ? 0.6 : 1,
+            // Disabled keeps full opacity: faded text would fall under 4.5:1.
+            overflow: variant === 'primary' ? 'hidden' : undefined,
           },
         ]}>
+        {variant === 'primary' && !inactive ? <PrimarySurface sweep /> : null}
         {loading ? (
           <ActivityIndicator color={theme[look.color]} />
         ) : (
@@ -262,8 +274,8 @@ export function Chip({ label, active, onPress }: { label: string; active: boolea
 
 export function Tag({ label, tone = 'primary' }: { label: string; tone?: 'primary' | 'success' | 'warning' | 'neutral' }) {
   const theme = useTheme();
-  const bg = tone === 'neutral' ? theme.backgroundElement : theme[`${tone}Soft`];
-  const fg: ThemeColor = tone === 'neutral' ? 'textSecondary' : tone;
+  const bg = tone === 'neutral' ? theme.backgroundElement : tone === 'primary' ? theme.tagBg : theme[`${tone}Soft`];
+  const fg: ThemeColor = tone === 'neutral' ? 'textSecondary' : tone === 'primary' ? 'tagText' : tone;
   return (
     <View style={[styles.tag, { backgroundColor: bg }]}>
       <T kind="caption" color={fg}>
@@ -313,6 +325,8 @@ const styles = StyleSheet.create({
   },
   footer: { borderTopWidth: 1, alignItems: 'center' },
   footerInner: { width: '100%', maxWidth: MaxContentWidth, padding: Spacing.three, gap: Spacing.two },
+  questionCard: { gap: Spacing.two },
+  questionTinted: { borderRadius: Radius.lg, padding: Spacing.three },
   card: { borderRadius: Radius.lg, borderWidth: 1, padding: Spacing.three, gap: Spacing.two },
   button: {
     minHeight: 52,

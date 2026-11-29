@@ -6,6 +6,7 @@
  * when progress is synced.
  */
 import { nextBox, nextDue, suggestTarget, XP_LESSON_BONUS, XP_PER_STEP, type Band, type Level } from './logic.ts';
+import { DEFAULT_THEME, type ThemeId } from '../constants/palettes.ts';
 import type { BuiltSentence, Collocation, JoinedSentence, Note, ReviewCard, Turn } from './types';
 
 /** Most speaking turns kept per lesson. */
@@ -39,6 +40,8 @@ export type Progress = {
   picked: Record<string, string[]>;
   /** The learner's own idea notes written before speaking (N-01), by lesson id. Not the notebook (`notes`). */
   ideas: Record<string, string>;
+  /** Appearance theme picked in Profile → Giao diện (`constants/palettes.ts`). */
+  theme: ThemeId;
   /** Sentences built at C-04 (chunks path), by lesson id then phrase. Shown again when the lesson reopens and in the hint tray. */
   built: Record<string, Record<string, BuiltSentence>>;
   /** The sentence joined from two built ones at C-05, by lesson id. */
@@ -68,6 +71,7 @@ export function newProgress(userId: string, contentVersion = 1): Progress {
     extras: {},
     picked: {},
     ideas: {},
+    theme: DEFAULT_THEME,
     built: {},
     joined: {},
     aiConsent: null,

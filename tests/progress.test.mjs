@@ -152,6 +152,10 @@ test('questionSummary after turns, a drill, a saved phrase and ideas', () => {
   assert.equal(s.ideas, 'friends, school');
 });
 
+test('a new install starts on the default theme (Biển sâu)', () => {
+  assert.equal(newProgress('id').theme, 'bien-sau');
+});
+
 test('saveBuilt keeps one sentence per phrase of a question; building again replaces it', async () => {
   const { saveBuilt } = await import('../src/lib/progress.ts');
   let p = { built: {} };

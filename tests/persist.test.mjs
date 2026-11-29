@@ -14,7 +14,7 @@ const defaults = {
 };
 
 // Fields added by the 1 → 2 step; the older tests below do not care about them.
-const withoutV2 = ({ turns: _t, extras: _e, picked: _p, ideas: _i, ...rest }) => rest;
+const withoutV2 = ({ turns: _t, extras: _e, picked: _p, ideas: _i, theme: _th, ...rest }) => rest;
 
 test('data saved before versioning (v0) keeps all progress', () => {
   const v0 = {
@@ -60,7 +60,7 @@ test('v1 notes become v2 turns; extras and picked start empty', () => {
   const note = (n) => ({ lessonId: n, mode: 'chunks', date: '2026-11-14', natural: 'nat', nextStep: 'ns', target: 'tg', source: 'ai', fixes: [{ wrong: 'a', right: 'b', why: 'c' }] });
   const old = { notes: { a: note('a'), b: { lessonId: 'b', date: '2026-11-15', natural: 'n2', target: 't2', fixes: [] } } };
   const out = migratePersisted(old, 1, { notes: {}, turns: {}, extras: {}, picked: {} });
-  assert.equal(STORE_VERSION, 3);
+  assert.equal(STORE_VERSION, 4);
   assert.deepEqual(Object.keys(out.turns), ['a', 'b']);
   assert.deepEqual(out.turns.a, [
     { date: '2026-11-14', mode: 'chunks', attempt: 1, transcript: '', source: 'ai', natural: 'nat', nextStep: 'ns', target: 'tg', fixes: old.notes.a.fixes, hintsUsed: 0 },
@@ -91,6 +91,16 @@ test('idea notes saved as a string are replaced by an empty record', () => {
   const out = migratePersisted({ ideas: 'oops' }, 2, { ideas: {} });
   assert.deepEqual(out.ideas, {});
   assert.deepEqual(migratePersisted({ ideas: { a: 'x' } }, 2, { ideas: {} }).ideas, { a: 'x' });
+});
+
+test('v3 data keeps the look it had: Sương sớm; a valid theme is kept, a broken one repaired', () => {
+  const d = { theme: 'bien-sau' };
+  assert.equal(migratePersisted({ xp: 5 }, 3, d).theme, 'suong-som');
+  assert.equal(migratePersisted({ theme: 'ho-bang' }, 3, d).theme, 'ho-bang');
+  assert.equal(migratePersisted({ theme: 'dark' }, 3, d).theme, 'suong-som');
+  assert.equal(migratePersisted({ xp: 5 }, 0, d).theme, 'suong-som');
+  // already at the current version: untouched; no saved data at all: the default from newProgress
+  assert.equal(withDefaults({ xp: 1 }, d).theme, 'bien-sau');
 });
 
 test('data saved before built sentences existed (version 3) gets an empty `built`, nothing else changes', () => {

@@ -1,5 +1,7 @@
 import '@/global.css';
 
+import { PALETTES, type Palette } from './palettes';
+
 /**
  * Palette "Sương sớm" (morning mist): pale sky blue and mint on misty white, navy text.
  * Still Mệnh Thủy: water blues lead, white/silver (Kim) carry surfaces, mint (Mộc) marks progress.
@@ -12,37 +14,16 @@ import '@/global.css';
  * - primary / onPrimary: stronger sky for text, icons, selected chips; 5.2:1 on white
  * Every text pair below meets WCAG 4.5:1.
  */
-export const Colors = {
-  light: {
-    text: '#0E2A47',
-    textSecondary: '#4C6683',
-    background: '#F3F9FE',
-    backgroundElement: '#E7F2FC',
-    backgroundSelected: '#D7E9F8',
-    card: '#FFFFFF',
-    border: '#DCEAF6',
-    primary: '#1F6FB8',
-    onPrimary: '#FFFFFF',
-    primarySoft: '#E3F1FC',
-    accent: '#7CC4F5',
-    accentPressed: '#68B6EC',
-    onAccent: '#0B2540',
-    aqua: '#3E95D6',
-    success: '#1E7A5C',
-    successBright: '#8EDDC4',
-    onSuccess: '#0B3B2E',
-    successSoft: '#E3F7EF',
-    warning: '#B42F45',
-    warningBright: '#F7B6C1',
-    onWarning: '#4A0F1B',
-    warningSoft: '#FCE9EC',
-    shadow: 'rgba(31, 111, 184, 0.14)',
-    scrim: 'rgba(14, 42, 71, 0.45)',
-  },
-} as const;
+/**
+ * Colours per appearance theme live in `palettes.ts` (pure, so tests can load them).
+ * `Colors.light` is Sương sớm, the look before themes; screens never read it: they use `useTheme()`.
+ */
+export { DEFAULT_THEME, LEGACY_THEME, PALETTES, THEME_IDS, THEME_LABELS, isThemeId, paletteOf, type Palette, type ThemeId } from './palettes';
+
+export const Colors = { light: PALETTES['suong-som'] } as const;
 
 /** Light only (owner's choice, 14/11/2026): the app is sky, clouds, rivers and mountains, never a dark UI. */
-export type ThemeColor = keyof typeof Colors.light;
+export type ThemeColor = keyof Palette;
 
 /**
  * Scenery for the journey maps: sky, clouds, blue-grey mountains, snow, pine and meadow greens,
