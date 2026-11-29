@@ -140,7 +140,7 @@ test('idea notes: save, read back, whitespace-only removes, other lessons untouc
 
 test('questionSummary of an unknown lesson is empty', () => {
   assert.deepEqual(questionSummary(newProgress('id'), 'nope'), {
-    latest: null, count: 0, retries: 0, drills: 0, saved: [], ideas: '',
+    latest: null, count: 0, retries: 0, drills: 0, expansions: 0, reframes: 0, saved: [], ideas: '',
   });
 });
 

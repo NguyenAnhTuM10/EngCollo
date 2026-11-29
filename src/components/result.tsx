@@ -46,6 +46,8 @@ export type ResultProps = {
   hintsUsed: number;
   canPractice: boolean;
   onPractice: () => void;
+  onExpand?: () => void;
+  onReframe?: () => void;
   reportKind: TurnRequest['kind'];
   /** After "Nói lại": what got better since the turn before; null on the first turn. */
   compare: { gainedPhrases: string[]; gainedParts: string[]; wordDelta: number } | null;
@@ -82,6 +84,10 @@ export function ResultBody(props: ResultProps) {
     onPhrase: open,
   };
   const missing = chunks?.summary.next?.kind === 'practice' ? chunks.summary.next.phrase : undefined;
+  const sampleButton = <ExtraButton icon="book-open-variant" label="Bài mẫu" onPress={() => setSampleOpen(true)} />;
+  const expandButton = props.onExpand
+    ? <ExtraButton icon="arrow-expand-horizontal" label="Mở rộng câu" onPress={props.onExpand} />
+    : null;
   const extraButtons = (
     <>
       {props.canPractice ? (
@@ -92,11 +98,20 @@ export function ResultBody(props: ResultProps) {
           onPress={props.onPractice}
         />
       ) : null}
-      <ExtraButton
-        icon="book-open-variant"
-        label="Bài mẫu"
-        onPress={() => setSampleOpen(true)}
-      />
+      {props.onReframe ? (
+        <>
+          <Row style={styles.wrap}>
+            {expandButton}
+            <ExtraButton icon="swap-horizontal" label="Đổi khung" onPress={props.onReframe} />
+          </Row>
+          {sampleButton}
+        </>
+      ) : expandButton ? (
+        <Row style={styles.wrap}>
+          {sampleButton}
+          {expandButton}
+        </Row>
+      ) : sampleButton}
     </>
   );
 

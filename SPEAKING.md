@@ -297,7 +297,9 @@ Rút gọn luồng (G1) lên đầu vì làm được ngay trên code hiện có
 - P5. K-01 của đường Chọn cụm (N/3 cụm, khung, ý nối, mức hỗ trợ, thẻ Tiếp theo, "Nói lại, ít gợi ý hơn"); C-03 thành Luyện sâu; lưu mức của cụm; ghi nhận cụm đã học (K-01, ✓ ở C-01, "Học cụm khác" ở Q-02, "N/8 cụm" trên sheet chặng). Chia hai phần:
   - P5a *(xong 29/11/2026, PR #14, code bởi Codex gpt-6.2-sol)*. Lưu mức cụm và cụm đã học; K-01 đường Chọn cụm (khối "Bạn đã dùng", dòng đã học xong N cụm, thẻ Tiếp theo, "Nói lại, ít gợi ý hơn"); C-03 Luyện sâu.
   - P5b *(xong 29/11/2026, PR #15, code bởi Codex gpt-6.2-sol)*. ✓ "Đã học" và "Đã học N/8 cụm" ở C-01, "Học cụm khác" ở Q-02, "N/8 cụm" trên sheet chặng.
-- P6. Học thêm mới: C-06 Mở rộng câu, C-07 Đổi khung, N-03 Bài mẫu từ cụm đã chọn; Ráp câu mở từ Học thêm ở đường Tự nói.
+- P6 *(đang làm)*. Học thêm mới: C-06 Mở rộng câu, C-07 Đổi khung, N-03 Bài mẫu từ cụm đã chọn; Ráp câu mở từ Học thêm ở đường Tự nói.
+  - C-06 *(triển khai 30/11/2026 trên `feat/p6-hoc-them`, chờ kiểm giao diện và PR)*. Mở từ K-01 và Q-02 của đường Chọn cụm khi có câu đã ráp. Lưu bản nháp theo câu hỏi và đếm số lượt hoàn thành ở Q-02.
+  - C-07 *(triển khai 30/11/2026 trên `feat/p6-hoc-them`, chờ kiểm giao diện và PR)*. Mở từ K-01 và Q-02 khi lượt Chọn cụm gần nhất lưu câu ráp đạt ở khung Dễ và còn khung tương thích cùng chức năng. Lưu khung và câu đang viết theo câu hỏi, đếm lượt khi rời màn ghi nhận.
 
 **Giai đoạn 2: kết quả và Học thêm**
 - K1. Màn kết quả đầy đủ: nghe lại có vị trí đang nghe, transcript, bản tự nhiên + góp ý chính, bản nâng cấp gập, chạm cụm → nghĩa, ví dụ, lưu sổ tay. **Xong một phần:** transcript, bản tự nhiên + góp ý chính, chạm cụm để lưu; chưa có nghe lại (chờ N4).

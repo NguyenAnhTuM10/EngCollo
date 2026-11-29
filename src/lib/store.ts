@@ -6,10 +6,12 @@ import { CONTENT_VERSION, lessonRenamesSince, phraseRenamesSince } from '@/data/
 import { progressRepository } from '@/repositories';
 
 import { isUserId, newUserId } from './id';
+import type { ExpansionDraft } from './expand-sentence';
 import { dayKey, type Band, type Level } from './logic';
 import { migratePersisted, STORE_VERSION, withDefaults } from './persist';
 import * as progress from './progress';
 import type { AiConsent, Progress } from './progress';
+import type { ReframeDraft, ReframeExercise } from './reframe';
 import type { BuiltSentence, Collocation, JoinedSentence, Note, Turn } from './types';
 
 export { CONSENT_VERSION, type AiConsent } from './progress';
@@ -33,6 +35,10 @@ type Actions = {
   recordTurn: (lesson: progress.TurnLesson, turn: Turn, chosen: Collocation[]) => void;
   savePhrase: (lessonId: string, phrase: Collocation) => void;
   finishDrill: (lessonId: string, pattern: Note['pattern']) => void;
+  saveExpansion: (lessonId: string, draft: ExpansionDraft) => void;
+  finishExpansion: (lessonId: string, draft: ExpansionDraft) => void;
+  saveReframe: (lessonId: string, draft: ReframeDraft) => void;
+  finishReframe: (lessonId: string, draft: ReframeDraft, exercise: ReframeExercise) => void;
   pickPhrases: (lessonId: string, phrases: string[]) => void;
   /** Idea notes before speaking (N-01), saved as typed. */
   saveIdeas: (lessonId: string, text: string) => void;
@@ -88,6 +94,10 @@ export const useStore = create<State & Actions>()(
       })),
       savePhrase: (lessonId, phrase) => set((s) => progress.savePhrase(s, lessonId, phrase, dayKey())),
       finishDrill: (lessonId, pattern) => set((s) => progress.finishDrill(s, lessonId, pattern, dayKey())),
+      saveExpansion: (lessonId, draft) => set((s) => progress.saveExpansion(s, lessonId, draft)),
+      finishExpansion: (lessonId, draft) => set((s) => progress.finishExpansion(s, lessonId, draft, dayKey())),
+      saveReframe: (lessonId, draft) => set((s) => progress.saveReframe(s, lessonId, draft)),
+      finishReframe: (lessonId, draft, exercise) => set((s) => progress.finishReframe(s, lessonId, draft, exercise, dayKey())),
       pickPhrases: (lessonId, phrases) => set((s) => progress.pickPhrases(s, lessonId, phrases)),
       saveIdeas: (lessonId, text) => set((s) => progress.saveIdeas(s, lessonId, text)),
       setTheme: (theme) => set({ theme }),

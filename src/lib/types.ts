@@ -136,6 +136,8 @@ export type Note = {
 /** One speaking turn on a question, saved the moment the result screen (K-01) appears. */
 export type Turn = {
   support?: SupportLevel;
+  /** C-04 work from this completed turn, kept apart from drafts for future turns. */
+  builtPhrases?: { phrase: string; built: BuiltSentence }[];
   date: string; // dayKey()
   mode: LessonMode;
   /** 1 = a new turn; 2–3 = "Nói lại" (say it again with a goal). */

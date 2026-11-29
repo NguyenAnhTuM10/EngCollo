@@ -26,6 +26,8 @@ export function SpokenBody({
   onRetry,
   onPractice,
   onSample,
+  onExpand,
+  onReframe,
 }: {
   lessonId: string;
   /** All turns of this question, oldest first. */
@@ -38,9 +40,11 @@ export function SpokenBody({
   onRetry: () => void;
   onPractice: () => void;
   onSample: () => void;
+  onExpand?: () => void;
+  onReframe?: () => void;
 }) {
   const theme = useTheme();
-  const { latest, count, retries, drills, saved } = summary;
+  const { latest, count, retries, drills, expansions, reframes, saved } = summary;
   const [historyOpen, setHistoryOpen] = useState(false);
   const [phrase, setPhrase] = useState<Collocation | null>(null);
   const history = [...turns].reverse();
@@ -86,6 +90,12 @@ export function SpokenBody({
             onPress={onRetry}
           />
           <ExtraRow icon="puzzle" title={latest?.mode === 'chunks' ? 'Luyện sâu cụm' : 'Luyện kỹ cụm'} line={drills > 0 ? `Đã luyện ${drills} lần` : 'Chưa luyện'} onPress={onPractice} />
+          {onExpand ? (
+            <ExtraRow icon="arrow-expand-horizontal" title="Mở rộng câu" line={expansions > 0 ? `Đã mở rộng ${expansions} lần` : 'Thêm lý do rồi thêm ý đối lập'} onPress={onExpand} />
+          ) : null}
+          {onReframe ? (
+            <ExtraRow icon="swap-horizontal" title="Đổi khung" line={reframes > 0 ? `Đã đổi khung ${reframes} lần` : 'Nói cùng ý bằng khung khác'} onPress={onReframe} />
+          ) : null}
           <ExtraRow icon="book-open-variant" title="Bài mẫu chủ đề" line="Bài mẫu dễ và nâng cao" onPress={onSample} />
         </Card>
       </View>

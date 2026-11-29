@@ -6,6 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { SentenceBuild } from '@/components/build';
 import { ConnectIdeas } from '@/components/connect';
 import { DrillRun } from '@/components/drill';
+import { ExpandSentence } from '@/components/expand-sentence';
 import {
   AnswerInput,
   ChunkChecklist,
@@ -21,6 +22,7 @@ import {
 } from '@/components/lesson';
 import { LessonFrame, type LessonNav } from '@/components/lesson-frame';
 import { RecordingScreen, type HintLog, type RecordingGuard } from '@/components/recording';
+import { Reframe } from '@/components/reframe';
 import { ResultBody, SampleSheet } from '@/components/result';
 import { SpokenBody } from '@/components/spoken';
 import { Button, Card, Chip, QuestionCard, Row, Screen, T, Tag } from '@/components/ui';
@@ -31,11 +33,13 @@ import { requestTurn } from '@/services/feedback';
 import { feel } from '@/lib/motion';
 import { chunkTurnSummary, type ChunkTurnSummary } from '@/lib/chunks-result';
 import { buildDeepDrill, buildUnderstand, CONNECTOR_CHOICES, drillItems, toDrillItem } from '@/lib/drill';
+import { expansionFor, restoreExpansion, startExpansion } from '@/lib/expand-sentence';
 import { compareTurns, suggestExtras } from '@/lib/extras';
 import { hintedPhrasesUsed } from '@/lib/hints';
 import { dayKey, nextStepBand, XP_LESSON_BONUS, XP_PER_STEP } from '@/lib/logic';
 import { connectorHint } from '@/lib/offline';
 import { questionSummary } from '@/lib/progress';
+import { openReframeDraft, reframeFor } from '@/lib/reframe';
 import { buildQueue, connectPair, lowerSupport, otherPhrasesFor, phraseListFor, phrasePickerGroups, supportForPhrases, topicProgress, type SupportLevel } from '@/lib/sentence';
 import { useStore } from '@/lib/store';
 import type { AnswerFeedback, BankPhrase, Collocation, Correction, Lesson, LessonMode, Turn, Unit } from '@/lib/types';
@@ -48,7 +52,7 @@ const FREE_STEPS = ['mode', 'ideas', 'question', 'result'] as const;
 // pattern (C-04), then answer using them.
 const CHUNK_STEPS = ['mode', 'pick', 'understand', 'build', 'connect', 'ideas', 'question', 'result'] as const;
 // "Học thêm": opened from the result only, always back to the result.
-const EXTRA_STEPS = ['practice', 'builder', 'builderFeedback', 'retry'] as const;
+const EXTRA_STEPS = ['practice', 'builder', 'builderFeedback', 'retry', 'expand', 'expandDone', 'reframe', 'reframeDone'] as const;
 // Q-02: a question that was already spoken. Outside the paths: ✕ only, no dots.
 type Step = (typeof FREE_STEPS)[number] | (typeof CHUNK_STEPS)[number] | (typeof EXTRA_STEPS)[number] | 'spoken';
 const isExtra = (s: Step) => (EXTRA_STEPS as readonly string[]).includes(s);
@@ -123,6 +127,14 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
   const phraseLevels = useStore((s) => s.phraseLevels);
   const saveBuilt = useStore((s) => s.saveBuilt);
   const saveJoined = useStore((s) => s.saveJoined);
+  const saveExpansion = useStore((s) => s.saveExpansion);
+  const finishExpansion = useStore((s) => s.finishExpansion);
+  const expansion = expansionFor(summary.latest, chosen, built ?? {}, summary.saved);
+  const expansionDraft = extrasCount[lesson.id]?.expansion?.draft;
+  const saveReframe = useStore((s) => s.saveReframe);
+  const finishReframe = useStore((s) => s.finishReframe);
+  const reframe = reframeFor(summary.latest, unit.phrases);
+  const reframeDraft = extrasCount[lesson.id]?.reframe?.draft;
   const queue = buildQueue(chosen, uses, phraseLevels);
   const builtThisTurn = useRef(new Set<string>());
   const requestId = useRef(0);
@@ -188,11 +200,31 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
     setStep(next);
   };
 
+  const openExpansion = (from: 'result' | 'spoken') => {
+    if (!expansion) return;
+    const draft = expansionDraft?.base === expansion.base
+      ? restoreExpansion(expansionDraft)
+      : startExpansion(expansion.base);
+    if (draft !== expansionDraft) saveExpansion(lesson.id, draft);
+    setOrigin(from);
+    go('expand', 0);
+  };
+
+  const openReframe = (from: 'result' | 'spoken') => {
+    if (!reframe) return;
+    const draft = openReframeDraft(reframe, reframeDraft);
+    if (draft !== reframeDraft) saveReframe(lesson.id, draft);
+    setOrigin(from);
+    go('reframe', 0);
+  };
+
   /** One step back: Học thêm → result; otherwise the previous step of the path, never inside the drill. */
   const goBack = () => {
     requestId.current += 1;
     setBusy(false);
     setError(null);
+    if (step === 'expandDone' && expansionDraft) finishExpansion(lesson.id, expansionDraft);
+    if (step === 'reframeDone' && reframeDraft && reframe) finishReframe(lesson.id, reframeDraft, reframe);
     if (isExtra(step)) return setStep(origin === 'spoken' ? 'spoken' : 'result');
     const prev = dotSteps[dotSteps.indexOf(step) - 1];
     if (prev) setStep(prev);
@@ -295,6 +327,8 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
   /** The turn is saved the moment the result appears, before anything is tapped (SPEAKING.md §2.1). */
   const saveTurn = (n: number, transcript: string, correction: Correction, chosenNow: Collocation[], goal?: string, hints?: HintLog) => {
     const hintsUsed = hints?.hintsUsed ?? 0;
+    const saved = useStore.getState();
+    const builtForLesson = saved.built[lesson.id] ?? {};
     const turn: Turn = {
       date: dayKey(),
       mode,
@@ -308,8 +342,11 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
       hintsUsed,
       ...(goal ? { goal } : {}),
       ...(mode === 'chunks' && hints?.support ? { support: hints.support } : {}),
+      ...(mode === 'chunks' ? {
+        builtPhrases: chosenNow.flatMap(({ phrase }) => builtForLesson[phrase] ? [{ phrase, built: builtForLesson[phrase] }] : []),
+      } : {}),
     };
-    const learnedBefore = useStore.getState().learned;
+    const learnedBefore = saved.learned;
     recordTurn({ lessonId: lesson.id, question: lesson.question, targetBand, nextBand }, turn, chosenNow);
     const chunks = mode === 'chunks'
       ? chunkSummaryFor(turn, chosenNow.map((item) => item.phrase), learnedBefore, [...builtThisTurn.current])
@@ -516,6 +553,8 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
             otherPhrases={otherPhrasesFor(unitPhrases, uses, lesson.focus, learned)}
             onLearnOtherPhrases={learnOtherPhrases}
             onSample={() => setSampleOpen(true)}
+            onExpand={expansion ? () => openExpansion('spoken') : undefined}
+            onReframe={reframe ? () => openReframe('spoken') : undefined}
             onPractice={() => {
               if (latest?.mode === 'chunks') {
                 showLatest(latest);
@@ -714,6 +753,8 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
           hintsUsed={last.hintsUsed}
           canPractice={practised.length > 0}
           onPractice={() => startPractice('result', chunks ? extras?.stuck[0] : undefined)}
+          onExpand={expansion ? () => openExpansion('result') : undefined}
+          onReframe={reframe ? () => openReframe('result') : undefined}
           reportKind={last.attempt > 1 ? 'recall' : 'answer'}
           compare={last.compare}
         />,
@@ -723,6 +764,33 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
         </Row>,
       );
     }
+
+    case 'expand':
+    case 'expandDone':
+      return expansion && expansionDraft ? (
+        <ExpandSentence
+          phrase={expansion.phrase}
+          role={uses[expansion.phrase]?.role}
+          draft={expansionDraft}
+          done={step === 'expandDone'}
+          onBack={back}
+          onSave={(draft) => saveExpansion(lesson.id, draft)}
+          onChecked={() => go('expandDone', 0)}
+        />
+      ) : null;
+
+    case 'reframe':
+    case 'reframeDone':
+      return reframe && reframeDraft ? (
+        <Reframe
+          exercise={reframe}
+          draft={reframeDraft}
+          done={step === 'reframeDone'}
+          onBack={back}
+          onSave={(draft) => saveReframe(lesson.id, draft)}
+          onChecked={() => go('reframeDone', 0)}
+        />
+      ) : null;
 
     case 'practice':
       return (
