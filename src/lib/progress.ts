@@ -6,6 +6,7 @@
  * when progress is synced.
  */
 import { nextBox, nextDue, suggestTarget, XP_LESSON_BONUS, XP_PER_STEP, type Band, type Level } from './logic.ts';
+import { DEFAULT_THEME, type ThemeId } from '../constants/palettes.ts';
 import type { Collocation, Note, ReviewCard, Turn } from './types';
 
 /** Most speaking turns kept per lesson. */
@@ -39,6 +40,8 @@ export type Progress = {
   picked: Record<string, string[]>;
   /** The learner's own idea notes written before speaking (N-01), by lesson id. Not the notebook (`notes`). */
   ideas: Record<string, string>;
+  /** Appearance theme picked in Profile → Giao diện (`constants/palettes.ts`). */
+  theme: ThemeId;
   /**
    * Explicit permission to send the learner's answers to the AI service (Apple guideline 5.1.2(i)).
    * null = not asked yet. Without "granted", lessons run offline and nothing leaves the phone.
@@ -64,6 +67,7 @@ export function newProgress(userId: string, contentVersion = 1): Progress {
     extras: {},
     picked: {},
     ideas: {},
+    theme: DEFAULT_THEME,
     aiConsent: null,
   };
 }

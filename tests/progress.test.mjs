@@ -151,3 +151,7 @@ test('questionSummary after turns, a drill, a saved phrase and ideas', () => {
   assert.deepEqual(s.saved.map((c) => c.phrase), ['make friends']);
   assert.equal(s.ideas, 'friends, school');
 });
+
+test('a new install starts on the default theme (Biển sâu)', () => {
+  assert.equal(newProgress('id').theme, 'bien-sau');
+});

@@ -6,8 +6,10 @@
  * a phone may still hold data from any past version.
  */
 
+import { isThemeId, LEGACY_THEME } from '../constants/palettes.ts';
+
 /** Version written next to the saved data. Builds before 1 saved without a version (zustand reads 0). */
-export const STORE_VERSION = 3;
+export const STORE_VERSION = 4;
 
 type Data = Record<string, unknown>;
 type Step = (state: Data) => Data;
@@ -48,6 +50,8 @@ const STEPS: Record<number, Step> = {
   },
   // 2 → 3: the learner's idea notes per question.
   2: (s) => ({ ...s, ideas: kind(s.ideas) === 'object' ? s.ideas : {} }),
+  // 3 → 4: appearance themes. Anyone who already had data keeps the look they know; a new install gets the default.
+  3: (s) => ({ ...s, theme: isThemeId(s.theme) ? s.theme : LEGACY_THEME }),
 };
 
 function kind(v: unknown): string {

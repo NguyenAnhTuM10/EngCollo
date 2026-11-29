@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist, type PersistStorage } from 'zustand/middleware';
 
+import type { ThemeId } from '@/constants/palettes';
 import { CONTENT_VERSION, lessonRenamesSince } from '@/data/content';
 import { progressRepository } from '@/repositories';
 
@@ -35,6 +36,7 @@ type Actions = {
   pickPhrases: (lessonId: string, phrases: string[]) => void;
   /** Idea notes before speaking (N-01), saved as typed. */
   saveIdeas: (lessonId: string, text: string) => void;
+  setTheme: (theme: ThemeId) => void;
   rateCard: (id: string, remembered: boolean) => void;
   reset: () => void;
 };
@@ -78,6 +80,7 @@ export const useStore = create<State & Actions>()(
       finishDrill: (lessonId, pattern) => set((s) => progress.finishDrill(s, lessonId, pattern, dayKey())),
       pickPhrases: (lessonId, phrases) => set((s) => progress.pickPhrases(s, lessonId, phrases)),
       saveIdeas: (lessonId, text) => set((s) => progress.saveIdeas(s, lessonId, text)),
+      setTheme: (theme) => set({ theme }),
       rateCard: (id, remembered) => set((s) => progress.rateCard(s, id, remembered, dayKey())),
       // "Xoá dữ liệu" also forgets the id: the phone starts as a new, unlinked learner.
       reset: () => set({ ...progress.newProgress(newUserId(), CONTENT_VERSION), hydrated: true }),

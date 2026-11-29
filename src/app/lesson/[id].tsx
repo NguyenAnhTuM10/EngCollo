@@ -22,7 +22,7 @@ import { QuickRecall } from '@/components/quick-recall';
 import { RecordingScreen, type HintLog, type RecordingGuard } from '@/components/recording';
 import { ResultBody, SampleSheet } from '@/components/result';
 import { SpokenBody } from '@/components/spoken';
-import { Button, Card, Chip, Row, Screen, T, Tag } from '@/components/ui';
+import { Button, Card, Chip, QuestionCard, Row, Screen, T, Tag } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { findLesson } from '@/data/lessons';
 import { requestTurn } from '@/services/feedback';
@@ -336,11 +336,15 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
     case 'mode':
       return frame(
         <>
-          <Tag label={`${unit.title} · Part ${lesson.part}${lesson.part === 2 ? ' · Cue card' : ''}`} />
-          <T kind="heading">{lesson.question}</T>
-          <T kind="small" color="textSecondary">
-            {lesson.questionVi}
-          </T>
+          <QuestionCard>
+            <Tag label={`${unit.title} · Part ${lesson.part}${lesson.part === 2 ? ' · Cue card' : ''}`} />
+            <T kind="heading" color="questionText">
+              {lesson.question}
+            </T>
+            <T kind="small" color="textSecondary">
+              {lesson.questionVi}
+            </T>
+          </QuestionCard>
           <Row style={styles.wrap}>
             <SpeakButton text={lesson.question} label="Nghe câu hỏi" />
             <QuestionHelp lesson={lesson} phrases={unit.phrases} label="Gợi ý ý" />

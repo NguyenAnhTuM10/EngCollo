@@ -1,6 +1,7 @@
-import { Colors } from '@/constants/theme';
+import { paletteOf } from '@/constants/palettes';
+import { useStore } from '@/lib/store';
 
-/** The app is light only (sky, clouds, water), whatever the phone's dark-mode setting. */
+/** Colours of the appearance theme the learner picked (Profile → Giao diện). Always light, whatever the phone's dark-mode setting. */
 export function useTheme() {
-  return Colors.light;
+  return paletteOf(useStore((s) => s.theme));
 }

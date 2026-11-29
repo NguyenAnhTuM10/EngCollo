@@ -161,6 +161,15 @@ export function Card({ children, tone = 'card', style }: { children: ReactNode; 
   );
 }
 
+/** The question on Q-01: tinted with the theme's question colour (plain page in Sương sớm). Text inside reads `questionText`. */
+export function QuestionCard({ children }: { children: ReactNode }) {
+  const theme = useTheme();
+  const tinted = theme.questionBg !== 'transparent';
+  return (
+    <View style={[styles.questionCard, tinted && styles.questionTinted, { backgroundColor: theme.questionBg }]}>{children}</View>
+  );
+}
+
 /** Scale-on-press for any pressable: springs down while held, bounces back on release. */
 export function usePressScale(enabled = true) {
   const scale = useSharedValue(1);
@@ -262,8 +271,8 @@ export function Chip({ label, active, onPress }: { label: string; active: boolea
 
 export function Tag({ label, tone = 'primary' }: { label: string; tone?: 'primary' | 'success' | 'warning' | 'neutral' }) {
   const theme = useTheme();
-  const bg = tone === 'neutral' ? theme.backgroundElement : theme[`${tone}Soft`];
-  const fg: ThemeColor = tone === 'neutral' ? 'textSecondary' : tone;
+  const bg = tone === 'neutral' ? theme.backgroundElement : tone === 'primary' ? theme.tagBg : theme[`${tone}Soft`];
+  const fg: ThemeColor = tone === 'neutral' ? 'textSecondary' : tone === 'primary' ? 'tagText' : tone;
   return (
     <View style={[styles.tag, { backgroundColor: bg }]}>
       <T kind="caption" color={fg}>
@@ -313,6 +322,8 @@ const styles = StyleSheet.create({
   },
   footer: { borderTopWidth: 1, alignItems: 'center' },
   footerInner: { width: '100%', maxWidth: MaxContentWidth, padding: Spacing.three, gap: Spacing.two },
+  questionCard: { gap: Spacing.two },
+  questionTinted: { borderRadius: Radius.lg, padding: Spacing.three },
   card: { borderRadius: Radius.lg, borderWidth: 1, padding: Spacing.three, gap: Spacing.two },
   button: {
     minHeight: 52,
