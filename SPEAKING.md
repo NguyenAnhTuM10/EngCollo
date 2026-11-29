@@ -140,7 +140,7 @@ Mô hình cho 1–3 cụm: **3 cụm → mỗi cụm 1 câu theo khung → 1 câ
 | R-01 Ghi âm | Nói một lượt; câu/cụm nào nói ra thì tự tick | Như hiện có |
 | K-01 Kết quả | Như K-01, thêm: đã dùng N/3 cụm, khung nào, có ý nối chưa; mức hỗ trợ đã dùng; thẻ **Tiếp theo** (vd. "Lần sau thử mức Tự nói · cụm còn thiếu: …") | Nút phụ là **Nói lại, ít gợi ý hơn**. Không phạt ai dùng nhiều gợi ý |
 
-- **Pattern Bank** (`src/data/patterns.ts`): khoảng 20–25 khung dùng chung cho mọi chủ đề Part 1/3, không viết riêng cho từng bài. Mỗi khung có công thức, nghĩa tiếng Việt, chức năng (quan điểm, thói quen, nguyên nhân, kết quả, đối chiếu, nhượng bộ, trải nghiệm), loại chỗ trống, mức Dễ/Vừa/Khó, câu ví dụ. Do EngCollo tự viết (prompt trong `docs/prompt-chatgpt-noi-dung.md`).
+- **Pattern Bank** (`content/patterns.json`, nạp qua `src/data/patterns.ts`): khoảng 20–25 khung dùng chung cho mọi chủ đề Part 1/3, không viết riêng cho từng bài. Mỗi khung có công thức, nghĩa tiếng Việt, chức năng (quan điểm, thói quen, nguyên nhân, kết quả, đối chiếu, nhượng bộ, trải nghiệm), loại chỗ trống, mức Dễ/Vừa/Khó, câu ví dụ. Do EngCollo tự viết (prompt trong `docs/prompt-chatgpt-noi-dung.md`).
 - **Loại chỗ trống phải khớp loại cụm:** mỗi cụm trong ngân hàng có thêm loại (danh từ / động từ) và dạng V-ing. *a fast pace of life* vào được *I'm not used to + N*; *do well at school* phải thành *doing well at school* hoặc vào *I try to + V*. App chỉ hiện khung khớp, nên không có câu sai ngữ pháp do ghép nhầm.
 - **Giảm hỗ trợ dần theo từng cụm**, mức lưu trên máy: 1 cụm + khung + ý tiếng Việt → 2 cụm + khung → 3 chỉ cụm → 4 chỉ câu hỏi → 5 tự nói. Lên mức khi đã ráp được câu và nói ra cụm trong lượt nói. Không bao giờ tụt mức. Cụm đã ở mức 4–5 thì C-04 bỏ qua cụm đó, để bài không dài ra mãi.
 - **Kiểm tra câu đã ráp khi không có AI:** chỉ kiểm có đúng cụm (chấp nhận *a/the*, chia động từ) và đúng phần cố định của khung; màn hình ghi "kiểm tra cơ bản". Có AI thì sửa câu đầy đủ (tối đa 2 lỗi như mọi chỗ).
@@ -256,13 +256,13 @@ Luật:
 | Trình phát, vị trí đang nghe, sóng âm | component mới trong `src/components` | Vẽ sóng từ mẫu âm lượng thu được lúc ghi, bằng `react-native-svg` có sẵn |
 | Luồng rút gọn | `src/app/lesson/[id].tsx` (`FREE_STEPS`, `CHUNK_STEPS`), `src/components/lesson-frame.tsx` | §2. Lượt nói dừng ở màn kết quả; `completeLesson` chuyển từ bước `done` về lúc có kết quả. Các bước `tips`, `drill`, `phrases`, `builder`, `recall` thành phần Học thêm hoặc gộp vào K-01. Thanh tiến độ thành chấm theo đường đã chọn. Back theo §2.5 (`BackHandler` Android, cử chỉ vuốt iOS trong Expo Router) |
 | Đề xuất Học thêm | `src/lib/extras.ts` (thuần, có test) | `suggestExtras(turn)`: mục tiêu Nói lại, cụm vừa bí cho Luyện kỹ. Ví dụ chuẩn E7 |
-| Gợi ý khi nói | `src/lib/hints.ts` (thuần, có test) | §3. Dữ liệu mới trong `src/data/lessons.ts`: câu hỏi gợi mở, khung câu |
+| Gợi ý khi nói | `src/lib/hints.ts` (thuần, có test) | §3. Dữ liệu trong `content/ielts.json`: câu hỏi gợi mở, khung câu |
 | Bài học thuộc | `src/lib/script.ts` (thuần, có test) | `splitScript`, `fadeSentence`, thứ tự ghép bài |
 | So sánh từng từ | `src/lib/diff.ts` (thuần, có test) | Dùng cho Sửa lỗi dạng so sánh và tự kiểm tra học thuộc |
 | Trôi chảy | `src/lib/fluency.ts` (thuần, có test) | Từ/phút, khoảng lặng trên 1,5 giây, từ đệm, lặp từ. Nhận dạng của Apple/Google hay tự bỏ "uh/um", nên đếm khoảng lặng đáng tin hơn đếm từ đệm |
 | Lưu trữ | `src/lib/progress.ts`, `src/lib/persist.ts` | §2.6: lượt nói theo câu hỏi (ngày, chữ, góp ý, số gợi ý, đường dẫn file ghi âm, điểm sau này), ghi chú theo câu hỏi, cụm đã chọn, số lần từng phần Học thêm, bài học thuộc với trạng thái từng đoạn, thẻ ôn loại "bài thuộc". Tăng `STORE_VERSION` và thêm bước migrate |
 | API | `shared/api.ts`, `server/` | Thêm điểm ước lượng vào `AnswerFeedback` dạng tuỳ chọn để app cũ vẫn đọc được. Kiểu yêu cầu mới: ghi chú → câu mẫu 3 phần (N-02), câu mẫu theo kiểu, chia nhịp + ý tiếng Việt cho bài học thuộc, gợi ý theo ngữ cảnh. Đổi kiểu cũ theo cách app cũ không đọc được thì làm `/v2` |
-| Nội dung | `src/data/lessons.ts` | Mỗi câu: câu hỏi gợi mở, khung câu, bài mẫu đã chia nhịp và ý tiếng Việt, câu hỏi dùng lại cụm, band cho từng cụm. Sinh bằng `docs/prompt-chatgpt-noi-dung.md`, nhớ luật id trong `src/data/content.ts` |
+| Nội dung | `content/*.json` (kiểm bằng `validateContent` trong `shared/content.ts`; `src/data/*.ts` chỉ nạp) | Mỗi câu: câu hỏi gợi mở, khung câu, bài mẫu đã chia nhịp và ý tiếng Việt, câu hỏi dùng lại cụm, band cho từng cụm. Sinh bằng `docs/prompt-chatgpt-noi-dung.md`, nhớ luật id trong `src/data/content.ts` |
 | Phòng trưng bày màn hình | `src/app/dev/screens.tsx` (mới, chỉ khi phát triển) | §10 |
 
 ## 9. Kế hoạch làm (mỗi mục khoảng một phiên)

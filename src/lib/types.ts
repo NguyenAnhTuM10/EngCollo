@@ -1,6 +1,26 @@
 import type * as Api from '../../shared/api.ts';
 
+import type { Builder } from '../../shared/content.ts';
 import type { Band, Level } from './logic';
+
+// Content types live in shared/content.ts (the JSON files in content/ and the server use them too).
+export type {
+  BankPhrase,
+  Builder,
+  ContentMeta,
+  Lesson,
+  Pattern,
+  PatternFunction,
+  PatternLevel,
+  PatternSlot,
+  PhraseKind,
+  PhraseRole,
+  PhraseUse,
+  TalkLesson,
+  TalkPhrase,
+  TalkTopic,
+  Unit,
+} from '../../shared/content.ts';
 
 export type FixCategory = Api.FixCategory;
 
@@ -30,56 +50,6 @@ export type Collocation = {
   picked?: boolean;
 };
 
-/** What a phrase is in a sentence, so a sentence pattern only offers slots it fits (SPEAKING §2.7). */
-export type PhraseKind = 'noun' | 'verb';
-
-/** A topic phrase in the built-in bank, used for hints and when no AI is connected. */
-export type BankPhrase = Omit<Collocation, 'fromYou' | 'picked'> & {
-  kind: PhraseKind;
-  /** Verb phrases: the whole phrase in its -ing form ("doing well at school"), for slots that take V-ing. */
-  ing?: string;
-  /** Lower-case words or phrases a learner might use for the same idea. */
-  triggers: string[];
-  /** Quiz: `word` is blanked out of `example`; `wrong` are the two distractors. */
-  blank: { word: string; wrong: [string, string]; explain: string };
-};
-
-/** What a pattern's blank takes: a noun phrase, a base verb phrase, a V-ing phrase, or any clause. */
-export type PatternSlot = 'noun' | 'verb' | 'ing' | 'clause';
-export type PatternFunction = 'opinion' | 'habit' | 'cause' | 'result' | 'contrast' | 'concession' | 'experience';
-export type PatternLevel = 'easy' | 'mid' | 'hard';
-
-/** A reusable sentence pattern from the Pattern Bank (`src/data/patterns.ts`), shared by every topic. */
-export type Pattern = {
-  id: string;
-  /** Shown to the learner, e.g. "I'm not used to + N". */
-  formula: string;
-  /** What it says, in Vietnamese. */
-  vi: string;
-  fn: PatternFunction;
-  accepts: PatternSlot[];
-  level: PatternLevel;
-  /** Words a built sentence must contain, in any order, checked like a phrase (inflections allowed). */
-  fixed: string[];
-  /** Short head of the pattern for the "keywords" support level, e.g. "I'm not used to…". */
-  cue: string;
-  example: string;
-};
-
-/** The part an idea plays in an answer; two roles decide how two ideas connect (C-05). */
-export type PhraseRole = 'plus' | 'minus' | 'cause' | 'effect' | 'fact';
-
-/** How one bank phrase is used for one question (`src/data/uses.ts`). */
-export type PhraseUse = {
-  /** The idea in Vietnamese that ties the phrase to this question (C-04). */
-  vi: string;
-  role: PhraseRole;
-  /** Pattern ids offered at C-04, easiest first; the first one is always level "easy". */
-  patterns: string[];
-  /** One sentence on the first pattern, shown only on "Xem gợi ý câu". */
-  hint: string;
-};
-
 /** A sentence the learner built with one phrase on one pattern (C-04), kept per question and phrase. */
 export type BuiltSentence = { patternId: string; sentence: string };
 
@@ -91,33 +61,11 @@ export type JoinedSentence = {
   sentence: string;
 };
 
-/** A phrase for everyday conversation (tab "Giao tiếp"): what a practice run needs, nothing IELTS-specific. */
-export type TalkPhrase = Pick<BankPhrase, 'phrase' | 'meaning' | 'example' | 'variations' | 'blank'>;
-
-/** Three phrases practised together, then used to answer a friend's line in a short scene. */
-export type TalkLesson = {
-  id: string;
-  title: string;
-  /** Phrases of the topic (by `phrase`), in the order they are met. */
-  phrases: string[];
-  /** The closing exercise: someone says `line` in situation `vi`; the learner answers with a phrase. */
-  scene: { vi: string; line: string };
-};
-
-export type TalkTopic = { id: string; title: string; icon: string; place: string; phrases: TalkPhrase[]; lessons: TalkLesson[] };
-
 export type Quiz = {
   sentence: string; // contains "____" where the answer goes
   options: string[];
   answerIndex: number;
   explain: string;
-};
-
-export type Builder = {
-  a: string;
-  b: string;
-  connector: string;
-  hint: string;
 };
 
 /**
@@ -164,35 +112,6 @@ export type TurnResponse<K extends TurnRequest['kind']> = K extends 'answer'
   : K extends 'recall'
     ? RecallFeedback
     : Correction;
-
-export type Lesson = {
-  id: string;
-  part: 1 | 2 | 3;
-  /** Part 2 only: the "You should say" points of the cue card. */
-  bullets?: string[];
-  question: string;
-  questionVi: string;
-  /** Idea prompts in Vietnamese. */
-  hints: string[];
-  /** Live hints while recording (SPEAKING.md §3). */
-  guide: {
-    /** 3–4 open questions in Vietnamese that spark an idea (tray level 1, "Ý"). Each ends with "?". */
-    ideas: string[];
-    /** Frame for the reason (Part 1/3) or the feeling (Part 2), with "___" blanks. */
-    reason: string;
-    /** Frame that starts an example or a concrete detail, ending with "…". */
-    example: string;
-  };
-  starter: string;
-  /** Bank phrases (by `phrase`) that suit this question best. */
-  focus: string[];
-  /** Model answers: `simple` around band 5.5, `strong` around band 7.0. */
-  sample: { simple: string; strong: string };
-  /** Sentence-building exercise used when no AI is connected. */
-  builder: Builder & { combined: string };
-};
-
-export type Unit = { id: string; title: string; emoji: string; phrases: BankPhrase[]; lessons: Lesson[] };
 
 /** How the learner practised a lesson: free answer, or answer built around chosen phrases. */
 export type LessonMode = 'free' | 'chunks';
