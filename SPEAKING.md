@@ -268,7 +268,7 @@ Luật:
 ## 9. Kế hoạch làm (mỗi mục khoảng một phiên)
 
 **Trạng thái ngày 29/11/2026** (cập nhật mỗi khi gộp một PR; PR luôn ghi mã task, vd. `feat(P4): …`):
-- **Xong:** G1–G4 (PR #2–#6), P1a–P3 (PR #8), P4 (PR #11), P5a (PR #14), tách nội dung ra `content/*.json` (PR #10); ngoài §9: T1 4 giao diện + T2 nút gradient (PR #9).
+- **Xong:** G1–G4 (PR #2–#6), P1a–P3 (PR #8), P4 (PR #11), P5a (PR #14), P5b (PR #15), tách nội dung ra `content/*.json` (PR #10); ngoài §9: T1 4 giao diện + T2 nút gradient (PR #9).
 - **Xong một phần:** K1, K2 (phần không cần N4 đã làm cùng G1–G3).
 - **Tiếp theo:** P6.
 - **Chưa làm:** N1–N4, K3, S1–S4, W1–W3, AI1–AI3.
@@ -296,7 +296,7 @@ Rút gọn luồng (G1) lên đầu vì làm được ngay trên code hiện có
 - P4 *(xong 29/11/2026, PR #11, code bởi Codex gpt-6.2-astra)*. R-03 Mức hỗ trợ và khay gợi ý dùng câu đã ráp, tự tick.
 - P5. K-01 của đường Chọn cụm (N/3 cụm, khung, ý nối, mức hỗ trợ, thẻ Tiếp theo, "Nói lại, ít gợi ý hơn"); C-03 thành Luyện sâu; lưu mức của cụm; ghi nhận cụm đã học (K-01, ✓ ở C-01, "Học cụm khác" ở Q-02, "N/8 cụm" trên sheet chặng). Chia hai phần:
   - P5a *(xong 29/11/2026, PR #14, code bởi Codex gpt-6.2-sol)*. Lưu mức cụm và cụm đã học; K-01 đường Chọn cụm (khối "Bạn đã dùng", dòng đã học xong N cụm, thẻ Tiếp theo, "Nói lại, ít gợi ý hơn"); C-03 Luyện sâu.
-  - P5b *(xong 29/11/2026, code bởi Codex gpt-6.2-sol)*. ✓ "Đã học" và "Đã học N/8 cụm" ở C-01, "Học cụm khác" ở Q-02, "N/8 cụm" trên sheet chặng.
+  - P5b *(xong 29/11/2026, PR #15, code bởi Codex gpt-6.2-sol)*. ✓ "Đã học" và "Đã học N/8 cụm" ở C-01, "Học cụm khác" ở Q-02, "N/8 cụm" trên sheet chặng.
 - P6. Học thêm mới: C-06 Mở rộng câu, C-07 Đổi khung, N-03 Bài mẫu từ cụm đã chọn; Ráp câu mở từ Học thêm ở đường Tự nói.
 
 **Giai đoạn 2: kết quả và Học thêm**
