@@ -29,6 +29,7 @@ export function SpokenBody({
   onExpand,
   onReframe,
   onPhraseSample,
+  onFreeBuild,
 }: {
   lessonId: string;
   /** All turns of this question, oldest first. */
@@ -44,9 +45,10 @@ export function SpokenBody({
   onExpand?: () => void;
   onReframe?: () => void;
   onPhraseSample?: () => void;
+  onFreeBuild?: () => void;
 }) {
   const theme = useTheme();
-  const { latest, count, retries, drills, expansions, reframes, phraseSamples, saved } = summary;
+  const { latest, count, retries, drills, expansions, reframes, phraseSamples, freeBuilds, saved } = summary;
   const [historyOpen, setHistoryOpen] = useState(false);
   const [phrase, setPhrase] = useState<Collocation | null>(null);
   const history = [...turns].reverse();
@@ -92,6 +94,14 @@ export function SpokenBody({
             onPress={onRetry}
           />
           <ExtraRow icon="puzzle" title={latest?.mode === 'chunks' ? 'Luyện sâu cụm' : 'Luyện kỹ cụm'} line={drills > 0 ? `Đã luyện ${drills} lần` : 'Chưa luyện'} onPress={onPractice} />
+          {onFreeBuild ? (
+            <ExtraRow
+              icon="puzzle-outline"
+              title="Ráp câu với cụm từ bản sửa"
+              line={freeBuilds > 0 ? `Đã ráp ${freeBuilds} lần` : 'Ráp câu theo khung'}
+              onPress={onFreeBuild}
+            />
+          ) : null}
           {onExpand ? (
             <ExtraRow icon="arrow-expand-horizontal" title="Mở rộng câu" line={expansions > 0 ? `Đã mở rộng ${expansions} lần` : 'Thêm lý do rồi thêm ý đối lập'} onPress={onExpand} />
           ) : null}

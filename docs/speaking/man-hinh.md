@@ -100,6 +100,7 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
   - [ ] Ở 375×812 và 360×640 mỗi bài không cần cuộn trang, nút Kiểm tra trong 1/3 dưới.
 
 ### C-04 · Ráp câu *(P2)*
+- **Từ P6:** đường Tự nói cũng mở C-04 trong Học thêm ở K-01 và Q-02 khi bản tự nhiên có cụm phù hợp. Nút **Xong** về nơi mở, Q-02 đếm lượt ráp.
 - **Việc chính:** mỗi cụm ráp được một câu của mình theo một khung.
 - **Bắt buộc có**, mỗi cụm một màn: cụm (nút nghe, nghĩa); 2–3 chip khung có nhãn mức **Dễ / Vừa / Khó**, một chip có tag "gợi ý cho bạn" theo mức của cụm; công thức khung khi đã chọn, vd. *I'm not used to + N*; ý tiếng Việt gợi ý (vd. "Tôi chưa quen nhịp sống hối hả"); ô ráp câu (thẻ từ ở mức cụm 1–2, ô gõ ở mức 3+); nút **Kiểm tra**. Đúng: câu hiện với cụm tô bạc hà, sang cụm sau. Chưa đạt: chỉ ra phần thiếu ("Thiếu cụm *a fast pace of life*" hoặc "Khung cần *I'm not used to* ở đầu câu"), sửa lại hoặc **Xem gợi ý câu** (hiện câu ví dụ của khung với cụm này, không tính lỗi).
 - **Luật:** chỉ hiện khung có loại chỗ trống khớp loại cụm (E8). Người học chọn khung nào cũng được. Cụm đã ở mức 4–5 được bỏ qua. Có AI: sửa câu đầy đủ (tối đa 2 lỗi); không AI: nhãn "Kiểm tra cơ bản: đúng cụm và đúng khung".

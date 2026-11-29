@@ -49,6 +49,7 @@ export type Progress = {
     };
     reframe?: { count: number; draft?: ReframeDraft; last?: BuiltSentence };
     phraseSample?: { count: number; lastRunId: string };
+    freeBuild?: { count: number; lastRunId: string };
   }>;
   /** Phrases chosen in chunks mode before speaking, by lesson id. */
   picked: Record<string, string[]>;
@@ -306,6 +307,22 @@ export function finishPhraseSample(
   };
 }
 
+/** Finishing C-04 from freestyle records only the extra and its active day. */
+export function finishFreeBuild(
+  p: Change<'extras' | 'activeDays'>,
+  lessonId: string,
+  runId: string,
+  today: string,
+): Change<'extras' | 'activeDays'> {
+  const counts = p.extras[lessonId] ?? { retry: 0, drill: 0 };
+  if (counts.freeBuild?.lastRunId === runId) return p;
+  const freeBuild = { count: (counts.freeBuild?.count ?? 0) + 1, lastRunId: runId };
+  return {
+    extras: { ...p.extras, [lessonId]: { ...counts, freeBuild } },
+    activeDays: withDay(p.activeDays, today),
+  };
+}
+
 export function pickPhrases(p: Change<'picked'>, lessonId: string, phrases: string[]): Change<'picked'> {
   return { picked: { ...p.picked, [lessonId]: phrases } };
 }
@@ -338,6 +355,7 @@ export type QuestionSummary = {
   expansions: number;
   reframes: number;
   phraseSamples: number;
+  freeBuilds: number;
   saved: Collocation[];
   ideas: string;
 };
@@ -357,6 +375,7 @@ export function questionSummary(
     expansions: counts?.expansion?.count ?? 0,
     reframes: counts?.reframe?.count ?? 0,
     phraseSamples: counts?.phraseSample?.count ?? 0,
+    freeBuilds: counts?.freeBuild?.count ?? 0,
     saved: p.notes[lessonId]?.collocations ?? [],
     ideas: p.ideas[lessonId] ?? '',
   };

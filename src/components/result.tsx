@@ -49,6 +49,7 @@ export type ResultProps = {
   onExpand?: () => void;
   onReframe?: () => void;
   onPhraseSample?: () => void;
+  onFreeBuild?: () => void;
   reportKind: TurnRequest['kind'];
   /** After "Nói lại": what got better since the turn before; null on the first turn. */
   compare: { gainedPhrases: string[]; gainedParts: string[]; wordDelta: number } | null;
@@ -114,6 +115,7 @@ export function ResultBody(props: ResultProps) {
           {expandButton}
         </Row>
       ) : sampleButton}
+      {props.onFreeBuild ? <ExtraButton icon="puzzle-outline" label="Ráp câu" onPress={props.onFreeBuild} /> : null}
     </>
   );
 
@@ -222,7 +224,7 @@ export function ResultBody(props: ResultProps) {
       {chunks?.summary.next ? <ChunksNext next={chunks.summary.next} onNext={chunks.onNext} /> : null}
       <View style={styles.tight}>
         <T kind={chunks ? 'bodyBold' : 'caption'} color="textSecondary">Học thêm</T>
-        {chunks ? extraButtons : <Row>{extraButtons}</Row>}
+        {chunks ? extraButtons : <Row style={props.onFreeBuild ? styles.wrap : undefined}>{extraButtons}</Row>}
         {!chunks && props.canPractice && props.stuck.length > 0 ? (
           <T kind="small" color="textSecondary">
             Luyện kỹ cụm · cụm vừa bí: {props.stuck.slice(0, 2).join(', ')}

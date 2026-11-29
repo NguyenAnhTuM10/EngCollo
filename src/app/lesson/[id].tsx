@@ -35,7 +35,7 @@ import { feel } from '@/lib/motion';
 import { chunkTurnSummary, type ChunkTurnSummary } from '@/lib/chunks-result';
 import { buildDeepDrill, buildUnderstand, CONNECTOR_CHOICES, drillItems, toDrillItem } from '@/lib/drill';
 import { expansionFor, restoreExpansion, startExpansion } from '@/lib/expand-sentence';
-import { compareTurns, suggestExtras } from '@/lib/extras';
+import { compareTurns, freeBuildPhrases, suggestExtras } from '@/lib/extras';
 import { hintedPhrasesUsed } from '@/lib/hints';
 import { newUserId } from '@/lib/id';
 import { dayKey, nextStepBand, XP_LESSON_BONUS, XP_PER_STEP } from '@/lib/logic';
@@ -57,7 +57,7 @@ const CHUNK_STEPS = ['mode', 'pick', 'understand', 'build', 'connect', 'ideas', 
 // "Học thêm": opened from the result only, always back to the result.
 const EXTRA_STEPS = [
   'practice', 'builder', 'builderFeedback', 'retry', 'expand', 'expandDone', 'reframe', 'reframeDone',
-  'phraseSample', 'phraseSampleDone',
+  'phraseSample', 'phraseSampleDone', 'freeBuild',
 ] as const;
 // Q-02: a question that was already spoken. Outside the paths: ✕ only, no dots.
 type Step = (typeof FREE_STEPS)[number] | (typeof CHUNK_STEPS)[number] | (typeof EXTRA_STEPS)[number] | 'spoken';
@@ -144,6 +144,9 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
   const phraseSample = phraseSampleFor(summary.latest, unit.phrases, joined);
   const finishPhraseSample = useStore((s) => s.finishPhraseSample);
   const [openedPhraseSample, setOpenedPhraseSample] = useState<{ model: PhraseSample; runId: string } | null>(null);
+  const freeBuild = freeBuildPhrases({ turn: summary.latest, bank: unit.phrases, uses, levels: phraseLevels, part: lesson.part, level });
+  const finishFreeBuild = useStore((s) => s.finishFreeBuild);
+  const [openedFreeBuild, setOpenedFreeBuild] = useState<{ phrases: BankPhrase[]; runId: string } | null>(null);
   const queue = buildQueue(chosen, uses, phraseLevels);
   const builtThisTurn = useRef(new Set<string>());
   const requestId = useRef(0);
@@ -234,6 +237,13 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
     go('phraseSample', 0);
   };
 
+  const openFreeBuild = (from: 'result' | 'spoken') => {
+    if (freeBuild.length === 0) return;
+    setOpenedFreeBuild({ phrases: freeBuild, runId: newUserId() });
+    setOrigin(from);
+    go('freeBuild', 0);
+  };
+
   /** One step back: Học thêm → result; otherwise the previous step of the path, never inside the drill. */
   const goBack = () => {
     requestId.current += 1;
@@ -245,6 +255,10 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
       void Speech.stop();
       if (step === 'phraseSampleDone' && openedPhraseSample) finishPhraseSample(lesson.id, openedPhraseSample.runId);
       setOpenedPhraseSample(null);
+    }
+    if (step === 'freeBuild') {
+      void Speech.stop();
+      setOpenedFreeBuild(null);
     }
     if (isExtra(step)) return setStep(origin === 'spoken' ? 'spoken' : 'result');
     const prev = dotSteps[dotSteps.indexOf(step) - 1];
@@ -348,6 +362,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
   /** The turn is saved the moment the result appears, before anything is tapped (SPEAKING.md §2.1). */
   const saveTurn = (n: number, transcript: string, correction: Correction, chosenNow: Collocation[], goal?: string, hints?: HintLog) => {
     const hintsUsed = hints?.hintsUsed ?? 0;
+    const hintPhrases = hints ? hintedPhrasesUsed(hints.phrases, transcript) : [];
     const saved = useStore.getState();
     const builtForLesson = saved.built[lesson.id] ?? {};
     const turn: Turn = {
@@ -361,6 +376,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
       target: correction.target,
       fixes: correction.fixes,
       hintsUsed,
+      ...(mode === 'free' && hintPhrases.length > 0 ? { hintPhrases } : {}),
       ...(goal ? { goal } : {}),
       ...(mode === 'chunks' && hints?.support ? { support: hints.support } : {}),
       ...(mode === 'chunks' ? {
@@ -392,7 +408,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
       xp: n === 1 ? XP_LESSON_BONUS : XP_PER_STEP,
       compare,
       hintsUsed,
-      hintPhrases: hints ? hintedPhrasesUsed(hints.phrases, transcript) : [],
+      hintPhrases,
       chunks,
     });
     feel('success');
@@ -477,6 +493,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
 
   const extraProgress: Partial<Record<Step, number>> = { builder: 0.8, builderFeedback: 0.9, retry: 0.3 };
   const navFor = (s: Step, fraction = 0): LessonNav => {
+    if (s === 'freeBuild') return { buttons: 'back', dots: null };
     if (isExtra(s)) return { buttons: 'back', progress: extraProgress[s] ?? fraction * 0.7 };
     if (s === 'mode' || s === 'spoken') return { buttons: 'exit', dots: null };
     if (s === 'result') return { buttons: 'exit', dots: { total: dotSteps.length, at: dotSteps.length - 1 } };
@@ -578,6 +595,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
             onExpand={expansion ? () => openExpansion('spoken') : undefined}
             onReframe={reframe ? () => openReframe('spoken') : undefined}
             onPhraseSample={phraseSample ? () => openPhraseSample('spoken') : undefined}
+            onFreeBuild={freeBuild.length > 0 ? () => openFreeBuild('spoken') : undefined}
             onPractice={() => {
               if (latest?.mode === 'chunks') {
                 showLatest(latest);
@@ -779,6 +797,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
           onExpand={expansion ? () => openExpansion('result') : undefined}
           onReframe={reframe ? () => openReframe('result') : undefined}
           onPhraseSample={phraseSample ? () => openPhraseSample('result') : undefined}
+          onFreeBuild={freeBuild.length > 0 ? () => openFreeBuild('result') : undefined}
           reportKind={last.attempt > 1 ? 'recall' : 'answer'}
           compare={last.compare}
         />,
@@ -825,6 +844,24 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
           done={step === 'phraseSampleDone'}
           onBack={back}
           onCompleted={() => go('phraseSampleDone', 0)}
+        />
+      ) : null;
+
+    case 'freeBuild':
+      return openedFreeBuild ? (
+        <SentenceBuild
+          phrases={openedFreeBuild.phrases}
+          uses={uses}
+          levels={phraseLevels}
+          saved={built ?? {}}
+          pool={unitPhrases}
+          doneLabel="Xong"
+          frame={frame}
+          onSave={(phrase, sentence) => saveBuilt(lesson.id, phrase, sentence)}
+          onDone={() => {
+            finishFreeBuild(lesson.id, openedFreeBuild.runId);
+            goBack();
+          }}
         />
       ) : null;
 

@@ -40,6 +40,7 @@ type Actions = {
   saveReframe: (lessonId: string, draft: ReframeDraft) => void;
   finishReframe: (lessonId: string, draft: ReframeDraft, exercise: ReframeExercise) => void;
   finishPhraseSample: (lessonId: string, runId: string) => void;
+  finishFreeBuild: (lessonId: string, runId: string) => void;
   pickPhrases: (lessonId: string, phrases: string[]) => void;
   /** Idea notes before speaking (N-01), saved as typed. */
   saveIdeas: (lessonId: string, text: string) => void;
@@ -100,6 +101,7 @@ export const useStore = create<State & Actions>()(
       saveReframe: (lessonId, draft) => set((s) => progress.saveReframe(s, lessonId, draft)),
       finishReframe: (lessonId, draft, exercise) => set((s) => progress.finishReframe(s, lessonId, draft, exercise, dayKey())),
       finishPhraseSample: (lessonId, runId) => set((s) => progress.finishPhraseSample(s, lessonId, runId, dayKey())),
+      finishFreeBuild: (lessonId, runId) => set((s) => progress.finishFreeBuild(s, lessonId, runId, dayKey())),
       pickPhrases: (lessonId, phrases) => set((s) => progress.pickPhrases(s, lessonId, phrases)),
       saveIdeas: (lessonId, text) => set((s) => progress.saveIdeas(s, lessonId, text)),
       setTheme: (theme) => set({ theme }),

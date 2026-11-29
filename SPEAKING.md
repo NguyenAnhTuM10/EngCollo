@@ -267,10 +267,10 @@ Luật:
 
 ## 9. Kế hoạch làm (mỗi mục khoảng một phiên)
 
-**Trạng thái ngày 29/11/2026** (cập nhật mỗi khi gộp một PR; PR luôn ghi mã task, vd. `feat(P4): …`):
+**Trạng thái ngày 30/11/2026** (cập nhật mỗi khi gộp một PR; PR luôn ghi mã task, vd. `feat(P4): …`):
 - **Xong:** G1–G4 (PR #2–#6), P1a–P3 (PR #8), P4 (PR #11), P5a (PR #14), P5b (PR #15), tách nội dung ra `content/*.json` (PR #10); ngoài §9: T1 4 giao diện + T2 nút gradient (PR #9).
 - **Xong một phần:** K1, K2 (phần không cần N4 đã làm cùng G1–G3).
-- **Tiếp theo:** P6.
+- **Chờ PR:** P6 (đủ bốn phần).
 - **Chưa làm:** N1–N4, K3, S1–S4, W1–W3, AI1–AI3.
 - **Chưa kiểm trên máy thật** (chờ N1): ghi âm và nhận dạng giọng (cả đổi mức hỗ trợ khi đang ghi), haptics, âm thanh nút nghe, Back Android, vuốt iOS, dải sáng nút chính khi giảm chuyển động.
 
@@ -297,10 +297,11 @@ Rút gọn luồng (G1) lên đầu vì làm được ngay trên code hiện có
 - P5. K-01 của đường Chọn cụm (N/3 cụm, khung, ý nối, mức hỗ trợ, thẻ Tiếp theo, "Nói lại, ít gợi ý hơn"); C-03 thành Luyện sâu; lưu mức của cụm; ghi nhận cụm đã học (K-01, ✓ ở C-01, "Học cụm khác" ở Q-02, "N/8 cụm" trên sheet chặng). Chia hai phần:
   - P5a *(xong 29/11/2026, PR #14, code bởi Codex gpt-6.2-sol)*. Lưu mức cụm và cụm đã học; K-01 đường Chọn cụm (khối "Bạn đã dùng", dòng đã học xong N cụm, thẻ Tiếp theo, "Nói lại, ít gợi ý hơn"); C-03 Luyện sâu.
   - P5b *(xong 29/11/2026, PR #15, code bởi Codex gpt-6.2-sol)*. ✓ "Đã học" và "Đã học N/8 cụm" ở C-01, "Học cụm khác" ở Q-02, "N/8 cụm" trên sheet chặng.
-- P6 *(đang làm)*. Học thêm mới: C-06 Mở rộng câu, C-07 Đổi khung, N-03 Bài mẫu từ cụm đã chọn; Ráp câu mở từ Học thêm ở đường Tự nói.
+- P6 *(xong 30/11/2026, chờ PR)*. Học thêm mới: C-06 Mở rộng câu, C-07 Đổi khung, N-03 Bài mẫu từ cụm đã chọn; Ráp câu mở từ Học thêm ở đường Tự nói.
   - C-06 *(triển khai 30/11/2026 trên `feat/p6-hoc-them`, chờ kiểm giao diện và PR)*. Mở từ K-01 và Q-02 của đường Chọn cụm khi có câu đã ráp. Lưu bản nháp theo câu hỏi và đếm số lượt hoàn thành ở Q-02.
   - C-07 *(triển khai 30/11/2026 trên `feat/p6-hoc-them`, chờ kiểm giao diện và PR)*. Mở từ K-01 và Q-02 khi lượt Chọn cụm gần nhất lưu câu ráp đạt ở khung Dễ và còn khung tương thích cùng chức năng. Lưu khung và câu đang viết theo câu hỏi, đếm lượt khi rời màn ghi nhận.
   - N-03 *(triển khai 30/11/2026 trên `feat/p6-hoc-them`, chờ kiểm giao diện và PR)*. Ghép bài offline từ lượt Chọn cụm có câu đã ráp, nghe từng câu hoặc cả bài, điền cụm và đếm lượt ở Q-02. Nút Shadowing bài này chờ S2, Thử nói khi ẩn mẫu chờ S3.
+  - Ráp câu ở đường Tự nói *(triển khai 30/11/2026 trên `feat/p6-hoc-them`, chờ kiểm giao diện và PR)*. Mở lại C-04 từ K-01 hoặc Q-02 với cụm tương thích trong bản tự nhiên của lượt gần nhất. Lưu câu và đếm lượt ráp ở Q-02.
 
 **Giai đoạn 2: kết quả và Học thêm**
 - K1. Màn kết quả đầy đủ: nghe lại có vị trí đang nghe, transcript, bản tự nhiên + góp ý chính, bản nâng cấp gập, chạm cụm → nghĩa, ví dụ, lưu sổ tay. **Xong một phần:** transcript, bản tự nhiên + góp ý chính, chạm cụm để lưu; chưa có nghe lại (chờ N4).

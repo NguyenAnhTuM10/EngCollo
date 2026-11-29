@@ -153,6 +153,8 @@ export type Turn = {
   fixes: Fix[];
   /** Always 0 until live hints exist (plan item G3). */
   hintsUsed: number;
+  /** Phrases first said after opening the phrase hint, kept for freestyle Học thêm. */
+  hintPhrases?: string[];
   /** The goal shown for a "Nói lại" turn. */
   goal?: string;
 };
