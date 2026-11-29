@@ -139,7 +139,7 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
 ### C-03 · Luyện kỹ cụm (Học thêm)
 - Tám dạng luyện cụm hiện có (`DrillRun`), gồm ghép câu. Mở từ K-01, Q-02 hoặc tab Ôn tập. Cụm vừa bí đứng đầu (E7).
 - **Từ P5, ở đường Chọn cụm là "Luyện sâu cụm":** chỉ `match`, `gap`, `order`, `write` và ghép câu (4 dạng đầu đã làm ở C-02); đứng đầu hàng Học thêm.
-- **Nghiệm thu:** [x] mở từ K-01 thì xong quay về K-01; [x] tiến trình lưu khi xong một lượt; [ ] câu sai quay lại một lần ở cuối như hiện tại; [ ] mở từ K-01 của đường Chọn cụm thì không có `intro`, `meaning`, `listen`, `chunk`.
+- **Nghiệm thu:** [x] mở từ K-01 thì xong quay về K-01; [x] tiến trình lưu khi xong một lượt; [x] câu sai quay lại một lần ở cuối như hiện tại; [x] mở từ K-01 của đường Chọn cụm thì không có `intro`, `meaning`, `listen`, `chunk`.
 
 ### C-06 · Mở rộng câu (Học thêm) *(P6)*
 - Từ một câu đã ráp ở C-04: câu đơn → **thêm lý do** (người học tự viết vế *because…*) → **thêm đối lập** (*Although…, …*). Mỗi bậc người học tự nối trước; "Xem gợi ý" mới hiện câu mẫu của bậc đó.
@@ -219,10 +219,10 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
   - [ ] Cả hai bản giữ ý của người học (kiểm bằng bộ câu trả lời mẫu khi đánh giá AI).
 - **K-01 ở đường Chọn cụm** *(P5)*: thêm khối "Bạn đã dùng" ngay dưới dải đã lưu: "N/3 cụm", khung đã dùng, "1 ý nối: although" (hoặc "Chưa có ý nối"), "Mức hỗ trợ: Chỉ từ khoá". Thẻ **Tiếp theo** (một việc, có lý do: vd. "Lần sau thử mức Tự nói · cụm còn thiếu: heavy traffic"; nút Học tiếp mở đúng việc đó). Nút phụ đổi thành **Nói lại, ít gợi ý hơn** (K-03 với mức hỗ trợ thấp hơn một bậc). Hàng Học thêm: Luyện sâu cụm đứng đầu, rồi Mở rộng câu, Bài mẫu từ cụm đã chọn.
   - Ghi nhận cụm đã học (E11): dòng "Bạn đã học xong 3 cụm: …" và "Chủ đề: 3/8 cụm"; thẻ Tiếp theo đề xuất "Học cụm khác" khi chủ đề còn cụm chưa học.
-  - [ ] Với E10, khối "Bạn đã dùng" ghi đúng số cụm, khung, ý nối và mức.
+  - [x] Với E10, khối "Bạn đã dùng" ghi đúng số cụm, khung, ý nối và mức.
   - [ ] Với E11, dòng ghi nhận đúng số cụm; thoát app rồi mở lại thì ✓ vẫn còn ở C-01.
-  - [ ] Vẫn thấy dải đã lưu, khối "Bạn đã dùng", góp ý chính và nút Xong mà không cuộn ở 375×812.
-  - [ ] Nút nổi nhất vẫn là Xong; không có chữ nào chê vì dùng nhiều gợi ý.
+  - [x] Vẫn thấy dải đã lưu, khối "Bạn đã dùng", góp ý chính và nút Xong mà không cuộn ở 375×812.
+  - [x] Nút nổi nhất vẫn là Xong; không có chữ nào chê vì dùng nhiều gợi ý.
 
 ### K-02 · Thẻ cụm
 - **Việc chính:** hiểu một cụm và lưu lại, ngay trên K-01.

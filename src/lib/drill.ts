@@ -204,6 +204,13 @@ export function buildDrill(input: DrillItem[], pool: DrillItem[] = []): Exercise
   return run;
 }
 
+/** C-03 "Luyện sâu": keep the exercises that were left out of C-02. */
+export function buildDeepDrill(input: DrillItem[], pool: DrillItem[] = []): Exercise[] {
+  return buildDrill(input, pool).filter(({ kind }) =>
+    kind === 'match' || kind === 'gap' || kind === 'order' || kind === 'write',
+  );
+}
+
 /**
  * C-02 "Hiểu cụm" on the chunks path (SPEAKING.md §2.7): the four receptive exercises for each
  * chosen phrase, in order: meet it, pick it from its meaning, hear it, pick it for its sentence.

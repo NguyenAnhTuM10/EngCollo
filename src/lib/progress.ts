@@ -7,7 +7,9 @@
  */
 import { nextBox, nextDue, suggestTarget, XP_LESSON_BONUS, XP_PER_STEP, type Band, type Level } from './logic.ts';
 import { DEFAULT_THEME, type ThemeId } from '../constants/palettes.ts';
-import type { BuiltSentence, Collocation, JoinedSentence, Note, ReviewCard, Turn } from './types';
+import { usesPhrase } from './offline.ts';
+import { addLearned, nextPhraseLevel } from './sentence.ts';
+import type { BuiltSentence, Collocation, JoinedSentence, Note, ReviewCard, Turn } from './types.ts';
 
 /** Most speaking turns kept per lesson. */
 export const MAX_TURNS = 20;
@@ -15,7 +17,7 @@ export const MAX_TURNS = 20;
 export const CONSENT_VERSION = 1;
 export type AiConsent = { status: 'granted' | 'declined'; at: string; version: number };
 
-/** Everything saved for one learner. Changing its shape needs a migration step (`persist.ts`). */
+/** Everything saved for one learner. See `persist.ts` for defaults and migrations. */
 export type Progress = {
   /** Anonymous id of this install (`lib/id.ts`). Later attached to an account so progress follows. */
   userId: string;
@@ -46,6 +48,10 @@ export type Progress = {
   built: Record<string, Record<string, BuiltSentence>>;
   /** The sentence joined from two built ones at C-05, by lesson id. */
   joined: Record<string, JoinedSentence>;
+  /** Level 1–5 by bank phrase, shared across questions. Missing means level 1. */
+  phraseLevels: Record<string, number>;
+  /** Bank phrases learned by building a sentence and completing a chunks turn. */
+  learned: string[];
   /**
    * Explicit permission to send the learner's answers to the AI service (Apple guideline 5.1.2(i)).
    * null = not asked yet. Without "granted", lessons run offline and nothing leaves the phone.
@@ -74,6 +80,8 @@ export function newProgress(userId: string, contentVersion = 1): Progress {
     theme: DEFAULT_THEME,
     built: {},
     joined: {},
+    phraseLevels: {},
+    learned: [],
     aiConsent: null,
   };
 }
@@ -162,6 +170,29 @@ export function recordTurn(p: TurnChange, lesson: TurnLesson, turn: Turn, chosen
     cards: addCards(p.cards, [...phraseCards(lessonId, chosen, today), ...fixCards(lessonId, turn.fixes, today)]),
     xp: p.xp + (retry ? XP_PER_STEP : XP_LESSON_BONUS),
     extras: retry ? { ...p.extras, [lessonId]: { ...counts, retry: counts.retry + 1 } } : p.extras,
+  };
+}
+
+type ChunkChange = Change<'phraseLevels' | 'learned'>;
+
+/** Applied alongside recordTurn when a chunks turn reaches K-01. */
+export function recordChunkTurn(
+  p: ChunkChange & Change<'built'>,
+  lessonId: string,
+  chosen: readonly string[],
+  transcript: string,
+): ChunkChange {
+  const built = p.built[lessonId] ?? {};
+  const phraseLevels = { ...p.phraseLevels };
+  for (const phrase of new Set(chosen)) {
+    phraseLevels[phrase] = nextPhraseLevel(phraseLevels[phrase] ?? 1, {
+      built: Boolean(built[phrase]),
+      said: usesPhrase(transcript, phrase),
+    });
+  }
+  return {
+    phraseLevels,
+    learned: addLearned(p.learned, { reachedResult: true, built: chosen.filter((phrase) => built[phrase]) }),
   };
 }
 
@@ -322,15 +353,20 @@ export function renameLessons<P extends Pick<Progress, 'completed' | 'talkDone' 
 /**
  * Moves saved progress to renamed bank phrases (`phraseRenamesSince` in `data/content.ts`), so a
  * spelling fix of a phrase loses nothing: review cards (id and back), notebook collocations, sentences
- * built at C-04, the joined sentence (C-05) and picked phrases. A card that already exists under the
- * new id is not duplicated. The lesson ids themselves do not change (`renameLessons` does that).
+ * built at C-04, the joined sentence (C-05), picked phrases, levels and learned phrases. A card that
+ * already exists under the new id is not duplicated. Lesson ids are handled by `renameLessons`.
  */
-export function renamePhrases<P extends Pick<Progress, 'notes' | 'cards' | 'built' | 'joined' | 'picked'>>(
+export function renamePhrases<P extends Pick<Progress, 'notes' | 'cards' | 'built' | 'joined' | 'picked' | 'phraseLevels' | 'learned'>>(
   p: P,
   renames: Record<string, string>,
 ): P {
   if (Object.keys(renames).length === 0) return p;
   const to = (phrase: string) => renames[phrase] ?? phrase;
+  const phraseLevels: Progress['phraseLevels'] = {};
+  for (const [phrase, level] of Object.entries(p.phraseLevels)) {
+    const name = to(phrase);
+    phraseLevels[name] = Math.max(phraseLevels[name] ?? 1, level);
+  }
   const notes = Object.fromEntries(
     Object.entries(p.notes).map(([id, note]) => [
       id,
@@ -351,6 +387,8 @@ export function renamePhrases<P extends Pick<Progress, 'notes' | 'cards' | 'buil
     ...p,
     notes,
     cards,
+    phraseLevels,
+    learned: [...new Set(p.learned.map(to))],
     picked: Object.fromEntries(Object.entries(p.picked).map(([id, list]) => [id, [...new Set(list.map(to))]])),
     built: Object.fromEntries(Object.entries(p.built).map(([id, byPhrase]) => [id, Object.fromEntries(Object.entries(byPhrase).map(([phrase, s]) => [to(phrase), s]))])),
     joined: Object.fromEntries(Object.entries(p.joined).map(([id, j]) => [id, { ...j, phrases: [to(j.phrases[0]), to(j.phrases[1])] as [string, string] }])),
