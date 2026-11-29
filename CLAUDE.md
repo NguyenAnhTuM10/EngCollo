@@ -91,7 +91,7 @@ Vietnamese learners at listening/reading A2–B1 practise IELTS Speaking toward 
 
 ```bash
 npx expo start          # Expo Go on iPhone (same Wi-Fi), press w for web
-npm test                # 218 tests
+npm test                # 261 tests
 npm run typecheck
 npm run lint
 npm --prefix server run check   # backend typecheck + tests
@@ -104,13 +104,13 @@ Before saying a change is done: typecheck, lint and tests pass; for UI, check it
 
 Done and verified on web (all merged into `main`): learning features above; journey maps (IELTS mountain, conversation river) and the Giao tiếp tab with 12 lessons; light-only UI; collocation drill; rename to EngCollo; store config (`app.json`, `eas.json`); AI consent screen, privacy screen, in-app AI report; layered TypeScript backend with 14 tests; docs (architecture, store checklist, legal drafts). Speaking plan stage 1 (SPEAKING.md §9 G1–G4, 28/11/2026): short lesson done on K-01, Q-01 two ways in, N-01 notes, Q-02 spoken-question page, R-01 recording with the 3-level hint tray, C-01/C-02 quick recall; saved data at `STORE_VERSION` 3 (turns, extras, picked, ideas). Re-checked end to end on web at 375×812 and 360×640 on 28/11 (all three paths, Q-02, Học thêm, Back, v1 → v3 migration, dark-mode phone stays light).
 
-Done on 29/11/2026 (branch `claude/collocation-learning-flow-ux-44ad7f`, PR to `main`, verified on web at 375×812 and 360×640): the thorough chunks path SPEAKING.md §2.7 stages P1a–P3: Pattern Bank (`content/patterns.json`, 25 patterns), phrase kind + -ing for the 44 bank phrases, phrase × question content for all 24 questions (`content/uses.json`, 176 entries, a test walks every 1–3 phrase combination), `src/lib/sentence.ts`, C-02 Hiểu cụm, C-04 Ráp câu (`build.tsx`), C-05 Nối ý (`connect.tsx`); saved `built` and `joined` (new fields, no `STORE_VERSION` bump). On a separate branch `claude/silly-maxwell-074765` (own PR): T1 four learner-chosen themes (`STORE_VERSION` 4) and T2 gradient main button (reduced motion not checked). Designs for P4–P6 screens are being drawn on the canvas.
+Done on 29/11/2026 (all merged into `main`, PR numbers in SPEAKING.md §9, verified on web at 375×812 and 360×640): the thorough chunks path SPEAKING.md §2.7 stages P1a–P5: Pattern Bank (`content/patterns.json`, 25 patterns), phrase kind + -ing for the 44 bank phrases, phrase × question content for all 24 questions (`content/uses.json`, 176 entries, a test walks every 1–3 phrase combination), `src/lib/sentence.ts`, C-02 Hiểu cụm, C-04 Ráp câu (`build.tsx`), C-05 Nối ý (`connect.tsx`); saved `built` and `joined` (new fields, no `STORE_VERSION` bump); P4 R-03 support level and the tray with built/joined sentences (PR #11); P5a K-01 of the chunks path ("Bạn đã dùng", learned line + topic progress, one Tiếp theo card, "Nói lại, ít gợi ý hơn"), C-03 Luyện sâu, saved `phraseLevels` and `learned` (`src/lib/chunks-result.ts`, PR #14); P5b learned phrases on C-01 (✓ "Đã học", learned last), "Học cụm khác · còn N cụm" on Q-02 and "X/Y cụm đã học" on the map sheet (PR #15). Also merged: T1 four learner-chosen themes (`STORE_VERSION` 4) and T2 gradient main button (PR #9, reduced motion not checked); lesson content moved to `content/*.json` (PR #10). Designs for P6 screens are on the canvas (`ChunksExtras.dc.html`).
 
 Not verified yet: anything on a real phone (owner's iPhone, Android), so live recording and speech recognition (needs a development build), haptics, Android hardware Back, iOS swipe-back, the level bar, listen buttons' audio; real AI end to end (no Anthropic key yet); any EAS build; reduced-motion behaviour; scrolling smoothness of the journey maps on a real phone.
 
 Known small issues left from G1–G4 (fix after testing on a phone): stopping a recording sends it straight to correction with no step to fix recognition errors (R-01 contract; revisit on device); Nói lại opened from Q-02 always counts as attempt 2 and Luyện kỹ from Q-02 skips the builder; the old `SpeakButton` "Nghe" is 28px tall (< 48px); onboarding title has an emoji ("Chào bạn 👋").
 
-Speaking plan next (SPEAKING.md §9): P4 support level R-03 + tray with built/joined sentences, P5 K-01 for the chunks path (learned phrases, phrase levels, Luyện sâu), P6 Học thêm C-06/C-07/N-03; N1 run on real phones + development build, N2 width-based layout, N3 screen gallery + size script, N4 recording file + player; then K1–K3, S1–S4, W1–W3, AI1–AI3. The 4 learner-chosen themes and the gradient main button are built on `claude/silly-maxwell-074765` (not yet merged); press ripple, water drops and the press sound are still to do.
+Speaking plan next (SPEAKING.md §9): P6 Học thêm C-06 Mở rộng câu / C-07 Đổi khung / N-03 Bài mẫu từ cụm đã chọn, and Ráp câu from Học thêm on the free path; N1 run on real phones + development build, N2 width-based layout, N3 screen gallery + size script, N4 recording file + player; then K1–K3, S1–S4, W1–W3, AI1–AI3. Main button: press ripple, water drops and the press sound are still to do.
 
 Architecture plan for commercial release (15/11/2026, details in `docs/architecture.md` "Lộ trình để thương mại hoá"): stay offline-first; before the first release: turn on Sentry once there is an account (steps in `docs/store-checklist.md`), EAS Update channel with the first EAS build. Done (merged): saved-data versioning, anonymous `userId`, progress repository layer, `shared/` contract, stable lesson ids + `CONTENT_VERSION`, CI, Sentry wired (off). After launch: Supabase auth/sync, RevenueCat, remote content.
 
@@ -133,6 +133,7 @@ Next, roughly in order (one per session works best):
 - Do not write UI text that promises a feature not built yet (e.g. "these sentences will be in the hint tray" before P4).
 - A session started from `main` lacks the work on this branch: tell it to read files with `git show refs/heads/<branch>:<path>`, not to merge.
 - On Windows the `coder` agent may write CRLF files; `.gitattributes` turns them into LF at commit, check `git diff --check`.
+- Two sessions built P5a at the same time (PR #13 and #14, one closed). Before starting a §9 task, run `gh pr list` and check no open PR or other worktree already carries that task code.
 
 ## Git
 
