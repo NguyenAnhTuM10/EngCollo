@@ -85,8 +85,8 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
 - Giữ `ChunkPicker` hiện có. Thêm: mỗi thẻ cụm có nút nghe và nghĩa tiếng Việt ngay trên thẻ; tối đa 3 cụm; nút chính "Học nhanh N cụm" (sang C-02).
 - **Nghiệm thu:** [x] nghe được từng cụm mà không rời màn; [x] chọn cụm thứ 4 không được và có lời nhắc nhẹ.
 - **Từ P1b/P5 (29/11/2026):** chỉ liệt kê cụm có đủ dữ liệu `vi` / `role` / `hint` cho câu hỏi này. Cụm chưa học xếp trước (cụm hợp câu hỏi đầu tiên như nay); cụm **đã học** có dấu ✓ "Đã học", xếp sau, vẫn chọn được để ôn. Đầu màn: "Đã học 3/8 cụm của chủ đề". Nút chính đổi thành "Học N cụm".
-  - [ ] Đã học 3 cụm ở câu khác cùng chủ đề → 3 cụm đó có ✓ ở đây và nằm sau các cụm chưa học.
-  - [ ] Chọn lại cụm đã học vẫn đi trọn đường như cụm mới.
+  - [x] Đã học 3 cụm ở câu khác cùng chủ đề → 3 cụm đó có ✓ ở đây và nằm sau các cụm chưa học (test E11.2 kiểm tra thứ tự và cờ đã học).
+  - [x] Chọn lại cụm đã học vẫn đi trọn đường như cụm mới.
 
 ### C-02 · Hiểu cụm *(thay "Nhớ nhanh" từ P2, 29/11/2026)*
 - **Việc chính:** hiểu nghĩa, nghe và nhận ra cụm trong câu, trước khi ráp câu.
@@ -220,7 +220,7 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
 - **K-01 ở đường Chọn cụm** *(P5)*: thêm khối "Bạn đã dùng" ngay dưới dải đã lưu: "N/3 cụm", khung đã dùng, "1 ý nối: although" (hoặc "Chưa có ý nối"), "Mức hỗ trợ: Chỉ từ khoá". Thẻ **Tiếp theo** (một việc, có lý do: vd. "Lần sau thử mức Tự nói · cụm còn thiếu: heavy traffic"; nút Học tiếp mở đúng việc đó). Nút phụ đổi thành **Nói lại, ít gợi ý hơn** (K-03 với mức hỗ trợ thấp hơn một bậc). Hàng Học thêm: Luyện sâu cụm đứng đầu, rồi Mở rộng câu, Bài mẫu từ cụm đã chọn.
   - Ghi nhận cụm đã học (E11): dòng "Bạn đã học xong 3 cụm: …" và "Chủ đề: 3/8 cụm"; thẻ Tiếp theo đề xuất "Học cụm khác" khi chủ đề còn cụm chưa học.
   - [x] Với E10, khối "Bạn đã dùng" ghi đúng số cụm, khung, ý nối và mức.
-  - [ ] Với E11, dòng ghi nhận đúng số cụm; thoát app rồi mở lại thì ✓ vẫn còn ở C-01.
+  - [x] Với E11, dòng ghi nhận đúng số cụm; thoát app rồi mở lại thì ✓ vẫn còn ở C-01.
   - [x] Vẫn thấy dải đã lưu, khối "Bạn đã dùng", góp ý chính và nút Xong mà không cuộn ở 375×812.
   - [x] Nút nổi nhất vẫn là Xong; không có chữ nào chê vì dùng nhiều gợi ý.
 

@@ -36,7 +36,7 @@ import { hintedPhrasesUsed } from '@/lib/hints';
 import { dayKey, nextStepBand, XP_LESSON_BONUS, XP_PER_STEP } from '@/lib/logic';
 import { connectorHint } from '@/lib/offline';
 import { questionSummary } from '@/lib/progress';
-import { buildQueue, connectPair, lowerSupport, supportForPhrases, type SupportLevel } from '@/lib/sentence';
+import { buildQueue, connectPair, lowerSupport, otherPhrasesFor, phraseListFor, phrasePickerGroups, supportForPhrases, topicProgress, type SupportLevel } from '@/lib/sentence';
 import { useStore } from '@/lib/store';
 import type { AnswerFeedback, BankPhrase, Collocation, Correction, Lesson, LessonMode, Turn, Unit } from '@/lib/types';
 
@@ -92,6 +92,9 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
   const recordTurn = useStore((s) => s.recordTurn);
   const pickPhrases = useStore((s) => s.pickPhrases);
   const finishDrill = useStore((s) => s.finishDrill);
+  const learned = useStore((s) => s.learned);
+  const uses = usesFor(lesson.id);
+  const unitPhrases = unit.phrases.map((p) => p.phrase);
 
   const [mode, setMode] = useState<LessonMode>('free');
   const turns = useStore((s) => s.turns[lesson.id]);
@@ -109,7 +112,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
 
   // Phrases chosen in chunks mode are saved as they are picked, so reopening the lesson keeps them.
   const [chosen, setChosen] = useState<string[]>(() =>
-    (useStore.getState().picked[lesson.id] ?? []).filter((name) => unit.phrases.some((p) => p.phrase === name)),
+    (useStore.getState().picked[lesson.id] ?? []).filter((name) => unitPhrases.includes(name) && uses[name]),
   );
   const [sampleOpen, setSampleOpen] = useState(false);
   const [freePath, setFreePath] = useState<FreePath>('now');
@@ -120,7 +123,6 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
   const phraseLevels = useStore((s) => s.phraseLevels);
   const saveBuilt = useStore((s) => s.saveBuilt);
   const saveJoined = useStore((s) => s.saveJoined);
-  const uses = usesFor(lesson.id);
   const queue = buildQueue(chosen, uses, phraseLevels);
   const builtThisTurn = useRef(new Set<string>());
   const requestId = useRef(0);
@@ -235,6 +237,11 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
     setMode('chunks');
     go('pick', 0);
   };
+  const learnOtherPhrases = () => {
+    setAnswer('');
+    setOrigin('result');
+    pickChunks();
+  };
   const pickFree = (path: FreePath) => {
     setMode('free');
     setFreePath(path);
@@ -277,7 +284,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
       support: turn.support ?? supportForPhrases(phrases, phraseLevels),
       built: saved.built[lesson.id] ?? {},
       joined: saved.joined[lesson.id],
-      unitPhrases: unit.phrases.map((p) => p.phrase),
+      unitPhrases,
       learnedBefore,
       learned: saved.learned,
       builtThisTurn: rebuilt,
@@ -417,7 +424,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
     return { buttons: 'back-exit', dots: { total: dotSteps.length, at: Math.max(dotSteps.indexOf(s), 0) } };
   };
   const frame = (body: ReactNode, footer: ReactNode, fraction = 0) => (
-    <LessonFrame nav={navFor(step, fraction)} onBack={back} onExit={exit} xp={xpBurst} error={error} footer={footer}>
+    <LessonFrame nav={navFor(step, fraction)} onBack={back} onExit={exit} xp={xpBurst} error={error} footer={footer} fixed={step === 'pick'}>
       {body}
     </LessonFrame>
   );
@@ -506,6 +513,8 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
             summary={summary}
             today={dayKey()}
             retryGoal={goal}
+            otherPhrases={otherPhrasesFor(unitPhrases, uses, lesson.focus, learned)}
+            onLearnOtherPhrases={learnOtherPhrases}
             onSample={() => setSampleOpen(true)}
             onPractice={() => {
               if (latest?.mode === 'chunks') {
@@ -541,11 +550,17 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
     case 'pick':
       return frame(
         <>
-          <T kind="heading">Chọn 1–{MAX_CHOSEN} cụm bạn muốn luyện</T>
-          <T kind="small" color="textSecondary">
-            Ít mà nhớ chắc thì tốt hơn. Bạn sẽ làm quen nhanh với chúng trước khi trả lời.
+          <T color="textSecondary" numberOfLines={1}>
+            <T kind="bodyBold">{`Part ${lesson.part} · `}</T>
+            {lesson.question}
           </T>
-          <ChunkPicker phrases={unit.phrases} focus={lesson.focus} chosen={chosen} onToggle={toggleChunk} />
+          <ChunkPicker
+            phrases={unit.phrases}
+            groups={phrasePickerGroups(phraseListFor(unitPhrases, uses, lesson.focus, learned), lesson.focus)}
+            progress={topicProgress(unitPhrases, learned)}
+            chosen={chosen}
+            onToggle={toggleChunk}
+          />
         </>,
         <>
           <Button
@@ -692,9 +707,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
             onNext: (next) => {
               if (next.kind === 'practice') return startPractice('result', next.phrase);
               if (next.kind === 'retry') return startRetry(next.support);
-              setAnswer('');
-              setOrigin('result');
-              pickChunks();
+              learnOtherPhrases();
             },
           } : undefined}
           stuck={extras?.stuck ?? []}
