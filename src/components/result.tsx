@@ -46,6 +46,10 @@ export type ResultProps = {
   hintsUsed: number;
   canPractice: boolean;
   onPractice: () => void;
+  onExpand?: () => void;
+  onReframe?: () => void;
+  onPhraseSample?: () => void;
+  onFreeBuild?: () => void;
   reportKind: TurnRequest['kind'];
   /** After "Nói lại": what got better since the turn before; null on the first turn. */
   compare: { gainedPhrases: string[]; gainedParts: string[]; wordDelta: number } | null;
@@ -82,6 +86,10 @@ export function ResultBody(props: ResultProps) {
     onPhrase: open,
   };
   const missing = chunks?.summary.next?.kind === 'practice' ? chunks.summary.next.phrase : undefined;
+  const sampleButton = <ExtraButton icon="book-open-variant" label="Bài mẫu" onPress={() => setSampleOpen(true)} />;
+  const expandButton = props.onExpand
+    ? <ExtraButton icon="arrow-expand-horizontal" label="Mở rộng câu" onPress={props.onExpand} />
+    : null;
   const extraButtons = (
     <>
       {props.canPractice ? (
@@ -92,11 +100,22 @@ export function ResultBody(props: ResultProps) {
           onPress={props.onPractice}
         />
       ) : null}
-      <ExtraButton
-        icon="book-open-variant"
-        label="Bài mẫu"
-        onPress={() => setSampleOpen(true)}
-      />
+      {props.onReframe || props.onPhraseSample ? (
+        <>
+          <Row style={styles.wrap}>
+            {expandButton}
+            {props.onReframe ? <ExtraButton icon="swap-horizontal" label="Đổi khung" onPress={props.onReframe} /> : null}
+            {props.onPhraseSample ? <ExtraButton icon="text-box-outline" label="Bài mẫu từ cụm" onPress={props.onPhraseSample} /> : null}
+          </Row>
+          {sampleButton}
+        </>
+      ) : expandButton ? (
+        <Row style={styles.wrap}>
+          {sampleButton}
+          {expandButton}
+        </Row>
+      ) : sampleButton}
+      {props.onFreeBuild ? <ExtraButton icon="puzzle-outline" label="Ráp câu" onPress={props.onFreeBuild} /> : null}
     </>
   );
 
@@ -205,7 +224,7 @@ export function ResultBody(props: ResultProps) {
       {chunks?.summary.next ? <ChunksNext next={chunks.summary.next} onNext={chunks.onNext} /> : null}
       <View style={styles.tight}>
         <T kind={chunks ? 'bodyBold' : 'caption'} color="textSecondary">Học thêm</T>
-        {chunks ? extraButtons : <Row>{extraButtons}</Row>}
+        {chunks ? extraButtons : <Row style={props.onFreeBuild ? styles.wrap : undefined}>{extraButtons}</Row>}
         {!chunks && props.canPractice && props.stuck.length > 0 ? (
           <T kind="small" color="textSecondary">
             Luyện kỹ cụm · cụm vừa bí: {props.stuck.slice(0, 2).join(', ')}

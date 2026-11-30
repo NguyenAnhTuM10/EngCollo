@@ -103,6 +103,7 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
 
 ### C-04 · Ráp câu *(P2)*
 - **Bố cục Rộng (phương án B, chủ app chọn 30/11/2026, `WideChunksB.dc.html`):** trái: cụm (nghe, nghĩa), ý tiếng Việt, 2–3 khung Dễ/Vừa/Khó xếp dọc (một khung "gợi ý cho bạn"); phải: công thức khung đã chọn, ô ráp (thẻ từ hoặc ô gõ), dòng kiểm tra cơ bản; chân: Xem gợi ý câu + Kiểm tra.
+- **Từ P6:** đường Tự nói cũng mở C-04 trong Học thêm ở K-01 và Q-02 khi bản tự nhiên có cụm phù hợp. Nút **Xong** về nơi mở, Q-02 đếm lượt ráp.
 - **Việc chính:** mỗi cụm ráp được một câu của mình theo một khung.
 - **Bắt buộc có**, mỗi cụm một màn: cụm (nút nghe, nghĩa); 2–3 chip khung có nhãn mức **Dễ / Vừa / Khó**, một chip có tag "gợi ý cho bạn" theo mức của cụm; công thức khung khi đã chọn, vd. *I'm not used to + N*; ý tiếng Việt gợi ý (vd. "Tôi chưa quen nhịp sống hối hả"); ô ráp câu (thẻ từ ở mức cụm 1–2, ô gõ ở mức 3+); nút **Kiểm tra**. Đúng: câu hiện với cụm tô bạc hà, sang cụm sau. Chưa đạt: chỉ ra phần thiếu ("Thiếu cụm *a fast pace of life*" hoặc "Khung cần *I'm not used to* ở đầu câu"), sửa lại hoặc **Xem gợi ý câu** (hiện câu ví dụ của khung với cụm này, không tính lỗi).
 - **Luật:** chỉ hiện khung có loại chỗ trống khớp loại cụm (E8). Người học chọn khung nào cũng được. Cụm đã ở mức 4–5 được bỏ qua. Có AI: sửa câu đầy đủ (tối đa 2 lỗi); không AI: nhãn "Kiểm tra cơ bản: đúng cụm và đúng khung".
@@ -158,6 +159,7 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
 ### N-03 · Bài mẫu từ cụm đã chọn (Học thêm) *(P6)*
 - **Bố cục Rộng (phương án B, chủ app chọn 30/11/2026, `WideChunksB.dc.html`):** trái: bài ghép (Trả lời → Lý do → Ví dụ, mỗi câu một nút nghe) và Nghe cả bài; phải: Điền cụm vào bài hiện luôn cùng lúc với bài mẫu (không chuyển chế độ như điện thoại); chân: Kiểm tra.
 - Ghép các câu người học đã ráp (C-04) và câu đã nối (C-05) thành một câu trả lời ngắn có nhãn **Trả lời** → **Lý do** → **Ví dụ**; câu nào cũng nghe được. Hành động: **Shadowing bài này** (S-01) và **Thử nói khi ẩn mẫu** (M-05). Có AI: AI làm mượt bài, giữ đúng các câu của người học; không AI: nối bằng câu ví dụ của cụm, nhãn "Ghép từ câu của bạn".
+- **Tạm thời (30/11/2026):** bản offline có **Điền cụm vào bài** và **Nghe cả bài**. Nút **Shadowing bài này** chờ S2, **Thử nói khi ẩn mẫu** chờ S3.
 - **Nghiệm thu:** [ ] không thấy trước lượt nói; [ ] mỗi câu người học đã ráp có trong bài; [ ] Shadowing mở S-01 với tag "Từ cụm bạn chọn".
 
 ## Ghi âm và gợi ý
