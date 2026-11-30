@@ -228,6 +228,7 @@ Luật:
 - Web trên điện thoại dùng được bằng một tay: hành động chính ở dưới, không có gì chỉ hiện khi rê chuột, tính cả thanh địa chỉ trình duyệt (chiều cao động), ô nhập chữ ≥ 16px để Safari không tự phóng to.
 - Xoay máy hoặc đổi kích thước cửa sổ không làm mất trạng thái: đang ghi âm vẫn ghi tiếp, khay gợi ý vẫn mở, đang học thuộc vẫn ở đúng bậc.
 - Đoạn văn dài tối đa khoảng 70 ký tự mỗi dòng ở màn rộng.
+- **Màn rộng dùng phương án B "Bàn ráp hai cột"** cho C-01…N-03 và K-01 cả hai đường (chủ app chọn 30/11/2026 trong 4 phương án): cột trái để chọn hoặc đọc, cột phải để làm, không có ô hỗ trợ riêng. Chi tiết và tiêu chí ở `man-hinh.md` L-01; bản vẽ `docs/design/speaking/project/WideChunksB.dc.html`. K-01 đường Tự nói cũng chuyển sang B (chủ app, 30/11/2026), thay bản L-01 hai ô có ô hỗ trợ.
 - Cần đổi `app.json`: `orientation` thành `default`, `ios.supportsTablet` thành `true` (hiện app đang khoá dọc và không chạy kiểu iPad). Hệ quả: nộp App Store sẽ cần thêm ảnh chụp iPad.
 - Kích thước phải kiểm: 360×640, 375×812, 412×915, 844×390 (ngang), 768×1024, 1024×768, 1280×800 và tablet chia đôi (khoảng 507×800).
 

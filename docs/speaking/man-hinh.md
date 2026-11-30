@@ -82,6 +82,7 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
   - [ ] Shadowing câu mẫu này mở S-01 với tag "Từ ý đã ghi của bạn".
 
 ### C-01 · Chọn cụm
+- **Bố cục Rộng (phương án B, chủ app chọn 30/11/2026, `WideChunksB.dc.html`):** trái 440px: câu hỏi, tiến độ chủ đề "Đã học N/M cụm"; phải: danh sách cụm (chưa học trước, đã học có ✓ "Đã học"), đếm "2/3"; nút chính "Học N cụm" ở chân, căn phải.
 - Giữ `ChunkPicker` hiện có. Thêm: mỗi thẻ cụm có nút nghe và nghĩa tiếng Việt ngay trên thẻ; tối đa 3 cụm; nút chính "Học nhanh N cụm" (sang C-02).
 - **Nghiệm thu:** [x] nghe được từng cụm mà không rời màn; [x] chọn cụm thứ 4 không được và có lời nhắc nhẹ.
 - **Từ P1b/P5 (29/11/2026):** chỉ liệt kê cụm có đủ dữ liệu `vi` / `role` / `hint` cho câu hỏi này. Cụm chưa học xếp trước (cụm hợp câu hỏi đầu tiên như nay); cụm **đã học** có dấu ✓ "Đã học", xếp sau, vẫn chọn được để ôn. Đầu màn: "Đã học 3/8 cụm của chủ đề". Nút chính đổi thành "Học N cụm".
@@ -89,6 +90,7 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
   - [x] Chọn lại cụm đã học vẫn đi trọn đường như cụm mới.
 
 ### C-02 · Hiểu cụm *(thay "Nhớ nhanh" từ P2, 29/11/2026)*
+- **Bố cục Rộng (phương án B, chủ app chọn 30/11/2026, `WideChunksB.dc.html`):** trái: cụm đang học (nghe, nghĩa, câu ví dụ); phải: bài của bước (gặp cụm, chọn theo nghĩa, nghe, cụm trong câu); chân: "Bỏ qua, nói luôn" + Kiểm tra.
 - **Việc chính:** hiểu nghĩa, nghe và nhận ra cụm trong câu, trước khi ráp câu.
 - **Bắt buộc có:** 4 dạng đầu của `buildDrill` cho mỗi cụm đã chọn: `intro` (nghe, nghĩa, ví dụ), `meaning`, `listen`, `chunk`. Câu sai quay lại một lần ở cuối (`withRetry`), không bắt làm lại ngay. Liên kết nhỏ "Bỏ qua, nói luôn" (sang R-01; không phải nút chính, vì SPEC §2.5: mọi bước bỏ qua được).
 - **Không có:** `match`, `gap`, `order`, `write`, ghép câu (chuyển sang C-03 Luyện sâu).
@@ -100,6 +102,7 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
   - [ ] Ở 375×812 và 360×640 mỗi bài không cần cuộn trang, nút Kiểm tra trong 1/3 dưới.
 
 ### C-04 · Ráp câu *(P2)*
+- **Bố cục Rộng (phương án B, chủ app chọn 30/11/2026, `WideChunksB.dc.html`):** trái: cụm (nghe, nghĩa), ý tiếng Việt, 2–3 khung Dễ/Vừa/Khó xếp dọc (một khung "gợi ý cho bạn"); phải: công thức khung đã chọn, ô ráp (thẻ từ hoặc ô gõ), dòng kiểm tra cơ bản; chân: Xem gợi ý câu + Kiểm tra.
 - **Việc chính:** mỗi cụm ráp được một câu của mình theo một khung.
 - **Bắt buộc có**, mỗi cụm một màn: cụm (nút nghe, nghĩa); 2–3 chip khung có nhãn mức **Dễ / Vừa / Khó**, một chip có tag "gợi ý cho bạn" theo mức của cụm; công thức khung khi đã chọn, vd. *I'm not used to + N*; ý tiếng Việt gợi ý (vd. "Tôi chưa quen nhịp sống hối hả"); ô ráp câu (thẻ từ ở mức cụm 1–2, ô gõ ở mức 3+); nút **Kiểm tra**. Đúng: câu hiện với cụm tô bạc hà, sang cụm sau. Chưa đạt: chỉ ra phần thiếu ("Thiếu cụm *a fast pace of life*" hoặc "Khung cần *I'm not used to* ở đầu câu"), sửa lại hoặc **Xem gợi ý câu** (hiện câu ví dụ của khung với cụm này, không tính lỗi).
 - **Luật:** chỉ hiện khung có loại chỗ trống khớp loại cụm (E8). Người học chọn khung nào cũng được. Cụm đã ở mức 4–5 được bỏ qua. Có AI: sửa câu đầy đủ (tối đa 2 lỗi); không AI: nhãn "Kiểm tra cơ bản: đúng cụm và đúng khung".
@@ -114,6 +117,7 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
 - **Chưa làm ở P2:** sửa câu bằng AI (mới có kiểm tra cơ bản); mức của cụm chưa lưu nên mọi cụm đang ở mức 1 (thẻ từ khi chọn khung Dễ, gõ chữ khi chọn khung khác), lưu mức ở P5.
 
 ### C-05 · Nối ý *(P3)*
+- **Bố cục Rộng (phương án B, chủ app chọn 30/11/2026, `WideChunksB.dc.html`):** trái: hai câu đã ráp, bước 1 quan hệ (Vì… nên / Trái ngược / Thêm ý) và lời nhắc nhẹ của app; phải: bước 2 cách nối có công thức, câu ghép sửa được, Nghe. Hai bước thấy cùng lúc (trên điện thoại là hai màn con).
 - **Việc chính:** nối hai ý thành một câu có quan hệ logic rõ.
 - **Bắt buộc có:** hai câu (cụm tô bạc hà); **Bước 1** "Hai ý này quan hệ thế nào?" với 3 chip *Vì… nên* / *Trái ngược* / *Thêm ý*; **Bước 2** (chỉ hiện sau Bước 1) các cách nối của quan hệ đó, mỗi cách một dòng kèm công thức: *although* → "Although + ý 1, ý 2.", *while* → "While + ý 1, ý 2.", *however* → "Ý 1. However, ý 2.", *so* → "Nguyên nhân, so + kết quả.", *because* → "Kết quả + because + nguyên nhân." (app tự đảo thứ tự), *as a result* → "Nguyên nhân. As a result, kết quả."; *and* → "Ý 1, and ý 2.", *also* → "Ý 1. Also, ý 2." cho Thêm ý (`CONNECTORS` trong `src/lib/sentence.ts`); nút **Ghép câu** → câu đã ghép (người học sửa được) và nút nghe.
 - **Luật:** quan hệ suy ra từ `role` của hai cụm (lợi + hại → Trái ngược; nguyên nhân + kết quả → Vì… nên; còn lại → Thêm ý), nên cặp nào cũng nối được. Hai câu lấy từ C-04 (câu người học đã ráp); 3 cụm thì nối cặp có quan hệ Trái ngược hoặc Vì… nên trước, không có thì cặp đầu. Chọn khác quan hệ suy ra: nhắc nhẹ "App nghĩ hai ý này trái ngược, bạn vẫn có thể giữ cách của mình" và cho đi tiếp với lựa chọn của người học (không AI), hoặc AI xét theo đúng câu họ viết. Không bao giờ báo sai, không tính lỗi. Chỉ chọn 1 cụm: bỏ C-05. Câu ghép bỏ *I think* / *I find that* ở đầu vế đi sau *Although* / *While* ("Although big cities offer…", không phải "Although I think big cities…"); thêm vào `joinWith` ở P3, có test.
@@ -142,14 +146,17 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
 - **Nghiệm thu:** [x] mở từ K-01 thì xong quay về K-01; [x] tiến trình lưu khi xong một lượt; [x] câu sai quay lại một lần ở cuối như hiện tại; [x] mở từ K-01 của đường Chọn cụm thì không có `intro`, `meaning`, `listen`, `chunk`.
 
 ### C-06 · Mở rộng câu (Học thêm) *(P6)*
+- **Bố cục Rộng (phương án B, chủ app chọn 30/11/2026, `WideChunksB.dc.html`):** trái: 3 bậc, câu gốc, câu hỏi gợi mở, công thức, thẻ "Bậc sau"; phải: ô viết (bậc đối lập: ô chỉ cho vế sau Although, câu có lý do hiện cố định dưới ô); chân: Xem gợi ý + Kiểm tra. Màn xong: câu cuối 3 phần ở cột phải.
 - Từ một câu đã ráp ở C-04: câu đơn → **thêm lý do** (người học tự viết vế *because…*) → **thêm đối lập** (*Although…, …*). Mỗi bậc người học tự nối trước; "Xem gợi ý" mới hiện câu mẫu của bậc đó.
 - **Nghiệm thu:** [ ] không bậc nào hiện câu hoàn chỉnh trước khi người học thử; [ ] xong quay về K-01, Q-02 đếm số lần.
 
 ### C-07 · Đổi khung (Học thêm) *(P6)*
+- **Bố cục Rộng (phương án B, chủ app chọn 30/11/2026, `WideChunksB.dc.html`):** trái: câu đã ráp (tag khung cũ) và các khung khác dạng radio Dễ → Khó; phải: công thức khung đang chọn, ô viết trống, dòng kiểm tra; chân: Xem gợi ý câu + Kiểm tra.
 - Cùng một ý, nói bằng khung khác cùng chức năng, vd. *I don't like the fast pace of life* → *I'm not comfortable with…*. Chỉ đề xuất khi cụm đã ráp đạt ở khung Dễ.
 - **Nghiệm thu:** [ ] khung đưa ra khác khung đã dùng và khớp loại cụm; [ ] xong quay về K-01.
 
 ### N-03 · Bài mẫu từ cụm đã chọn (Học thêm) *(P6)*
+- **Bố cục Rộng (phương án B, chủ app chọn 30/11/2026, `WideChunksB.dc.html`):** trái: bài ghép (Trả lời → Lý do → Ví dụ, mỗi câu một nút nghe) và Nghe cả bài; phải: Điền cụm vào bài hiện luôn cùng lúc với bài mẫu (không chuyển chế độ như điện thoại); chân: Kiểm tra.
 - Ghép các câu người học đã ráp (C-04) và câu đã nối (C-05) thành một câu trả lời ngắn có nhãn **Trả lời** → **Lý do** → **Ví dụ**; câu nào cũng nghe được. Hành động: **Shadowing bài này** (S-01) và **Thử nói khi ẩn mẫu** (M-05). Có AI: AI làm mượt bài, giữ đúng các câu của người học; không AI: nối bằng câu ví dụ của cụm, nhãn "Ghép từ câu của bạn".
 - **Nghiệm thu:** [ ] không thấy trước lượt nói; [ ] mỗi câu người học đã ráp có trong bài; [ ] Shadowing mở S-01 với tag "Từ cụm bạn chọn".
 
@@ -159,7 +166,7 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
 - **Việc chính:** nói một lượt liền.
 - **Bắt buộc có:** câu hỏi một dòng (chạm để xem đủ); chấm đang ghi và đồng hồ đếm lên (mm:ss); vạch mức âm thanh; transcript hiện dần (dòng cuối luôn thấy); nút dừng 72px ở giữa dưới; bên trái nút **Gợi ý**, bên phải nút **Cụm từ** (có icon và chữ); ở đường chọn cụm có thêm hàng cụm đã chọn tự tick.
 - **Trạng thái:** xin quyền micro; đang nghe, chưa có tiếng; có tiếng; có chữ; im lặng hơn 4 giây (nút Gợi ý nhún một lần); lỗi micro (câu hướng dẫn như `ListeningStatus` hiện nay); trình duyệt không nhận dạng được (vẫn ghi âm, sau khi dừng cho gõ lại chữ); Back khi đang ghi (hỏi, xem mục Điều hướng); đã dừng (sang K-01).
-- **Bố cục:** Gọn như thiết kế. Thấp (xoay ngang): trái câu hỏi + transcript, phải đồng hồ + 3 nút xếp dọc theo mép phải. Rộng: ô luyện như Gọn; ô hỗ trợ hiện khay gợi ý ở dạng bảng (vẫn mở dần).
+- **Bố cục:** Gọn như thiết kế. Thấp (xoay ngang): trái câu hỏi + transcript, phải đồng hồ + 3 nút xếp dọc theo mép phải. Rộng: ô luyện như Gọn; ô hỗ trợ hiện khay gợi ý ở dạng bảng (vẫn mở dần). Đường Chọn cụm theo phương án B: trái đồng hồ + transcript, phải các dòng hỗ trợ tự tick, khay R-02 và hàng Gợi ý · nút dừng · Cụm từ.
 - **Nghiệm thu:**
   - [ ] Mở khay, đổi nấc, đóng khay: đồng hồ không dừng, file ghi âm cuối cùng là một file liền.
   - [ ] Xoay máy hoặc đổi kích thước cửa sổ khi đang ghi: vẫn ghi tiếp, không mất chữ.
@@ -183,6 +190,7 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
   - [x] Màn kết quả ghi đúng số gợi ý đã mở; dùng gợi ý không trừ điểm, không mất XP.
 
 ### R-03 · Chọn mức hỗ trợ (đường Chọn cụm) *(P4)*
+- **Bố cục Rộng (phương án B, chủ app chọn 30/11/2026, `WideChunksB.dc.html`):** trái: câu hỏi và 3 mức (mặc định Chỉ từ khoá); phải: "Bạn sẽ thấy khi nói" (các dòng từ khoá) và micro 72px ở giữa dưới cột phải; chân: Gõ chữ thay.
 - **Việc chính:** chọn mình cần nhìn bao nhiêu khi nói. Là trạng thái đầu của R-01 trước khi chạm micro, không phải màn riêng (không thêm chấm).
 - **Bắt buộc có:** 3 lựa chọn: **Nhìn cả câu** (các câu đã ráp và câu đã nối) / **Chỉ từ khoá** (cụm + từ nối + đầu khung, vd. "a fast pace of life · although · I'm not used to…") / **Tự nói** (chỉ câu hỏi). Mặc định theo E10. Chạm micro là bắt đầu với mức đang chọn.
 - **Khi đang ghi:** phần hỗ trợ nằm ngay trên khay R-02, mỗi dòng tự tick khi cụm của nó được nói ra. Khay R-02 vẫn mở được ở mọi mức; nấc Khung câu thêm nút **Xem cả câu** (hiện câu đã ráp của cụm đang thiếu). Mở thêm không trừ gì; K-01 chỉ ghi lại.
@@ -208,7 +216,7 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
   7. Thanh dưới: **Xong** (nút chính, về bản đồ) và **Nói lại** (phụ, sang K-03 với mục tiêu từ E7).
   8. Nút báo cáo AI khi bản sửa do AI viết.
 - **Trạng thái:** có AI; không AI (nhãn "Bài mẫu để so sánh", không tô cụm như bản sửa, lượt nói vẫn được lưu); lần nói lại (từ K-03: thêm dòng so với lần trước: cụm đã dùng thêm, chỗ rõ hơn, độ dài); bài dài hơn 70 từ (xem trước + "Đọc cả bài"); đang phát.
-- **Bố cục:** Gọn như thiết kế. Rộng: ô luyện là K-01; ô hỗ trợ có tab Học thêm / Lịch sử / Bài mẫu theo band (L-01).
+- **Bố cục:** Gọn như thiết kế. Rộng: phương án B ở cả hai đường (chủ app 30/11/2026, thay L-01). Đường Tự nói: trái đã lưu, câu hỏi, nghe lại bản ghi, bạn đã nói (số gợi ý), góp ý chính; phải một thẻ có tab Bản tự nhiên / Bản nâng cấp / Bài mẫu theo band (bài mẫu theo band chỉ có từ K-01), cụm tô màu chạm để lưu, lưới Học thêm. Đường Chọn cụm: trái đã lưu + cụm đã học, "Bạn đã dùng", thẻ Tiếp theo; phải bạn đã nói, bản tự nhiên/nâng cấp, góp ý chính, lưới Học thêm; Xong thấy mà không cuộn.
 - **Nghiệm thu:**
   - [x] Thoát app ngay khi K-01 hiện ra, không chạm gì: bài đã tính xong, bản đồ có tick, XP đã cộng.
   - [x] Ở 375×812 thấy dải "Đã lưu lượt nói", thẻ bản sửa với ít nhất 3 dòng, góp ý chính và nút Xong mà không cuộn trang.
@@ -248,7 +256,7 @@ Band ước lượng và 4 tiêu chí dạng tab (SPEAKING §6); tab Trôi chả
 - **Việc chính:** xem mình đã làm gì với câu này, rồi học thêm hoặc nói lượt mới.
 - **Mở từ:** chạm chặng đã nói trên bản đồ → sheet → **Mở lại**.
 - **Bắt buộc có:** câu hỏi (thu gọn như N-01); thẻ **Lượt gần nhất** (ngày, nút nghe lại, một dòng bản tự nhiên, "Đã nói N lần · Xem lịch sử ›"); danh sách **Học thêm**, mỗi mục có tiến trình riêng: Nói lại, Luyện kỹ cụm, Câu mẫu từ ý đã ghi (khi có ghi chú), Shadowing, Học thuộc (vd. "3/4 đoạn · Tiếp đoạn còn thiếu"), Bài mẫu chủ đề; các cụm đã lưu từ câu này; dòng **Học cụm khác · còn N cụm** (từ P5, mở C-01; ẩn khi đã học hết, thay bằng "Đã học hết 8 cụm"); nút chính **Nói lượt mới** (mở hai đường vào như Q-01).
-- **Bố cục:** Gọn: một cột. Rộng: lượt gần nhất và nút chính ở ô luyện, Học thêm ở ô hỗ trợ.
+- **Bố cục:** Gọn: một cột. Rộng (phương án B): trái câu hỏi, lượt gần nhất, Học cụm khác, cụm đã lưu; phải mọi phần Học thêm kèm số lần; nút chính Nói lượt mới ở chân.
 - **Nghiệm thu:**
   - [ ] Học thuộc đang dở mở thẳng đoạn còn thiếu.
   - [x] Nói lượt mới không xoá lượt cũ.
@@ -320,6 +328,8 @@ Bài mẫu chuẩn: xem E2. Mọi màn từ S-01 tới M-05 dùng cùng một *b
 ### L-01 · Màn rộng hai ô (tablet ngang, web máy tính)
 - Thanh điều hướng dọc bên trái; ô luyện (tối đa 640) và ô hỗ trợ (360–440), mỗi ô cuộn riêng; phần đáng lẽ mở sheet thì mở trong ô hỗ trợ.
 - Ô hỗ trợ theo luật thứ tự: trước lượt nói có tab **Gợi ý · Ý đã ghi**; từ K-01 trở đi có tab **Học thêm · Lịch sử · Bài mẫu theo band**.
+- **Phương án B "Bàn ráp hai cột"** (chủ app chọn 30/11/2026 trong 4 phương án A–D, `WideChunks.dc.html`; đủ các màn ở `WideChunksB.dc.html`): cho C-01, C-02, C-04, C-05, R-03, R-01 đường Chọn cụm, K-01 (cả hai đường), Q-02, C-06, C-07, N-03. Thanh điều hướng dọc 88px; vùng làm việc hai cột: trái 440px (380px ở 1024) là thứ để chọn hoặc đọc, phải là chỗ làm; không có ô hỗ trợ riêng; hàng nút ở chân, căn phải, nút chính rộng tối thiểu 240px; chấm tiến độ ở đầu, bên phải. Bản L-01 hai ô có ô hỗ trợ (`Wide.dc.html`) không còn dùng cho K-01 từ 30/11/2026; các màn chưa vẽ ở B (Q-01, N-01, N-02, S-01, M-01…M-05) sẽ vẽ theo B khi làm tới.
+- **Nghiệm thu phương án B:** [ ] 1280×800 và 1024×768: không cuộn trang ở C-01…N-03 với dữ liệu mẫu, hành động chính thấy ngay; [ ] cột trái không hẹp hơn 360px, chữ ≥ 16px; [ ] Tab/Space đi đúng thứ tự trái → phải → chân.
 - **Nghiệm thu:** [ ] 1024×768 và 1280×800 không có vùng trống quá nửa màn; [ ] chữ đọc không quá khoảng 70 ký tự mỗi dòng; [ ] trước lượt nói ô hỗ trợ không có bài mẫu.
 
 ### L-02 · Điện thoại xoay ngang khi ghi âm
