@@ -110,13 +110,9 @@ Not verified yet: anything on a real phone (owner's iPhone, Android), so live re
 
 Known small issues left from G1–G4 (fix after testing on a phone): stopping a recording sends it straight to correction with no step to fix recognition errors (R-01 contract; revisit on device); Nói lại opened from Q-02 always counts as attempt 2 and Luyện kỹ from Q-02 skips the builder; the old `SpeakButton` "Nghe" is 28px tall (< 48px); onboarding title has an emoji ("Chào bạn 👋").
 
-P6 in review on `feat/p6-hoc-them` (30/11/2026): C-06 Mở rộng câu works offline from K-01 and Q-02 with a saved C-04 sentence. The learner adds a reason, then a contrast. Each step unlocks its example after an attempt. Drafts and completions are saved. Web viewport checks and the PR are pending.
+Done on 30/11/2026 (merged, PR #17, verified on web at 375×812 and 360×640): P6 Học thêm, all offline. C-06 Mở rộng câu (reason with *because*, then contrast where only the *Although* clause is typed; role-based frames as hints after an attempt), C-07 Đổi khung (same-function patterns that fit the phrase, offered after an easy-pattern sentence), N-03 Bài mẫu từ cụm của bạn (answer from the learner's own joined/built sentences + a bank example, gap fill; Shadowing / hidden-model buttons wait for S2/S3), and C-04 opened from Học thêm on the free path. Turns keep `builtPhrases`; counters in `extras`. Same PR: T2 fix, the light-sweep helpers are worklets (the app quit on iPhone when a lesson stop was tapped; owner confirmed fixed). Opening C-06/C-07/N-03 from K-01 was only read in code, not clicked.
 
-C-07 Đổi khung is also in review on `feat/p6-hoc-them` (30/11/2026). K-01 and Q-02 offer compatible alternatives for an accepted easy frame saved with the latest chunks turn. The exercise works offline, restores its draft and counts completions at Q-02. Web viewport checks and the PR are pending.
-
-N-03 Bài mẫu từ cụm đã chọn is in review on `feat/p6-hoc-them` (30/11/2026). K-01 and Q-02 open the offline model for a completed chunks turn with saved C-04 work. The learner can listen, fill the phrases and see the completion count on Q-02. The Shadowing and hidden-model buttons wait for S2 and S3. Web viewport checks and the PR are pending.
-
-P6 implementation complete on `feat/p6-hoc-them` (30/11/2026, PR pending). The last part reuses C-04 from Học thêm on the free path when the latest natural version contains eligible bank phrases. It saves the learner's sentences and counts completed runs on Q-02. Web viewport checks for this entry are pending.
+Wide-screen design (N2 design part, PR #18, 30/11/2026): the owner picked layout B "Bàn ráp hai cột" for C-01…N-03 and K-01 on both paths (`docs/design/speaking/project/WideChunksB.dc.html`, rules under L-01 in `docs/speaking/man-hinh.md`). The N2 code is not done: on a computer the web is still one narrow column.
 
 Speaking plan next (SPEAKING.md §9): N1 run on real phones + development build, N2 width-based layout, N3 screen gallery + size script, N4 recording file + player, followed by K1–K3, S1–S4, W1–W3, AI1–AI3. Main button: press ripple, water drops and the press sound are still to do.
 

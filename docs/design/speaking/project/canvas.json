@@ -61,7 +61,7 @@
     },
     "Wide.dc.html": {
       "h": 936,
-      "title": "L-01 · Màn rộng hai ô (tablet ngang, web máy tính)",
+      "title": "L-01 · Màn rộng hai ô (bản cũ, K-01 đã chuyển sang phương án B ngày 30/11/2026)",
       "w": 1360,
       "x": 2764,
       "y": 1070
@@ -107,6 +107,20 @@
       "w": 1285,
       "h": 964,
       "title": "C-06, C-07, N-03 · Học thêm sau đường Chọn cụm (P6)"
+    },
+    "WideChunksB.dc.html": {
+      "h": 6830,
+      "title": "Màn rộng phương án B (chủ app chọn 30/11): C-01, C-02, C-04, C-05, R-03, R-01, K-01 (cả hai đường), Q-02, C-06, C-07, N-03",
+      "w": 2728,
+      "x": 0,
+      "y": 8538
+    },
+    "WideChunks.dc.html": {
+      "h": 1880,
+      "title": "Màn rộng: 4 phương án A–D cho C-04 và N-03 (đã chọn B)",
+      "w": 5400,
+      "x": 2848,
+      "y": 8538
     }
   },
   "createdOnFiles": {
@@ -217,7 +231,9 @@
     "SupportLevel.dc.html",
     "ChunksResult.dc.html",
     "LearnedChunks.dc.html",
-    "ChunksExtras.dc.html"
+    "ChunksExtras.dc.html",
+    "WideChunksB.dc.html",
+    "WideChunks.dc.html"
   ],
   "pages": [],
   "title": "EngCollo – Màn hình luyện nói"

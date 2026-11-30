@@ -228,6 +228,7 @@ Luật:
 - Web trên điện thoại dùng được bằng một tay: hành động chính ở dưới, không có gì chỉ hiện khi rê chuột, tính cả thanh địa chỉ trình duyệt (chiều cao động), ô nhập chữ ≥ 16px để Safari không tự phóng to.
 - Xoay máy hoặc đổi kích thước cửa sổ không làm mất trạng thái: đang ghi âm vẫn ghi tiếp, khay gợi ý vẫn mở, đang học thuộc vẫn ở đúng bậc.
 - Đoạn văn dài tối đa khoảng 70 ký tự mỗi dòng ở màn rộng.
+- **Màn rộng dùng phương án B "Bàn ráp hai cột"** cho C-01…N-03 và K-01 cả hai đường (chủ app chọn 30/11/2026 trong 4 phương án): cột trái để chọn hoặc đọc, cột phải để làm, không có ô hỗ trợ riêng. Chi tiết và tiêu chí ở `man-hinh.md` L-01; bản vẽ `docs/design/speaking/project/WideChunksB.dc.html`. K-01 đường Tự nói cũng chuyển sang B (chủ app, 30/11/2026), thay bản L-01 hai ô có ô hỗ trợ.
 - Cần đổi `app.json`: `orientation` thành `default`, `ios.supportsTablet` thành `true` (hiện app đang khoá dọc và không chạy kiểu iPad). Hệ quả: nộp App Store sẽ cần thêm ảnh chụp iPad.
 - Kích thước phải kiểm: 360×640, 375×812, 412×915, 844×390 (ngang), 768×1024, 1024×768, 1280×800 và tablet chia đôi (khoảng 507×800).
 
@@ -268,9 +269,9 @@ Luật:
 ## 9. Kế hoạch làm (mỗi mục khoảng một phiên)
 
 **Trạng thái ngày 30/11/2026** (cập nhật mỗi khi gộp một PR; PR luôn ghi mã task, vd. `feat(P4): …`):
-- **Xong:** G1–G4 (PR #2–#6), P1a–P3 (PR #8), P4 (PR #11), P5a (PR #14), P5b (PR #15), tách nội dung ra `content/*.json` (PR #10); ngoài §9: T1 4 giao diện + T2 nút gradient (PR #9).
+- **Xong:** G1–G4 (PR #2–#6), P1a–P3 (PR #8), P4 (PR #11), P5a (PR #14), P5b (PR #15), P6 (PR #17), tách nội dung ra `content/*.json` (PR #10); ngoài §9: T1 4 giao diện + T2 nút gradient (PR #9).
 - **Xong một phần:** K1, K2 (phần không cần N4 đã làm cùng G1–G3).
-- **Chờ PR:** P6 (đủ bốn phần).
+- **Đang làm:** N2, phần thiết kế (phương án B, PR #18); phần code chưa làm.
 - **Chưa làm:** N1–N4, K3, S1–S4, W1–W3, AI1–AI3.
 - **Chưa kiểm trên máy thật** (chờ N1): ghi âm và nhận dạng giọng (cả đổi mức hỗ trợ khi đang ghi), haptics, âm thanh nút nghe, Back Android, vuốt iOS, dải sáng nút chính khi giảm chuyển động.
 
@@ -297,7 +298,7 @@ Rút gọn luồng (G1) lên đầu vì làm được ngay trên code hiện có
 - P5. K-01 của đường Chọn cụm (N/3 cụm, khung, ý nối, mức hỗ trợ, thẻ Tiếp theo, "Nói lại, ít gợi ý hơn"); C-03 thành Luyện sâu; lưu mức của cụm; ghi nhận cụm đã học (K-01, ✓ ở C-01, "Học cụm khác" ở Q-02, "N/8 cụm" trên sheet chặng). Chia hai phần:
   - P5a *(xong 29/11/2026, PR #14, code bởi Codex gpt-6.2-sol)*. Lưu mức cụm và cụm đã học; K-01 đường Chọn cụm (khối "Bạn đã dùng", dòng đã học xong N cụm, thẻ Tiếp theo, "Nói lại, ít gợi ý hơn"); C-03 Luyện sâu.
   - P5b *(xong 29/11/2026, PR #15, code bởi Codex gpt-6.2-sol)*. ✓ "Đã học" và "Đã học N/8 cụm" ở C-01, "Học cụm khác" ở Q-02, "N/8 cụm" trên sheet chặng.
-- P6 *(xong 30/11/2026, chờ PR)*. Học thêm mới: C-06 Mở rộng câu, C-07 Đổi khung, N-03 Bài mẫu từ cụm đã chọn; Ráp câu mở từ Học thêm ở đường Tự nói.
+- P6 *(xong 30/11/2026, PR #17, code bởi Codex gpt-6.2-sol)*. Học thêm mới: C-06 Mở rộng câu, C-07 Đổi khung, N-03 Bài mẫu từ cụm đã chọn; Ráp câu mở từ Học thêm ở đường Tự nói.
   - C-06 *(triển khai 30/11/2026 trên `feat/p6-hoc-them`, chờ kiểm giao diện và PR)*. Mở từ K-01 và Q-02 của đường Chọn cụm khi có câu đã ráp. Lưu bản nháp theo câu hỏi và đếm số lượt hoàn thành ở Q-02.
   - C-07 *(triển khai 30/11/2026 trên `feat/p6-hoc-them`, chờ kiểm giao diện và PR)*. Mở từ K-01 và Q-02 khi lượt Chọn cụm gần nhất lưu câu ráp đạt ở khung Dễ và còn khung tương thích cùng chức năng. Lưu khung và câu đang viết theo câu hỏi, đếm lượt khi rời màn ghi nhận.
   - N-03 *(triển khai 30/11/2026 trên `feat/p6-hoc-them`, chờ kiểm giao diện và PR)*. Ghép bài offline từ lượt Chọn cụm có câu đã ráp, nghe từng câu hoặc cả bài, điền cụm và đếm lượt ở Q-02. Nút Shadowing bài này chờ S2, Thử nói khi ẩn mẫu chờ S3.

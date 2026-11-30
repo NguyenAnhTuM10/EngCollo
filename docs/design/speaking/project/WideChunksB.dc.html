@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Màn rộng (phương án B) · đường Chọn cụm và Học thêm</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&amp;family=Nunito:wght@500;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+.lbl{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:26px;line-height:32px;color:#0E2A47;margin:0}
+.olbl{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:22px;line-height:28px;color:#0E2A47;margin:0}
+.sub{font-family:'Nunito',sans-serif;font-weight:700;font-size:15px;line-height:22px;color:#4C6683;margin:4px 0 0;max-width:1240px}
+.fr{width:1280px;height:800px;background:#F3F9FE;border-radius:20px;border:1px solid #C9DBEA;box-shadow:0 10px 28px rgba(31,111,184,.14);overflow:hidden;display:flex;box-sizing:border-box;font-family:'Nunito',sans-serif;color:#0E2A47;flex:none}
+.rail{width:88px;flex:none;border-right:1px solid #DCEAF6;display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 0;background:#F3F9FE}
+.ri{width:72px;min-height:60px;border:0;background:none;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#4C6683;font-family:'Nunito',sans-serif;font-weight:800;font-size:12px}
+.ri.on{background:#E3F1FC;color:#1A5FA6}
+.pane{flex:1;display:flex;flex-direction:column;min-width:0}
+.body{flex:1;overflow:hidden;padding:20px 40px 16px}
+.inner{width:100%;max-width:640px;margin:0 auto;box-sizing:border-box;display:flex;flex-direction:column;gap:14px}
+.foot{border-top:1px solid #DCEAF6;padding:14px 40px}
+.x{width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:0;background:none;color:#4C6683;padding:0;margin-left:-10px;flex:none}
+.dots{flex:1;display:flex;gap:6px}
+.dots i{flex:1;height:10px;border-radius:999px;background:#D7E9F8}
+.dots i.dn{background:#BFE3FB}
+.dots i.cu{background:#1A5FA6}
+.tag{align-self:flex-start;padding:2px 10px;border-radius:999px;background:#E3F1FC;color:#17549A;font-weight:900;font-size:12px;line-height:18px;letter-spacing:.6px}
+.tag.mint{background:#E3F7EF;color:#1E7A5C}
+.h{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:22px;line-height:30px;margin:0}
+.h2{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:19px;line-height:24px;margin:0}
+.t{font-size:16px;line-height:26px;margin:0;font-weight:500}
+.s{font-size:14px;line-height:20px;margin:0;color:#4C6683;font-weight:600}
+.cap{font-weight:900;font-size:12px;line-height:18px;letter-spacing:.8px;text-transform:uppercase;color:#4C6683;margin:0}
+.card{background:#FFFFFF;border:1px solid #DCEAF6;border-radius:24px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 4px 14px rgba(31,111,184,.12)}
+.card.soft{background:#E3F1FC;border-color:transparent;box-shadow:none}
+.card.flat{box-shadow:none}
+.ok{background:#E3F7EF;border-radius:6px;padding:0 3px;color:#0B3B2E}
+.opt{min-height:56px;border-radius:20px;border:1.5px solid #DCEAF6;background:#FFFFFF;display:flex;align-items:center;gap:10px;padding:8px 14px;text-align:left;font-family:'Nunito',sans-serif;color:#0E2A47;width:100%;box-sizing:border-box}
+.opt.on{border-color:#1A5FA6;background:#E3F1FC}
+.lv{flex:none;font-weight:900;font-size:12px;line-height:18px;padding:2px 8px;border-radius:999px;background:#E7F2FC;color:#17549A}
+.on .lv{background:#FFFFFF}
+.of{display:block;font-weight:800;font-size:16px;line-height:22px}
+.ov{display:block;font-weight:600;font-size:14px;line-height:18px;color:#4C6683}
+.sug{margin-left:auto;flex:none;font-weight:900;font-size:11px;line-height:16px;padding:2px 8px;border-radius:999px;background:#E3F7EF;color:#1E7A5C;letter-spacing:.4px}
+.fx{display:flex;flex-direction:column;gap:2px;background:#E7F2FC;border-radius:16px;padding:10px 14px}
+.fm{font-weight:800;font-size:16px;line-height:22px;color:#1A5FA6;margin:0}
+.slot{min-height:56px;border-radius:20px;border:1.5px dashed #9CC6EA;background:#FFFFFF;padding:8px 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tiles{display:flex;flex-wrap:wrap;gap:8px}
+.tl{min-height:48px;border-radius:14px;border:1.5px solid #DCEAF6;background:#FFFFFF;padding:0 14px;display:inline-flex;align-items:center;font-family:'Nunito',sans-serif;font-weight:800;font-size:16px;color:#0E2A47;box-shadow:0 2px 0 #DCEAF6}
+.tl.ph{background:#E3F7EF;border-color:#8EDDC4;color:#0B3B2E}
+.tl.used{opacity:.35;box-shadow:none}
+.btn{min-height:52px;border-radius:999px;border:1px solid rgba(255,255,255,.9);background:linear-gradient(135deg,#3E95D6,#7CC4F5 55%,#BFE3FB);color:#0B2540;font-family:'Nunito',sans-serif;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 28px;box-shadow:0 6px 16px rgba(26,95,166,.22)}
+.btn2{min-height:52px;border-radius:999px;border:1px solid #DCEAF6;background:#FFFFFF;color:#1A5FA6;font-family:'Nunito',sans-serif;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 22px}
+.lnk{min-height:48px;border:0;background:none;color:#1A5FA6;font-family:'Nunito',sans-serif;font-weight:800;font-size:16px;display:flex;align-items:center;gap:6px;padding:0 8px}
+.play{width:48px;height:48px;border-radius:999px;border:0;background:#FFFFFF;color:#1A5FA6;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 4px 14px rgba(31,111,184,.14)}
+.src{display:inline-block;margin-top:4px;font-weight:800;font-size:12px;line-height:16px;padding:1px 8px;border-radius:999px;background:#FFFFFF;color:#4C6683}
+.tabs{display:flex;gap:18px;border-bottom:1px solid #DCEAF6}
+.tab{border:0;background:none;padding:0 0 8px;font-family:'Nunito',sans-serif;font-weight:800;font-size:15px;color:#4C6683;min-height:44px;display:flex;align-items:flex-end}
+.tab.on{color:#0E2A47;box-shadow:inset 0 -3px 0 #1A5FA6}
+.aside{width:420px;flex:none;border-left:1px solid #DCEAF6;background:#FFFFFF;display:flex;flex-direction:column;gap:14px;padding:20px 20px 16px;box-sizing:border-box;overflow:hidden}
+.row{display:flex;align-items:center;gap:10px}
+.st{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 12px;border-radius:16px;font-weight:800;font-size:15px;color:#4C6683}
+.st.on{background:#E3F1FC;color:#0B3D73}
+.st .b{width:26px;height:26px;border-radius:999px;display:flex;align-items:center;justify-content:center;flex:none;font-size:13px;font-weight:900;background:#E7F2FC;color:#4C6683}
+.st.dn .b{background:#E3F7EF;color:#1E7A5C}
+.st.on .b{background:#1A5FA6;color:#FFFFFF}
+.st.sub{min-height:40px;padding-left:48px;font-size:14px;font-weight:700}
+.gap{display:inline-flex;align-items:center;justify-content:center;min-width:120px;min-height:44px;border-radius:14px;border:1.5px dashed #1A5FA6;background:#FFFFFF;color:#1A5FA6;font-weight:900;vertical-align:middle;margin:0 2px}
+.gap.f{border-style:solid;border-color:#8EDDC4;background:#E3F7EF;color:#0B3B2E;padding:0 10px}
+.ic{width:20px;height:20px;flex:none}
+.icl{width:24px;height:24px;flex:none}
+.note{font-family:'Nunito',sans-serif;font-size:14px;line-height:20px;color:#0E2A47;margin:0;background:#FFFFFF;border-radius:14px;padding:10px 14px;border:1px solid #C9DBEA}
+.note b{color:#17549A}
+
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.left{width:440px;flex:none}
+.right{flex:1}
+.work{flex:1;display:flex;gap:24px;padding:12px 32px 0;min-height:0}
+.top{display:flex;align-items:center;gap:8px;padding:16px 32px 0}
+.foot2{border-top:1px solid #DCEAF6;padding:14px 32px;display:flex;justify-content:flex-end;align-items:center;gap:12px}
+.mic{width:72px;height:72px;border-radius:999px;border:0;background:linear-gradient(135deg,#3E95D6,#7CC4F5 55%,#BFE3FB);color:#0B2540;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(26,95,166,.25)}
+.mic.rec{background:#D64545;color:#FFFFFF}
+.hint{min-height:48px;border-radius:999px;border:1.5px solid #DCEAF6;background:#FFFFFF;display:flex;align-items:center;gap:6px;padding:0 16px;font-family:'Nunito',sans-serif;font-weight:800;font-size:15px;color:#1A5FA6}
+.kw{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;border-radius:14px;background:#FFFFFF;border:1px solid #DCEAF6;font-weight:700;font-size:17px;line-height:24px}
+.kw.done{background:#E3F7EF;border-color:#8EDDC4}
+.kw .ck{width:22px;height:22px;border-radius:999px;border:1.5px solid #9CC6EA;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;color:#FFFFFF}
+.kw.done .ck{background:#1E7A5C;border-color:#1E7A5C}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:#FFFFFF;border:1px solid #DCEAF6;border-radius:16px;padding:10px 12px}
+.stat b{display:block;font-size:16px;line-height:22px}
+.chk{width:26px;height:26px;border-radius:8px;border:1.5px solid #9CC6EA;flex:none;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#FFFFFF}
+.chk.on{background:#1A5FA6;border-color:#1A5FA6}
+.learned{font-weight:900;font-size:12px;padding:2px 8px;border-radius:999px;background:#E3F7EF;color:#1E7A5C;margin-left:auto;flex:none}
+.bar{height:10px;border-radius:999px;background:#D7E9F8;overflow:hidden}
+.bar i{display:block;height:100%;background:#7CC4F5;border-radius:999px}
+.xrow{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 14px;border-radius:20px;background:#FFFFFF;border:1px solid #DCEAF6}
+.xrow .xi{width:40px;height:40px;border-radius:12px;background:#E3F1FC;color:#1A5FA6;display:flex;align-items:center;justify-content:center;flex:none}
+.xrow .xt{flex:1;min-width:0}
+.xrow .xt b{display:block;font-size:16px;line-height:22px}
+.field{min-height:104px;border-radius:20px;border:1.5px solid #1A5FA6;background:#FFFFFF;padding:12px 14px;font-size:17px;line-height:26px;font-weight:500;color:#0E2A47;box-sizing:border-box}
+.caret{display:inline-block;width:2px;height:20px;background:#1A5FA6;vertical-align:-4px;margin-left:1px}
+.steps{display:flex;gap:6px}
+.stp{flex:1;display:flex;flex-direction:column;gap:4px}
+.stp i{display:block;height:8px;border-radius:999px;background:#D7E9F8}
+.stp.dn i{background:#BFE3FB}
+.stp.cu i{background:#1A5FA6}
+.stp b{font-size:13px;line-height:18px;font-weight:800;color:#4C6683}
+.stp.cu b{color:#0B3D73}
+.next{background:#F7FBFE;border:1.5px dashed #C9DBEA;border-radius:20px;padding:10px 14px}
+.qz{min-height:56px;border-radius:20px;border:1.5px solid #DCEAF6;background:#FFFFFF;display:flex;align-items:center;padding:0 16px;font-family:'Nunito',sans-serif;font-weight:800;font-size:17px;color:#0E2A47}
+.qz.on{border-color:#1A5FA6;background:#E3F1FC}
+</style>
+
+</helmet>
+<div style="width: 2728px; box-sizing: border-box; padding: 48px; background: #DDE7F0; display: flex; flex-direction: column; gap: 28px; font-family: 'Nunito', sans-serif">
+<div>
+<h1 class="lbl">Màn rộng ≥ 840 · phương án B "Bàn ráp hai cột" (chủ app chọn 30/11/2026)</h1>
+<p class="sub">Thanh điều hướng dọc 88px như L-01. Vùng làm việc chia hai cột: trái 440px là thứ để chọn hoặc đọc (cụm, ý, khung, câu hỏi, bài mẫu), phải là chỗ làm (ráp, viết, điền, nói). Hàng nút chính ở chân, căn phải. Trước lượt nói không có bài mẫu. Mỗi khung 1280×800; ở 1024×768 cột trái còn 380px.</p>
+</div>
+<div style="display: grid; grid-template-columns: 1280px 1280px; gap: 40px 72px; align-items: start">
+<div style="display:flex;flex-direction:column;gap:12px;width:1280px">
+<div><h2 class="olbl">C-01 · Chọn cụm (đã học 3 cụm)</h2><p class="note"><b>Trái:</b> câu hỏi và tiến độ chủ đề. <b>Phải:</b> danh sách cụm, cụm chưa học trước, cụm đã học có ✓ "Đã học" (vẫn chọn lại được). Tối đa 3; nút chính đếm số cụm.</p></div>
+<div class="fr"><nav class="rail" aria-label="Điều hướng chính">
+<button class="ri on"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 20l6-11 4 6 3-4 5 9z"/></svg>IELTS</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12c3-4 6 4 9 0s6 4 9 0"/></svg>Giao tiếp</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="14" rx="3"/></svg>Ôn tập</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/></svg>Sổ tay</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Hồ sơ</button>
+</nav><div style="flex:1;display:flex;flex-direction:column;min-width:0"><div class="top">
+<button class="x" aria-label="Quay lại"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+<p class="cap" style="flex:none">Chọn cụm</p>
+
+<div class="dots" role="img" aria-label="Bước 2 trên 7" style="max-width:420px;margin-left:auto"><i class="dn"></i><i class="cu"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div>
+<button class="x" aria-label="Lưu và thoát" style="margin:0 -10px 0 0"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<div class="work"><section class="col left"><p class="s"><b style="color:#0E2A47">Part 3 ·</b> Why do many young people move to big cities?</p><h1 class="h">Why do many young people move to big cities?</h1><div class="card flat" style="gap:8px"><p class="cap">Quê hương</p><p class="t"><b>Đã học 3/7 cụm</b> của chủ đề</p><div class="bar"><i style="width:43%"></i></div></div><p class="s">Chọn 1–3 cụm để học. Cụm đã học vẫn chọn lại được để ôn.</p></section><section class="col right"><div class="row" style="justify-content:space-between"><p class="cap">Chọn 1–3 cụm</p><span class="tag">2/3</span></div>
+<div class="opt on"><span class="chk on">✓</span><button class="play" style="width:40px;height:40px"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button><span><span class="of">local specialities</span><span class="ov">đặc sản địa phương</span></span></div><div class="opt on"><span class="chk on">✓</span><button class="play" style="width:40px;height:40px"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button><span><span class="of">be famous for</span><span class="ov">nổi tiếng về</span></span></div><div class="opt"><span class="chk"></span><button class="play" style="width:40px;height:40px"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button><span><span class="of">a peaceful atmosphere</span><span class="ov">không khí yên bình</span></span></div><div class="opt"><span class="chk"></span><button class="play" style="width:40px;height:40px"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button><span><span class="of">a close-knit community</span><span class="ov">cộng đồng gắn bó</span></span></div>
+<p class="cap" style="margin-top:4px">Đã học · chọn lại để ôn</p>
+<div class="opt" style="min-height:48px"><span class="chk"></span><span class="of">job opportunities</span><span class="learned">✓ Đã học</span></div><div class="opt" style="min-height:48px"><span class="chk"></span><span class="of">the cost of living</span><span class="learned">✓ Đã học</span></div><div class="opt" style="min-height:48px"><span class="chk"></span><span class="of">a fast pace of life</span><span class="learned">✓ Đã học</span></div></section></div>
+<div class="foot2"><button class="btn" style="min-width:240px">Học 2 cụm</button></div></div></div></div>
+<div style="display:flex;flex-direction:column;gap:12px;width:1280px">
+<div><h2 class="olbl">C-02 · Hiểu cụm</h2><p class="note"><b>Trái:</b> cụm đang học (nghe, nghĩa, câu ví dụ). <b>Phải:</b> bài của bước này (gặp cụm → chọn theo nghĩa → nghe → cụm trong câu). Câu sai quay lại một lần ở cuối.</p></div>
+<div class="fr"><nav class="rail" aria-label="Điều hướng chính">
+<button class="ri on"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 20l6-11 4 6 3-4 5 9z"/></svg>IELTS</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12c3-4 6 4 9 0s6 4 9 0"/></svg>Giao tiếp</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="14" rx="3"/></svg>Ôn tập</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/></svg>Sổ tay</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Hồ sơ</button>
+</nav><div style="flex:1;display:flex;flex-direction:column;min-width:0"><div class="top">
+<button class="x" aria-label="Quay lại"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+<p class="cap" style="flex:none">Hiểu cụm · cụm 1/2 · bài 2/4</p>
+
+<div class="dots" role="img" aria-label="Bước 3 trên 7" style="max-width:420px;margin-left:auto"><i class="dn"></i><i class="dn"></i><i class="cu"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div>
+<button class="x" aria-label="Lưu và thoát" style="margin:0 -10px 0 0"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<div class="work"><section class="col left"><div class="card soft" style="gap:4px"><div class="row"><button class="play" aria-label="Nghe cụm"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button><div><p class="h2">local specialities</p><p class="s">đặc sản địa phương</p></div></div></div><div class="card flat" style="gap:4px"><p class="cap">Ví dụ</p><p class="t">My hometown is famous for its <span class="ok">local specialities</span>, like grilled fish.</p></div><p class="s">"Bỏ qua, nói luôn" ở cuối bước nếu bạn đã quen cụm.</p></section><section class="col right"><p class="h2">Cụm nào nghĩa là "đặc sản địa phương"?</p><div class="qz on">local specialities</div><div class="qz">a peaceful atmosphere</div><div class="qz">be famous for</div><p class="s">Lựa chọn sai luôn là cụm khác, không phải cụm viết sai.</p></section></div>
+<div class="foot2"><button class="lnk">Bỏ qua, nói luôn</button><button class="btn" style="min-width:240px">Kiểm tra</button></div></div></div></div>
+<div style="display:flex;flex-direction:column;gap:12px;width:1280px">
+<div><h2 class="olbl">C-04 · Ráp câu (phương án B đã chọn)</h2><p class="note"><b>Trái:</b> chọn: cụm, ý tiếng Việt, 2–3 khung Dễ/Vừa/Khó (một khung "gợi ý cho bạn"). <b>Phải:</b> làm: công thức của khung, ô ráp (thẻ từ ở mức 1–2, ô gõ ở mức 3+), kiểm tra cơ bản.</p></div>
+<div class="fr"><nav class="rail" aria-label="Điều hướng chính">
+<button class="ri on"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 20l6-11 4 6 3-4 5 9z"/></svg>IELTS</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12c3-4 6 4 9 0s6 4 9 0"/></svg>Giao tiếp</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="14" rx="3"/></svg>Ôn tập</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/></svg>Sổ tay</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Hồ sơ</button>
+</nav><div style="flex:1;display:flex;flex-direction:column;min-width:0"><div class="top">
+<button class="x" aria-label="Quay lại"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+<p class="cap" style="flex:none">Ráp câu · cụm 1/3</p>
+
+<div class="dots" role="img" aria-label="Bước 4 trên 7" style="max-width:420px;margin-left:auto"><i class="dn"></i><i class="dn"></i><i class="dn"></i><i class="cu"></i><i class=""></i><i class=""></i><i class=""></i></div>
+<button class="x" aria-label="Lưu và thoát" style="margin:0 -10px 0 0"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<div class="work"><section class="col left"><div class="card soft" style="gap:4px"><div class="row"><button class="play" aria-label="Nghe cụm"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button><div><p class="h2">a fast pace of life</p><p class="s">nhịp sống hối hả</p></div></div></div><div class="card flat" style="gap:4px"><p class="cap">Ý của bạn</p><p class="t">Tôi chưa quen nhịp sống hối hả</p></div><p class="cap">Chọn một khung</p>
+<button class="opt on"><span class="lv">Dễ</span><span><span class="of">I'm not used to + N</span><span class="ov">Tôi chưa quen với …</span></span><span class="sug">GỢI Ý CHO BẠN</span></button>
+<button class="opt"><span class="lv">Vừa</span><span><span class="of">I find + N + quite + adj</span><span class="ov">Tôi thấy … khá …</span></span></button>
+<button class="opt"><span class="lv">Khó</span><span><span class="of">What I find hardest is + N</span><span class="ov">Điều tôi thấy khó nhất là …</span></span></button></section><section class="col right"><div class="fx"><p class="fm">I'm not used to + N</p><p class="s">Tôi chưa quen với …</p></div><p class="cap">Câu của bạn</p><div class="slot" style="min-height:72px"><span class="tl">I'm</span><span class="tl">not</span><span class="tl">used</span><span class="tl">to</span><span class="tl ph">the fast pace of life</span></div><div class="tiles"><span class="tl used">I'm</span><span class="tl">in</span><span class="tl used">used</span><span class="tl">the city</span><span class="tl used">not</span><span class="tl ph used">the fast pace of life</span><span class="tl used">to</span><span class="tl">job opportunities</span></div><p class="s">Kiểm tra cơ bản: đúng cụm và đúng khung</p></section></div>
+<div class="foot2"><button class="lnk">Xem gợi ý câu</button><button class="btn" style="min-width:240px">Kiểm tra</button></div></div></div></div>
+<div style="display:flex;flex-direction:column;gap:12px;width:1280px">
+<div><h2 class="olbl">C-05 · Nối ý</h2><p class="note"><b>Trái:</b> hai câu đã ráp và bước 1 (quan hệ). App đoán từ vai của cụm, chọn khác chỉ nhắc nhẹ. <b>Phải:</b> bước 2: cách nối có công thức, câu ghép sửa được, nghe được. Hai bước thấy cùng lúc.</p></div>
+<div class="fr"><nav class="rail" aria-label="Điều hướng chính">
+<button class="ri on"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 20l6-11 4 6 3-4 5 9z"/></svg>IELTS</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12c3-4 6 4 9 0s6 4 9 0"/></svg>Giao tiếp</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="14" rx="3"/></svg>Ôn tập</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/></svg>Sổ tay</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Hồ sơ</button>
+</nav><div style="flex:1;display:flex;flex-direction:column;min-width:0"><div class="top">
+<button class="x" aria-label="Quay lại"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+<p class="cap" style="flex:none">Nối ý</p>
+
+<div class="dots" role="img" aria-label="Bước 5 trên 7" style="max-width:420px;margin-left:auto"><i class="dn"></i><i class="dn"></i><i class="dn"></i><i class="dn"></i><i class="cu"></i><i class=""></i><i class=""></i></div>
+<button class="x" aria-label="Lưu và thoát" style="margin:0 -10px 0 0"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<div class="work"><section class="col left"><p class="cap">Câu bạn đã ráp</p><div class="card flat" style="gap:8px"><p class="t"><b>1</b> I think big cities offer more <span class="ok">job opportunities</span>.</p><p class="t"><b>2</b> <span class="ok">The cost of living</span> there is very high.</p></div>
+<p class="h2">Hai ý này quan hệ thế nào?</p><div class="seg" style="display:flex;background:#E7F2FC;border-radius:999px;padding:4px;gap:4px"><button class="qz" style="flex:1;min-height:48px;border:0;background:transparent;justify-content:center">Vì… nên</button><button class="qz on" style="flex:1;min-height:48px;justify-content:center;background:#FFFFFF">Trái ngược</button><button class="qz" style="flex:1;min-height:48px;border:0;background:transparent;justify-content:center">Thêm ý</button></div>
+<div class="card soft"><p class="t" style="font-size:15px;line-height:22px">App nghĩ hai ý này <b>trái ngược</b>: ý 1 là điểm tốt, ý 2 là điểm khó.</p></div></section><section class="col right"><p class="cap">Bước 2 · Chọn cách nối</p>
+<button class="opt on"><span class="lv">although</span><span class="of">Although + ý 1, ý 2.</span></button>
+<button class="opt"><span class="lv">while</span><span class="of">While + ý 1, ý 2.</span></button>
+<button class="opt"><span class="lv">however</span><span class="of">Ý 1. However, ý 2.</span></button>
+<p class="cap">Câu bạn ghép</p><div class="field">Although big cities offer more <span class="ok">job opportunities</span>, <span class="ok">the cost of living</span> there is very high.<span class="caret"></span></div><div class="row"><button class="btn2" style="min-height:48px"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Nghe</button><p class="s">Sửa thẳng trong ô nếu muốn.</p></div></section></div>
+<div class="foot2"><button class="btn" style="min-width:240px">Sang phần nói</button></div></div></div></div>
+<div style="display:flex;flex-direction:column;gap:12px;width:1280px">
+<div><h2 class="olbl">R-03 · Chọn mức hỗ trợ (trước khi chạm micro)</h2><p class="note"><b>Trái:</b> câu hỏi và 3 mức. Mặc định Chỉ từ khoá. <b>Phải:</b> những gì sẽ thấy khi nói, và micro 72px ở giữa dưới (Space trên bàn phím).</p></div>
+<div class="fr"><nav class="rail" aria-label="Điều hướng chính">
+<button class="ri on"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 20l6-11 4 6 3-4 5 9z"/></svg>IELTS</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12c3-4 6 4 9 0s6 4 9 0"/></svg>Giao tiếp</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="14" rx="3"/></svg>Ôn tập</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/></svg>Sổ tay</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Hồ sơ</button>
+</nav><div style="flex:1;display:flex;flex-direction:column;min-width:0"><div class="top">
+<button class="x" aria-label="Quay lại"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+<p class="cap" style="flex:none">Nói</p>
+
+<div class="dots" role="img" aria-label="Bước 6 trên 7" style="max-width:420px;margin-left:auto"><i class="dn"></i><i class="dn"></i><i class="dn"></i><i class="dn"></i><i class="dn"></i><i class="cu"></i><i class=""></i></div>
+<button class="x" aria-label="Lưu và thoát" style="margin:0 -10px 0 0"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<div class="work"><section class="col left"><p class="s"><b style="color:#0E2A47">Part 3 ·</b> Why do many young people move to big cities?</p><h1 class="h">Why do many young people move to big cities?</h1><p class="h2">Khi nói, bạn muốn nhìn bao nhiêu?</p>
+<button class="opt"><span><span class="of">Nhìn cả câu</span><span class="ov">3 câu bạn đã ráp và câu đã nối</span></span></button>
+<button class="opt on"><span><span class="of">Chỉ từ khoá</span><span class="ov">Cụm + từ nối + đầu khung</span></span><span class="sug">GỢI Ý CHO BẠN</span></button>
+<button class="opt"><span><span class="of">Tự nói</span><span class="ov">Chỉ câu hỏi</span></span></button></section><section class="col right"><p class="cap">Bạn sẽ thấy khi nói</p><div class="kw"><span class="ck"></span>job opportunities · although</div><div class="kw"><span class="ck"></span>the cost of living · I think…</div><div class="kw"><span class="ck"></span>a fast pace of life · I find … quite…</div><div style="flex:1"></div><div style="display:flex;flex-direction:column;align-items:center;gap:8px"><button class="mic" aria-label="Bắt đầu ghi âm"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><p class="s">Chạm micro để bắt đầu · Space trên bàn phím</p></div></section></div>
+<div class="foot2"><button class="lnk">Gõ chữ thay</button></div></div></div></div>
+<div style="display:flex;flex-direction:column;gap:12px;width:1280px">
+<div><h2 class="olbl">R-01 · Đang ghi, mức Chỉ từ khoá</h2><p class="note"><b>Trái:</b> đồng hồ, transcript hiện dần (dòng cuối luôn thấy). <b>Phải:</b> dòng hỗ trợ tự tick khi nói ra cụm; đổi mức không dừng micro; Gợi ý · nút dừng · Cụm từ ở giữa dưới. Khay gợi ý R-02 mở ngay trên hàng nút.</p></div>
+<div class="fr"><nav class="rail" aria-label="Điều hướng chính">
+<button class="ri on"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 20l6-11 4 6 3-4 5 9z"/></svg>IELTS</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12c3-4 6 4 9 0s6 4 9 0"/></svg>Giao tiếp</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="14" rx="3"/></svg>Ôn tập</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/></svg>Sổ tay</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Hồ sơ</button>
+</nav><div style="flex:1;display:flex;flex-direction:column;min-width:0"><div class="top">
+
+<p class="cap" style="flex:none">Đang ghi</p>
+
+<div class="dots" role="img" aria-label="Bước 6 trên 7" style="max-width:420px;margin-left:auto"><i class="dn"></i><i class="dn"></i><i class="dn"></i><i class="dn"></i><i class="dn"></i><i class="cu"></i><i class=""></i></div>
+<button class="x" aria-label="Lưu và thoát" style="margin:0 -10px 0 0"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<div class="work"><section class="col left"><p class="s"><b style="color:#0E2A47">Part 3 ·</b> Why do many young people move to big cities?</p><div class="row"><span style="width:12px;height:12px;border-radius:999px;background:#D64545"></span><p class="h" style="font-size:28px">00:21</p><span class="s">Đang nghe</span></div><div class="card flat" style="flex:1"><p class="cap">Bạn đang nói</p><p class="t" style="font-size:18px;line-height:30px">I think big cities offer more job opportunity. Although big cities offer more job opportunities, the cost of living there is very high…</p></div></section><section class="col right"><div class="seg" style="display:flex;background:#E7F2FC;border-radius:999px;padding:4px;gap:4px"><button class="qz" style="flex:1;min-height:44px;border:0;background:transparent;justify-content:center;font-size:15px">Cả câu</button><button class="qz on" style="flex:1;min-height:44px;justify-content:center;background:#FFFFFF;font-size:15px">Từ khoá</button><button class="qz" style="flex:1;min-height:44px;border:0;background:transparent;justify-content:center;font-size:15px">Tự nói</button></div><div class="kw done"><span class="ck">✓</span>job opportunities · although</div><div class="kw done"><span class="ck">✓</span>the cost of living · I think…</div><div class="kw"><span class="ck"></span>a fast pace of life · I find … quite…</div>
+<div class="card soft" style="gap:6px"><div class="row" style="justify-content:space-between"><p class="cap">Khung câu</p><span class="s">• • ○</span></div><p class="t" style="font-size:18px">I find <span class="gap" style="min-width:90px">____</span> quite <span class="gap" style="min-width:70px">____</span>.</p><button class="lnk" style="padding:0">Xem cả câu</button></div>
+<div style="flex:1"></div><div class="row" style="justify-content:center;gap:24px"><button class="hint"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.6.6 1 1.4 1 2.5h6c0-1.1.4-1.9 1-2.5A6 6 0 0 0 12 3z"/></svg>Gợi ý</button><button class="mic rec" aria-label="Dừng ghi"><svg class="icl" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg></button><button class="hint"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 4a2 2 0 1 1 4 0v2h4v4h-2a2 2 0 1 0 0 4h2v4h-4v-2a2 2 0 1 0-4 0v2H6v-4h2a2 2 0 1 0 0-4H6V6h4z"/></svg>Cụm từ</button></div><p class="s" style="text-align:center">Chạm để dừng · Space trên bàn phím</p></section></div>
+<div class="foot2"><span class="s">Không có âm thanh nào của app khi đang ghi</span></div></div></div></div>
+<div style="display:flex;flex-direction:column;gap:12px;width:1280px">
+<div><h2 class="olbl">K-01 · Kết quả, đường Chọn cụm</h2><p class="note"><b>Trái:</b> đã lưu + cụm đã học, "Bạn đã dùng", thẻ Tiếp theo. <b>Phải:</b> bạn đã nói, bản tự nhiên/nâng cấp, góp ý chính, Học thêm. Không cần cuộn để thấy Xong.</p></div>
+<div class="fr"><nav class="rail" aria-label="Điều hướng chính">
+<button class="ri on"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 20l6-11 4 6 3-4 5 9z"/></svg>IELTS</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12c3-4 6 4 9 0s6 4 9 0"/></svg>Giao tiếp</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="14" rx="3"/></svg>Ôn tập</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/></svg>Sổ tay</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Hồ sơ</button>
+</nav><div style="flex:1;display:flex;flex-direction:column;min-width:0"><div class="top">
+
+<p class="cap" style="flex:none">Kết quả</p>
+
+<div class="dots" role="img" aria-label="Bước 7 trên 7" style="max-width:420px;margin-left:auto"><i class="dn"></i><i class="dn"></i><i class="dn"></i><i class="dn"></i><i class="dn"></i><i class="dn"></i><i class="cu"></i></div>
+<button class="x" aria-label="Lưu và thoát" style="margin:0 -10px 0 0"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<div class="work"><section class="col left"><div class="card" style="background:#E3F7EF;border-color:transparent;box-shadow:none;flex-direction:row;align-items:center"><span style="color:#1E7A5C"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></span><p class="t" style="flex:1;font-weight:800;color:#1E7A5C">Đã lưu lượt nói</p><span class="tag" style="background:#FFFFFF;color:#1E7A5C">+20 XP</span></div>
+<div class="card flat" style="gap:4px"><p class="h2">Bạn đã học xong 3 cụm</p><p class="s">job opportunities · the cost of living · a fast pace of life</p><div class="row"><div class="bar" style="flex:1"><i style="width:43%"></i></div><span class="s">Quê hương: 3/7 cụm</span></div></div>
+<p class="cap">Bạn đã dùng</p><div class="grid2"><div class="stat"><span class="s">Cụm</span><b>2/3 cụm</b></div><div class="stat"><span class="s">Ý nối</span><b>although</b></div><div class="stat"><span class="s">Khung</span><b>I think… · I find…</b></div><div class="stat"><span class="s">Mức hỗ trợ</span><b>Chỉ từ khoá</b></div></div>
+<div class="next"><p class="cap">Tiếp theo</p><p class="t"><b>Luyện sâu: a fast pace of life</b></p><p class="s">Bạn đã ráp câu với cụm này nhưng chưa nói ra trong lượt vừa rồi.</p></div></section><section class="col right"><div class="card flat" style="gap:4px"><p class="cap">Bạn đã nói · 0:31</p><p class="t" style="color:#4C6683">I think big cities offer more job opportunity. Although…</p></div>
+<div class="card"><div class="tabs"><button class="tab">Bản tự nhiên</button><button class="tab on">Bản nâng cấp · 6.0</button></div><p class="t">I think big cities offer more <span class="ok">job opportunities</span>. Although they offer more jobs, <span class="ok">the cost of living</span> there is very high.</p></div>
+<div class="card soft" style="gap:4px"><p class="t">Bạn nối hai ý bằng <b>although</b> rất rõ.</p><p class="t"><b>Thử:</b> more job opportunity → <b>more job opportunities</b></p></div>
+<p class="cap">Học thêm</p><div class="grid2"><div class="xrow" style="min-height:52px"><span class="xi" style="width:32px;height:32px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 4a2 2 0 1 1 4 0v2h4v4h-2a2 2 0 1 0 0 4h2v4h-4v-2a2 2 0 1 0-4 0v2H6v-4h2a2 2 0 1 0 0-4H6V6h4z"/></svg></span><span class="xt"><b style="font-size:15px">Luyện sâu cụm</b></span></div><div class="xrow" style="min-height:52px"><span class="xi" style="width:32px;height:32px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg></span><span class="xt"><b style="font-size:15px">Mở rộng câu</b></span></div><div class="xrow" style="min-height:52px"><span class="xi" style="width:32px;height:32px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg></span><span class="xt"><b style="font-size:15px">Đổi khung</b></span></div><div class="xrow" style="min-height:52px"><span class="xi" style="width:32px;height:32px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg></span><span class="xt"><b style="font-size:15px">Bài mẫu từ cụm</b></span></div></div></section></div>
+<div class="foot2"><button class="btn2">Nói lại, ít gợi ý hơn</button><button class="btn" style="min-width:240px">Xong</button></div></div></div></div>
+<div style="display:flex;flex-direction:column;gap:12px;width:1280px">
+<div><h2 class="olbl">K-01 · Kết quả, đường Tự nói (chuyển từ L-01 sang B, 30/11/2026)</h2><p class="note"><b>Trái:</b> đã lưu, nghe lại bản ghi, bạn đã nói (số gợi ý đã dùng), góp ý chính. <b>Phải:</b> bản tự nhiên / bản nâng cấp / bài mẫu theo band trong một thẻ có tab, cụm tô màu chạm để lưu, Học thêm. Bài mẫu theo band chỉ có sau lượt nói.</p></div>
+<div class="fr"><nav class="rail" aria-label="Điều hướng chính">
+<button class="ri on"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 20l6-11 4 6 3-4 5 9z"/></svg>IELTS</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12c3-4 6 4 9 0s6 4 9 0"/></svg>Giao tiếp</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="14" rx="3"/></svg>Ôn tập</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/></svg>Sổ tay</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Hồ sơ</button>
+</nav><div style="flex:1;display:flex;flex-direction:column;min-width:0"><div class="top">
+
+<p class="cap" style="flex:none">Kết quả</p>
+
+<span style="margin-left:auto"></span>
+<button class="x" aria-label="Lưu và thoát" style="margin:0 -10px 0 0"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<div class="work"><section class="col left"><div class="card" style="background:#E3F7EF;border-color:transparent;box-shadow:none;flex-direction:row;align-items:center"><span style="color:#1E7A5C"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></span><p class="t" style="flex:1;font-weight:800;color:#1E7A5C">Đã lưu lượt nói</p><span class="tag" style="background:#FFFFFF;color:#1E7A5C">+20 XP</span></div>
+<h1 class="h">Do you give gifts to your family?</h1>
+<div class="card flat" style="flex-direction:row;align-items:center;gap:12px"><button class="play" aria-label="Phát bản ghi của bạn" style="background:#E3F1FC"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button><div class="bar" style="flex:1"><i style="width:0"></i></div><span class="s">0:00 / 0:26</span></div>
+<div class="card flat" style="gap:4px"><div class="row" style="justify-content:space-between"><p class="cap">Bạn đã nói</p><span class="tag">Dùng 2 gợi ý</span></div><p class="t" style="color:#4C6683">I rarely buy gift for my parent. I think study good is the best gift for them.</p></div>
+<div class="card soft" style="gap:4px"><p class="t">Bạn nói rõ ý chính và có lý do rất riêng: học tốt là món quà cho bố mẹ.</p><p class="t"><b>Thử:</b> study good → <b>do well at school</b></p><button class="lnk" style="padding:0;min-height:40px">Xem góp ý thứ hai ›</button></div></section><section class="col right"><div class="card"><div class="tabs"><button class="tab">Bản tự nhiên</button><button class="tab on">Bản nâng cấp · 5.5</button><button class="tab">Bài mẫu theo band</button></div><p class="t">I rarely buy gifts for my parents. I think <span class="ok">doing well at school</span> is the best gift I can give them, because it <span class="ok">makes them proud</span>.</p><div class="row" style="justify-content:space-between"><p class="s">Chạm cụm tô màu để xem nghĩa và lưu.</p><button class="btn2" style="min-height:44px;font-size:15px">Shadowing bản này</button></div></div>
+<p class="cap">Học thêm</p><div class="grid2"><div class="xrow" style="min-height:64px"><span class="xi" style="width:32px;height:32px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg></span><span class="xt"><b style="font-size:15px">Nói lại</b><span class="s" style="font-size:13px">Thử dùng do well at school</span></span></div><div class="xrow" style="min-height:64px"><span class="xi" style="width:32px;height:32px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 4a2 2 0 1 1 4 0v2h4v4h-2a2 2 0 1 0 0 4h2v4h-4v-2a2 2 0 1 0-4 0v2H6v-4h2a2 2 0 1 0 0-4H6V6h4z"/></svg></span><span class="xt"><b style="font-size:15px">Luyện kỹ cụm</b><span class="s" style="font-size:13px">cụm vừa bí: make someone proud</span></span></div><div class="xrow" style="min-height:64px"><span class="xi" style="width:32px;height:32px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 4a2 2 0 1 1 4 0v2h4v4h-2a2 2 0 1 0 0 4h2v4h-4v-2a2 2 0 1 0-4 0v2H6v-4h2a2 2 0 1 0 0-4H6V6h4z"/></svg></span><span class="xt"><b style="font-size:15px">Ráp câu</b><span class="s" style="font-size:13px">với cụm từ bản sửa</span></span></div><div class="xrow" style="min-height:64px"><span class="xi" style="width:32px;height:32px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg></span><span class="xt"><b style="font-size:15px">Bài mẫu chủ đề</b><span class="s" style="font-size:13px">dễ và nâng cao</span></span></div></div></section></div>
+<div class="foot2"><button class="btn2">Nói lại</button><button class="btn" style="min-width:240px">Xong</button></div></div></div></div>
+<div style="display:flex;flex-direction:column;gap:12px;width:1280px">
+<div><h2 class="olbl">Q-02 · Câu đã nói</h2><p class="note"><b>Trái:</b> câu hỏi, lượt gần nhất, lịch sử, cụm đã lưu, "Học cụm khác". <b>Phải:</b> mọi phần Học thêm kèm tiến trình (số lần). Nút chính Nói lượt mới.</p></div>
+<div class="fr"><nav class="rail" aria-label="Điều hướng chính">
+<button class="ri on"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 20l6-11 4 6 3-4 5 9z"/></svg>IELTS</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12c3-4 6 4 9 0s6 4 9 0"/></svg>Giao tiếp</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="14" rx="3"/></svg>Ôn tập</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/></svg>Sổ tay</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Hồ sơ</button>
+</nav><div style="flex:1;display:flex;flex-direction:column;min-width:0"><div class="top">
+
+<p class="cap" style="flex:none">Quê hương · Part 3</p>
+
+<span style="margin-left:auto"></span>
+<button class="x" aria-label="Lưu và thoát" style="margin:0 -10px 0 0"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<div class="work"><section class="col left"><h1 class="h">Why do many young people move to big cities?</h1><button class="btn2" style="align-self:flex-start;min-height:44px"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Nghe</button>
+<div class="card flat" style="gap:4px"><div class="row" style="justify-content:space-between"><p class="cap">Lượt gần nhất · hôm nay</p><span class="s">Lịch sử (2) ›</span></div><p class="t">I think big cities offer more job opportunities. Although…</p></div>
+<div class="card soft" style="flex-direction:row;align-items:center"><span class="xt" style="flex:1"><b style="font-size:16px">Học cụm khác · còn 4 cụm</b><span class="s"> a peaceful atmosphere, be famous for…</span></span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></div>
+<p class="cap">Cụm đã lưu</p><div class="tiles"><span class="tl ph">job opportunities</span><span class="tl ph">the cost of living</span><span class="tl ph">a fast pace of life</span></div></section><section class="col right"><p class="cap">Học thêm</p><div class="xrow"><span class="xi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg></span><span class="xt"><b>Nói lại</b><span class="s">Chưa nói lại · Thử dùng a fast pace of life</span></span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></div><div class="xrow"><span class="xi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 4a2 2 0 1 1 4 0v2h4v4h-2a2 2 0 1 0 0 4h2v4h-4v-2a2 2 0 1 0-4 0v2H6v-4h2a2 2 0 1 0 0-4H6V6h4z"/></svg></span><span class="xt"><b>Luyện sâu cụm</b><span class="s">Chưa luyện</span></span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></div><div class="xrow"><span class="xi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg></span><span class="xt"><b>Mở rộng câu</b><span class="s">Đã mở rộng 1 lần</span></span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></div><div class="xrow"><span class="xi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg></span><span class="xt"><b>Đổi khung</b><span class="s">Đã đổi khung 1 lần</span></span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></div><div class="xrow"><span class="xi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg></span><span class="xt"><b>Bài mẫu từ cụm của bạn</b><span class="s">Đã học 1 lần</span></span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></div><div class="xrow"><span class="xi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg></span><span class="xt"><b>Bài mẫu chủ đề</b><span class="s">Bài mẫu dễ và nâng cao</span></span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></div></section></div>
+<div class="foot2"><button class="btn" style="min-width:240px">Nói lượt mới</button></div></div></div></div>
+<div style="display:flex;flex-direction:column;gap:12px;width:1280px">
+<div><h2 class="olbl">C-06 · Mở rộng câu (Học thêm)</h2><p class="note"><b>Trái:</b> 3 bậc, câu gốc, câu hỏi gợi mở, công thức, bậc sau. <b>Phải:</b> ô viết. Bậc đối lập: chỉ gõ vế sau Although, câu có lý do hiện cố định ngay dưới. Gợi ý chỉ mở sau khi đã thử.</p></div>
+<div class="fr"><nav class="rail" aria-label="Điều hướng chính">
+<button class="ri on"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 20l6-11 4 6 3-4 5 9z"/></svg>IELTS</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12c3-4 6 4 9 0s6 4 9 0"/></svg>Giao tiếp</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="14" rx="3"/></svg>Ôn tập</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/></svg>Sổ tay</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Hồ sơ</button>
+</nav><div style="flex:1;display:flex;flex-direction:column;min-width:0"><div class="top">
+<button class="x" aria-label="Quay lại"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+<p class="h" style="font-size:20px">Mở rộng câu</p>
+
+<span style="margin-left:auto"></span>
+
+</div>
+<div class="work"><section class="col left"><div class="steps"><div class="stp dn"><i></i><b>Câu đơn</b></div><div class="stp cu"><i></i><b>Thêm lý do</b></div><div class="stp"><i></i><b>Thêm đối lập</b></div></div>
+<div class="card" style="gap:4px"><p class="cap">Câu bạn đã ráp</p><p class="t" style="font-size:17px">I think big cities offer more <span class="ok">job opportunities</span>.</p></div>
+<p class="h2">Vì sao bạn thấy vậy? Nối thêm lý do</p><div class="fx"><p class="fm">… because + mệnh đề</p><p class="s">… vì …</p></div>
+<div class="next"><p class="s"><b style="color:#0E2A47">Bậc sau:</b> thêm đối lập với <b style="color:#17549A">Although…, …</b></p></div></section><section class="col right"><p class="cap">Câu dài hơn của bạn</p><div class="field" style="min-height:140px">I think big cities offer more job opportunities because there are many big companies<span class="caret"></span></div><p class="s">Bạn tự nối trước. Bí thì chạm Xem gợi ý.</p></section></div>
+<div class="foot2"><button class="lnk">Xem gợi ý</button><button class="btn" style="min-width:240px">Kiểm tra</button></div></div></div></div>
+<div style="display:flex;flex-direction:column;gap:12px;width:1280px">
+<div><h2 class="olbl">C-07 · Đổi khung (Học thêm)</h2><p class="note"><b>Trái:</b> câu đã ráp (tag khung cũ) và các khung khác cùng chức năng, khớp loại cụm, Dễ → Khó. <b>Phải:</b> công thức khung đang chọn, ô viết trống, kiểm tra cơ bản. Gợi ý câu chỉ mở sau khi đã thử.</p></div>
+<div class="fr"><nav class="rail" aria-label="Điều hướng chính">
+<button class="ri on"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 20l6-11 4 6 3-4 5 9z"/></svg>IELTS</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12c3-4 6 4 9 0s6 4 9 0"/></svg>Giao tiếp</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="14" rx="3"/></svg>Ôn tập</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/></svg>Sổ tay</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Hồ sơ</button>
+</nav><div style="flex:1;display:flex;flex-direction:column;min-width:0"><div class="top">
+<button class="x" aria-label="Quay lại"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+<p class="h" style="font-size:20px">Đổi khung</p>
+
+<span style="margin-left:auto"></span>
+
+</div>
+<div class="work"><section class="col left"><div class="card" style="gap:6px"><div class="row"><p class="cap" style="flex:1">Câu bạn đã ráp</p><span class="tag">Dễ · I think…</span></div><p class="t" style="font-size:17px">I think big cities offer more <span class="ok">job opportunities</span>.</p></div>
+<p class="h2">Nói cùng ý bằng khung khác</p>
+<button class="opt"><span class="lv">Dễ</span><span><span class="of">N + is really important to me</span><span class="ov">… rất quan trọng với tôi</span></span></button>
+<button class="opt on"><span class="lv">Vừa</span><span><span class="of">I find + N + quite + adj</span><span class="ov">Tôi thấy … khá …</span></span></button>
+<button class="opt"><span class="lv">Khó</span><span><span class="of">I strongly believe that + mệnh đề</span><span class="ov">Tôi tin chắc rằng…</span></span></button></section><section class="col right"><div class="fx"><p class="fm">I find + N + quite + adj</p><p class="s">Tôi thấy … khá …</p></div><p class="cap">Câu của bạn</p><div class="field" style="min-height:140px">I find <span class="ok">job opportunities</span> in big cities quite attractive.<span class="caret"></span></div><p class="s">Kiểm tra cơ bản: đúng cụm và đúng khung</p></section></div>
+<div class="foot2"><button class="lnk">Xem gợi ý câu</button><button class="btn" style="min-width:240px">Kiểm tra</button></div></div></div></div>
+<div style="display:flex;flex-direction:column;gap:12px;width:1280px">
+<div><h2 class="olbl">N-03 · Bài mẫu từ cụm của bạn (Học thêm)</h2><p class="note"><b>Trái:</b> bài ghép từ câu của bạn (Trả lời → Lý do → Ví dụ), câu nào cũng nghe được, Nghe cả bài. <b>Phải:</b> Điền cụm vào bài, thấy cùng lúc với bài mẫu (không phải chuyển chế độ như trên điện thoại). Shadowing / Thử nói khi ẩn mẫu thêm khi có S-01, M-05.</p></div>
+<div class="fr"><nav class="rail" aria-label="Điều hướng chính">
+<button class="ri on"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 20l6-11 4 6 3-4 5 9z"/></svg>IELTS</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12c3-4 6 4 9 0s6 4 9 0"/></svg>Giao tiếp</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="14" rx="3"/></svg>Ôn tập</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/></svg>Sổ tay</button>
+<button class="ri"><svg class="icl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Hồ sơ</button>
+</nav><div style="flex:1;display:flex;flex-direction:column;min-width:0"><div class="top">
+<button class="x" aria-label="Quay lại"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+<p class="h" style="font-size:20px">Bài mẫu từ cụm của bạn</p>
+<span class="tag mint" style="margin-left:8px;align-self:center">GHÉP TỪ CÂU CỦA BẠN</span>
+<span style="margin-left:auto"></span>
+
+</div>
+<div class="work"><section class="col left"><p class="s"><b style="color:#0E2A47">Part 3 ·</b> Why do many young people move to big cities?</p><div class="card soft" style="gap:16px;padding:18px"><div class="row" style="align-items:flex-start"><button class="play" aria-label="Nghe câu trả lời"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button><div><p class="cap" style="color:#17549A">Trả lời</p><p class="t">Although big cities offer more <span class="ok">job opportunities</span>, <span class="ok">the cost of living</span> there is very high.</p><span class="src">câu bạn nối</span></div></div><div class="row" style="align-items:flex-start"><button class="play" aria-label="Nghe câu lý do"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button><div><p class="cap" style="color:#17549A">Lý do</p><p class="t">I find <span class="ok">the fast pace of life</span> quite tiring.</p><span class="src">câu bạn ráp</span></div></div><div class="row" style="align-items:flex-start"><button class="play" aria-label="Nghe câu ví dụ"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button><div><p class="cap" style="color:#17549A">Ví dụ</p><p class="t">Many young people enjoy <span class="ok">the fast pace of life</span> in the city.</p><span class="src">câu ví dụ của cụm</span></div></div></div><button class="btn2" style="align-self:flex-start"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Nghe cả bài</button></section><section class="col right"><p class="cap">Điền cụm vào bài</p><div class="card" style="gap:14px"><p class="t" style="line-height:48px">Although big cities offer more <span class="gap f">job opportunities</span>, <span class="gap">____</span> there is very high.</p><p class="t" style="line-height:48px">I find <span class="gap">____</span> quite tiring.</p><p class="t" style="line-height:48px">Many young people enjoy <span class="gap">____</span> in the city.</p></div><p class="s">Chạm vào chỗ trống, rồi chọn cụm.</p><div class="tiles"><span class="tl ph">a fast pace of life</span><span class="tl ph used">job opportunities</span><span class="tl ph">the cost of living</span></div></section></div>
+<div class="foot2"><button class="btn" style="min-width:240px">Kiểm tra</button></div></div></div></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2728,"height":6830}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
