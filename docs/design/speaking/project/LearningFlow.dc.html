@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Luồng học luyện nói</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&amp;family=Nunito:wght@500;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+.bd{width:2200px;height:1070px;box-sizing:border-box;padding:40px;background:#DDE7F0;font-family:'Nunito',sans-serif;color:#0E2A47;display:flex;flex-direction:column;gap:24px}
+.h1{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:30px;line-height:36px;margin:0}
+.lead{font-size:16px;line-height:24px;color:#4C6683;font-weight:700;margin:4px 0 0}
+.cap{font-weight:900;font-size:12px;line-height:18px;letter-spacing:.8px;text-transform:uppercase;color:#4C6683;margin:0}
+.row{display:flex;align-items:center;gap:10px}
+.node{position:relative;background:#FFFFFF;border:1.5px solid #C9DBEA;border-radius:18px;padding:10px 14px;box-shadow:0 4px 14px rgba(31,111,184,.10);display:flex;flex-direction:column;gap:2px;min-width:150px;box-sizing:border-box}
+.node.opt{border-style:dashed;background:#F7FBFE;box-shadow:none}
+.node.key{border-color:#1A5FA6;background:#E3F1FC}
+.node.done{border-color:#8EDDC4;background:#E3F7EF}
+.code{font-weight:900;font-size:12px;letter-spacing:.6px;color:#17549A}
+.done .code{color:#1E7A5C}
+.nm{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:18px;line-height:22px}
+.ds{font-size:13px;line-height:18px;color:#4C6683;font-weight:700}
+.tag{display:inline-block;margin-top:4px;align-self:flex-start;font-size:11px;font-weight:900;line-height:16px;padding:1px 8px;border-radius:999px;background:#FFF;border:1px solid #C9DBEA;color:#4C6683}
+.ar{flex:none;color:#4C6683;font-weight:900;font-size:22px;line-height:1}
+.ar.d{color:#8FA7BF}
+.deb{position:absolute;top:-10px;right:-10px;min-width:26px;height:26px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:#0E2A47;color:#FFF;font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center}
+.lane{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.45);border-radius:22px;padding:14px 16px}
+.lname{width:150px;flex:none;display:flex;flex-direction:column;gap:2px}
+.lname b{font-family:'Baloo 2',sans-serif;font-size:18px;line-height:22px}
+.lname span{font-size:13px;color:#4C6683;font-weight:800}
+.grid{display:grid;grid-template-columns:200px 1fr 230px;gap:18px;align-items:stretch}
+.panel{background:rgba(255,255,255,.6);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.wrap{display:flex;flex-wrap:wrap;gap:12px}
+.note{background:#FFFFFF;border-radius:18px;padding:12px 16px;font-size:14px;line-height:20px;font-weight:700;color:#0E2A47}
+.note b{color:#17549A}
+.leg{display:flex;gap:18px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:800;color:#4C6683}
+.sw{display:inline-block;width:34px;height:20px;border-radius:8px;vertical-align:middle;margin-right:6px;border:1.5px solid #C9DBEA;background:#FFF}
+</style>
+</helmet>
+<div class="bd">
+
+<div class="row" style="justify-content:space-between;align-items:flex-start">
+<div>
+<h1 class="h1">Luồng học luyện nói (đúng code trên main, 01/12/2026)</h1>
+<p class="lead">Một lượt học = một lượt nói, xong ở K-01. Trước K-01 không có bài mẫu. Mọi thứ sau K-01 là Học thêm, tự chọn.</p>
+</div>
+<div class="leg">
+<span><i class="sw"></i>Màn trên đường chính</span>
+<span><i class="sw" style="border-style:dashed;background:#F7FBFE"></i>Có điều kiện / tuỳ chọn</span>
+<span><i class="sw" style="background:#E3F7EF;border-color:#8EDDC4"></i>Điểm xong bài</span>
+<span><i class="deb" style="position:static;display:inline-flex;vertical-align:middle;margin-right:6px">D1</i>Câu hỏi debate (prompt Astra)</span>
+</div>
+</div>
+
+<!-- Vào bài -->
+<div class="row">
+<div class="node"><span class="code">BẢN ĐỒ</span><span class="nm">Chặng câu hỏi</span><span class="ds">Núi IELTS · chạm chặng → sheet → Bắt đầu</span></div>
+<span class="ar">→</span>
+<div class="node"><span class="code">CHƯA NÓI</span><span class="nm">Q-01 Câu hỏi</span><span class="ds">Chọn cách học (bên dưới)</span></div>
+<span class="ar" style="margin-left:24px">·</span>
+<div class="node"><span class="code">ĐÃ NÓI · "Mở lại"</span><span class="nm">Q-02 Câu đã nói</span><span class="ds">Lượt gần nhất · Học thêm có đếm số lần</span></div>
+<span class="ar">→</span>
+<div class="node opt"><span class="nm" style="font-size:16px">Nói lượt mới</span><span class="ds">về Q-01</span></div>
+<div class="node opt"><span class="nm" style="font-size:16px">Học cụm khác · còn N cụm</span><span class="ds">vào thẳng C-01</span></div>
+<div class="node opt"><span class="nm" style="font-size:16px">Các phần Học thêm</span><span class="ds">như ô Học thêm dưới cùng</span></div>
+</div>
+
+<div class="grid">
+<!-- Q-01 -->
+<div class="node key" style="justify-content:center;gap:8px">
+<span class="code">Q-01</span><span class="nm">Câu hỏi + chọn cách</span>
+<span class="ds">Thẻ "Tự nói": <b>Nói ngay</b> / <b>Ghi ý trước</b> ("Xem ý đã ghi" nếu đã có)</span>
+<span class="ds">Thẻ "Chọn cụm"</span>
+<span class="tag">Gợi ý ý (tiếng Việt) vẫn có ở đây</span>
+</div>
+
+<!-- Ba đường -->
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="lane">
+<div class="lname"><b>Nói ngay</b><span>3 màn · ~2 phút</span></div>
+<span class="ar">→</span>
+<div class="node opt"><span class="code">N-01 · PART 2</span><span class="nm">Thẻ đề</span><span class="ds">Không bắt chờ hết phút</span></div>
+<span class="ar">→</span>
+<div class="node"><span class="code">R-01 + R-02</span><span class="nm">Ghi âm</span><span class="ds">Mic 72px · khay gợi ý Ý → Cụm từ → Khung câu</span></div>
+</div>
+
+<div class="lane">
+<div class="lname"><b>Ghi ý trước</b><span>4 màn · 3–4 phút</span></div>
+<span class="ar">→</span>
+<div class="node"><span class="code">N-01</span><span class="nm">Ghi ý</span><span class="ds">Việt/Anh, tự lưu · Part 2: thẻ đề + 1 phút</span></div>
+<span class="ar">→</span>
+<div class="node"><span class="code">R-01 + R-02</span><span class="nm">Ghi âm</span><span class="ds">Ý đã ghi nằm ở nấc Ý trong khay</span></div>
+</div>
+
+<div class="lane" style="background:rgba(227,241,252,.75)">
+<div class="lname"><b>Chọn cụm (học kỹ)</b><span>7 màn · 8–10 phút</span></div>
+<span class="ar">→</span>
+<div class="node"><span class="deb">D1</span><span class="code">C-01</span><span class="nm">Chọn 1–3 cụm</span><span class="ds">Nghe, nghĩa · cụm đã học ✓ xếp sau</span></div>
+<span class="ar">→</span>
+<div class="node"><span class="deb">D2</span><span class="code">C-02</span><span class="nm">Hiểu cụm</span><span class="ds">4 dạng × mỗi cụm: gặp, nghĩa, nghe, cụm trong câu</span><span class="tag">"Bỏ qua, nói luôn" → R-01</span></div>
+<span class="ar">→</span>
+<div class="node"><span class="deb">D3</span><span class="code">C-04</span><span class="nm">Ráp câu</span><span class="ds">Mỗi cụm 1 câu · khung Dễ/Vừa/Khó · thẻ từ hoặc gõ</span><span class="tag">Bỏ cụm ở mức 4–5</span></div>
+<span class="ar d">⇢</span>
+<div class="node opt"><span class="deb">D4</span><span class="code">C-05</span><span class="nm">Nối ý</span><span class="ds">Quan hệ → từ nối + công thức</span><span class="tag">Chỉ khi ≥ 2 cụm</span></div>
+<span class="ar d">⇢</span>
+<div class="node opt"><span class="code">N-01 · PART 2</span><span class="nm">Thẻ đề</span></div>
+<span class="ar">→</span>
+<div class="node"><span class="code">R-03 + R-01</span><span class="nm">Mức hỗ trợ + ghi âm</span><span class="ds">Cả câu / Từ khoá (mặc định) / Tự nói · tự tick cụm</span></div>
+</div>
+</div>
+
+<!-- K-01 -->
+<div class="node done" style="justify-content:center;gap:8px">
+<span class="deb">D6</span>
+<span class="code">K-01 · XONG BÀI</span><span class="nm">Kết quả</span>
+<span class="ds">"Đã lưu lượt nói", +XP, tick bản đồ</span>
+<span class="ds">Bản tự nhiên + 1 góp ý chính · chạm cụm → lưu sổ tay (K-02)</span>
+<span class="ds">Chọn cụm: "Bạn đã dùng", học xong N cụm, thẻ Tiếp theo, lên mức cụm</span>
+<span class="tag">Xong → bản đồ · Nói lại (≤ 3 lượt)</span>
+</div>
+</div>
+
+<!-- Học thêm -->
+<div class="row" style="align-items:stretch;gap:18px">
+<div class="panel" style="flex:1.25">
+<p class="cap">Học thêm sau đường Chọn cụm <span class="deb" style="position:static;display:inline-flex;margin-left:6px">D5</span></p>
+<div class="wrap">
+<div class="node opt"><span class="code">K-03</span><span class="nm">Nói lại, ít gợi ý hơn</span><span class="ds">Nút phụ ở K-01</span></div>
+<div class="node opt"><span class="code">C-03</span><span class="nm">Luyện sâu cụm</span><span class="ds">match · gap · order · write + ghép câu</span></div>
+<div class="node opt"><span class="code">C-06</span><span class="nm">Mở rộng câu</span><span class="ds">câu đơn → because → although</span></div>
+<div class="node opt"><span class="code">C-07</span><span class="nm">Đổi khung</span><span class="ds">khi câu đã ráp ở khung Dễ</span></div>
+<div class="node opt"><span class="code">N-03</span><span class="nm">Bài mẫu từ cụm</span><span class="ds">ghép từ câu của bạn · nghe · điền cụm</span></div>
+<div class="node opt"><span class="nm">Bài mẫu</span><span class="ds">sheet bài mẫu chủ đề</span></div>
+</div>
+</div>
+<div class="panel" style="flex:1">
+<p class="cap">Học thêm sau đường Tự nói</p>
+<div class="wrap">
+<div class="node opt"><span class="code">K-03</span><span class="nm">Nói lại có mục tiêu</span><span class="ds">thử dùng một cụm / thêm lý do</span></div>
+<div class="node opt"><span class="code">C-03</span><span class="nm">Luyện kỹ cụm</span><span class="ds">đủ 8 dạng · cụm vừa bí đứng đầu</span></div>
+<div class="node opt"><span class="code">C-04</span><span class="nm">Ráp câu</span><span class="ds">với cụm từ bản sửa</span></div>
+<div class="node opt"><span class="nm">Bài mẫu</span><span class="ds">sheet bài mẫu chủ đề</span></div>
+</div>
+</div>
+<div class="panel" style="flex:.8">
+<p class="cap">Chưa làm (sẽ vào Học thêm)</p>
+<div class="wrap">
+<div class="node opt" style="opacity:.7"><span class="code">N-02</span><span class="nm">Câu mẫu từ ý đã ghi</span></div>
+<div class="node opt" style="opacity:.7"><span class="code">S-01</span><span class="nm">Shadowing</span></div>
+<div class="node opt" style="opacity:.7"><span class="code">M-01…M-05</span><span class="nm">Học thuộc</span></div>
+</div>
+</div>
+</div>
+
+<div class="row" style="gap:14px;align-items:stretch">
+<div class="note" style="flex:1"><b>Back:</b> khay/sheet thu trước · đang ghi hỏi "Bỏ lượt đang ghi?" · các bước trước nói về màn trước, giữ cụm và ghi chú · K-01 về bản đồ · Học thêm về nơi đã mở.</div>
+<div class="note" style="flex:1"><b>Lưu:</b> lượt nói khi K-01 hiện · ghi chú mỗi lần gõ · câu đã ráp/nối khi Kiểm tra/Ghép · mức cụm và cụm đã học khi lưu ở K-01 · Học thêm đếm số lần.</div>
+<div class="note" style="flex:1"><b>Debate:</b> D1 độ dài đường Chọn cụm · D2 số bài C-02 · D3 chọn khung, thẻ từ, kiểm tra cơ bản · D4 C-05 có nên trên đường chính · D5 chồng việc ở Học thêm · D6 luật mức cụm. D7 (25 khung) và D8 (điều chưa hỏi) không gắn màn.</div>
+</div>
+
+</div>
+</x-dc>
+</body>
+</html>
