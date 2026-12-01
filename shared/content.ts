@@ -113,6 +113,53 @@ export type PhraseUse = {
   hint: string;
 };
 
+/** One tier-2 chip option for "Học cùng Giọt" (Y-02 → Y-03, SPEAKING.md §2.8): two taps produce a ready sentence containing a focus phrase. */
+export type GiotOption = {
+  id: string;
+  /** Short Vietnamese chip label (≤ 6 words). */
+  vi: string;
+  /** Spoken A2–B1 English sentence (1–2 sentences, ≤ 25 words) containing `phrase`. */
+  en: string;
+  /** One focus phrase of this lesson. */
+  phrase: string;
+  /** 2–4 keywords from `en` for the speaking tray when answering the full question. */
+  keywords: string[];
+};
+
+/** One tier-1 idea chip for "Học cùng Giọt" (Y-02, SPEAKING.md §2.8), expanding into 3 tier-2 options. */
+export type GiotIdea = {
+  id: string;
+  /** Concrete Vietnamese idea chip (≤ 5 words). */
+  vi: string;
+  /** Tier-2 follow-up question from Giọt in Vietnamese (≤ 12 words, ends with "?"). */
+  ask: string;
+  /** Simple fallback sentence for "Dùng ý này luôn" (≤ 14 words). */
+  en: string;
+  /** Exactly 3 tier-2 options refining this idea. */
+  options: GiotOption[];
+};
+
+/** One short listen-and-repeat model answer for "Học cùng Giọt" (bài mẫu, SPEAKING.md §2.8). */
+export type GiotSample = {
+  id: string;
+  /** Vietnamese title describing what the speaker talks about (≤ 8 words). */
+  title: string;
+  /** 3 sentences for Part 1/3, or 4–6 sentences for Part 2; each ≤ 20 words. */
+  sentences: string[];
+  /** Focus phrases appearing in this sample (at least 1). */
+  phrases: string[];
+};
+
+/** "Học cùng Giọt" content for one IELTS question (`content/giot.json`; Y-01, Y-02, Y-03 and bài mẫu, SPEAKING.md §2.8). */
+export type GiotLesson = {
+  /** Opening question from Giọt at Y-01 in Vietnamese (≤ 14 words, ends with "?"). */
+  ask: string;
+  /** 4–6 tier-1 idea chips shown at Y-02. */
+  ideas: GiotIdea[];
+  /** 2–3 distinct short model answers for listen-and-repeat. */
+  samples: GiotSample[];
+};
+
 /**
  * `content/meta.json`: the content version and what was renamed on the way.
  * `changes[n]` lists renames made when content went from version n to n + 1:
@@ -128,6 +175,7 @@ export type ContentBundle = {
   talk: TalkTopic[];
   patterns: Pattern[];
   uses: Record<string, Record<string, PhraseUse>>;
+  giot: Record<string, GiotLesson>;
   meta: ContentMeta;
 };
 
@@ -142,6 +190,9 @@ const ROLES = ['plus', 'minus', 'cause', 'effect', 'fact'];
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isStr = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0;
 const isStrList = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === 'string');
+const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
+const sentenceCount = (s: string) => s.trim().split(/[.!?]+/).filter((part) => part.trim().length > 0).length;
+const KEBAB_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /**
  * Checks the whole content bundle. Returns human-readable errors; an empty list means valid.
@@ -167,6 +218,8 @@ export function validateContent(bundle: ContentBundle): string[] {
 
   const lessonIds = new Set<string>();
   const unitPhrases = new Map<string, Set<string>>(); // IELTS lesson id → phrases of its unit
+  const lessonFocus = new Map<string, Set<string>>(); // IELTS lesson id → focus phrases
+  const lessonPart = new Map<string, number>(); // IELTS lesson id → part (1, 2 or 3)
   const addId = (where: string, id: string) => {
     if (lessonIds.has(id)) err(`${where}: duplicate lesson id '${id}'`);
     lessonIds.add(id);
@@ -249,6 +302,8 @@ export function validateContent(bundle: ContentBundle): string[] {
           else {
             addId(lw, l.id);
             unitPhrases.set(l.id, phrases);
+            if ([1, 2, 3].includes(l.part as number)) lessonPart.set(l.id, l.part as number);
+            if (isStrList(l.focus)) lessonFocus.set(l.id, new Set(l.focus));
           }
           if (![1, 2, 3].includes(l.part as number)) err(`${lw}: part must be 1, 2 or 3`);
           if (l.part === 2 && !(isStrList(l.bullets) && l.bullets.length > 0)) err(`${lw}: Part 2 needs bullets`);
@@ -341,6 +396,140 @@ export function validateContent(bundle: ContentBundle): string[] {
         const pats = use.patterns;
         if (!isStrList(pats) || pats.length < 2 || pats.length > 3) err(`${pw}: patterns must list 2 or 3 pattern ids`);
         else for (const id of pats) if (!patternIds.has(id)) err(`${pw}: unknown pattern id '${id}'`);
+      }
+    }
+  }
+
+  // giot
+  if (!isObj(b.giot)) err('giot: must be an object keyed by lesson id');
+  else {
+    for (const [lessonId, lesson] of Object.entries(b.giot)) {
+      const lw = `giot: lesson '${lessonId}'`;
+      if (!unitPhrases.has(lessonId)) {
+        err(`${lw}: no such IELTS lesson`);
+        continue;
+      }
+      if (!isObj(lesson)) {
+        err(`${lw}: must be an object`);
+        continue;
+      }
+      const focus = lessonFocus.get(lessonId) ?? new Set<string>();
+      const part = lessonPart.get(lessonId);
+
+      if (!isStr(lesson.ask)) err(`${lw}: ask is required`);
+      else {
+        if (wordCount(lesson.ask) > 14) err(`${lw}: ask must be at most 14 words`);
+        if (!lesson.ask.trim().endsWith('?')) err(`${lw}: ask must end with '?'`);
+      }
+
+      const usedIds = new Set<string>();
+      if (!Array.isArray(lesson.ideas) || lesson.ideas.length < 4 || lesson.ideas.length > 6) {
+        err(`${lw}: ideas must have 4 to 6 items`);
+      } else {
+        for (const [i, idea] of (lesson.ideas as unknown[]).entries()) {
+          if (!isObj(idea)) {
+            err(`${lw}, idea ${i}: must be an object`);
+            continue;
+          }
+          const iw = `${lw}, idea '${isStr(idea.id) ? idea.id : i}'`;
+          if (!isStr(idea.id)) err(`${iw}: id is required`);
+          else {
+            if (!KEBAB_ID.test(idea.id)) err(`${iw}: id must be kebab-case`);
+            if (usedIds.has(idea.id)) err(`${iw}: duplicate id '${idea.id}'`);
+            usedIds.add(idea.id);
+          }
+          if (!isStr(idea.vi)) err(`${iw}: vi is required`);
+          else if (wordCount(idea.vi) > 5) err(`${iw}: vi must be at most 5 words`);
+          if (!isStr(idea.ask)) err(`${iw}: ask is required`);
+          else {
+            if (wordCount(idea.ask) > 12) err(`${iw}: ask must be at most 12 words`);
+            if (!idea.ask.trim().endsWith('?')) err(`${iw}: ask must end with '?'`);
+          }
+          if (!isStr(idea.en)) err(`${iw}: en is required`);
+          else if (wordCount(idea.en) > 14) err(`${iw}: en must be at most 14 words`);
+
+          if (!Array.isArray(idea.options) || idea.options.length !== 3) {
+            err(`${iw}: options must have exactly 3 items`);
+          } else {
+            for (const [j, opt] of (idea.options as unknown[]).entries()) {
+              if (!isObj(opt)) {
+                err(`${iw}, option ${j}: must be an object`);
+                continue;
+              }
+              const ow = `${iw}, option '${isStr(opt.id) ? opt.id : j}'`;
+              if (!isStr(opt.id)) err(`${ow}: id is required`);
+              else {
+                if (!KEBAB_ID.test(opt.id)) err(`${ow}: id must be kebab-case`);
+                if (usedIds.has(opt.id)) err(`${ow}: duplicate id '${opt.id}'`);
+                usedIds.add(opt.id);
+              }
+              if (!isStr(opt.vi)) err(`${ow}: vi is required`);
+              else if (wordCount(opt.vi) > 6) err(`${ow}: vi must be at most 6 words`);
+              if (!isStr(opt.en)) err(`${ow}: en is required`);
+              else {
+                if (wordCount(opt.en) > 25) err(`${ow}: en must be at most 25 words`);
+                const sc = sentenceCount(opt.en);
+                if (sc < 1 || sc > 2) err(`${ow}: en must be 1 to 2 sentences`);
+              }
+              if (!isStr(opt.phrase)) err(`${ow}: phrase is required`);
+              else if (!focus.has(opt.phrase)) err(`${ow}: phrase '${opt.phrase}' is not in focus`);
+              if (!Array.isArray(opt.keywords) || opt.keywords.length < 2 || opt.keywords.length > 4 || !opt.keywords.every(isStr)) {
+                err(`${ow}: keywords must list 2 to 4 non-empty strings`);
+              } else if (isStr(opt.en)) {
+                const lowerEn = opt.en.toLowerCase();
+                for (const kw of opt.keywords) {
+                  if (!lowerEn.includes(kw.toLowerCase())) err(`${ow}: keywords entry '${kw}' not found in en`);
+                }
+              }
+            }
+          }
+        }
+      }
+
+      const sampleIds = new Set<string>();
+      const sampleTitles = new Set<string>();
+      if (!Array.isArray(lesson.samples) || lesson.samples.length < 2 || lesson.samples.length > 3) {
+        err(`${lw}: samples must have 2 to 3 items`);
+      } else {
+        for (const [i, sample] of (lesson.samples as unknown[]).entries()) {
+          if (!isObj(sample)) {
+            err(`${lw}, sample ${i}: must be an object`);
+            continue;
+          }
+          const sw = `${lw}, sample '${isStr(sample.id) ? sample.id : i}'`;
+          if (!isStr(sample.id)) err(`${sw}: id is required`);
+          else {
+            if (!KEBAB_ID.test(sample.id)) err(`${sw}: id must be kebab-case`);
+            if (sampleIds.has(sample.id)) err(`${sw}: duplicate id '${sample.id}'`);
+            sampleIds.add(sample.id);
+          }
+          if (!isStr(sample.title)) err(`${sw}: title is required`);
+          else {
+            if (wordCount(sample.title) > 8) err(`${sw}: title must be at most 8 words`);
+            if (sampleTitles.has(sample.title)) err(`${sw}: duplicate title '${sample.title}'`);
+            sampleTitles.add(sample.title);
+          }
+          if (!Array.isArray(sample.sentences) || !sample.sentences.every(isStr)) {
+            err(`${sw}: sentences must be a list of non-empty strings`);
+          } else {
+            const count = sample.sentences.length;
+            if (part === 2) {
+              if (count < 4 || count > 6) err(`${sw}: Part 2 sentences must have 4 to 6 items`);
+            } else if (part === 1 || part === 3) {
+              if (count !== 3) err(`${sw}: Part ${part} sentences must have exactly 3 items`);
+            }
+            for (const [k, s] of sample.sentences.entries()) {
+              if (wordCount(s) > 20) err(`${sw}: sentences[${k}] must be at most 20 words`);
+            }
+          }
+          if (!Array.isArray(sample.phrases) || sample.phrases.length < 1 || !sample.phrases.every(isStr)) {
+            err(`${sw}: phrases must be a non-empty list of strings`);
+          } else {
+            for (const p of sample.phrases) {
+              if (!focus.has(p)) err(`${sw}: phrases entry '${p}' is not in focus`);
+            }
+          }
+        }
       }
     }
   }
