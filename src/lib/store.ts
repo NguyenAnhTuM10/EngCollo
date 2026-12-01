@@ -12,7 +12,7 @@ import { migratePersisted, STORE_VERSION, withDefaults } from './persist';
 import * as progress from './progress';
 import type { AiConsent, Progress } from './progress';
 import type { ReframeDraft, ReframeExercise } from './reframe';
-import type { BuiltSentence, Collocation, JoinedSentence, Note, Turn } from './types';
+import type { BuiltSentence, Collocation, JoinedSentence, Note, RepeatLog, Turn } from './types';
 
 export { CONSENT_VERSION, type AiConsent } from './progress';
 
@@ -49,6 +49,12 @@ type Actions = {
   saveBuilt: (lessonId: string, phrase: string, built: BuiltSentence) => void;
   /** The sentence joined at C-05. */
   saveJoined: (lessonId: string, joined: JoinedSentence) => void;
+  /** Pick a tier-2 Giọt option for a question (Y-02 → Y-03). */
+  chooseGiotOption: (lessonId: string, optionId: string) => void;
+  /** Clear chosen Giọt options for a question while keeping repeat logs. */
+  clearGiotChoices: (lessonId: string) => void;
+  /** Record one listen-and-repeat attempt from "Học cùng Giọt". */
+  recordRepeat: (lessonId: string, log: RepeatLog) => void;
   rateCard: (id: string, remembered: boolean) => void;
   reset: () => void;
 };
@@ -107,6 +113,9 @@ export const useStore = create<State & Actions>()(
       setTheme: (theme) => set({ theme }),
       saveBuilt: (lessonId, phrase, built) => set((s) => progress.saveBuilt(s, lessonId, phrase, built)),
       saveJoined: (lessonId, joined) => set((s) => progress.saveJoined(s, lessonId, joined)),
+      chooseGiotOption: (lessonId, optionId) => set((s) => progress.chooseGiotOption(s, lessonId, optionId)),
+      clearGiotChoices: (lessonId) => set((s) => progress.clearGiotChoices(s, lessonId)),
+      recordRepeat: (lessonId, log) => set((s) => progress.recordRepeat(s, lessonId, log, dayKey())),
       rateCard: (id, remembered) => set((s) => progress.rateCard(s, id, remembered, dayKey())),
       // "Xoá dữ liệu" also forgets the id: the phone starts as a new, unlinked learner.
       reset: () => set({ ...progress.newProgress(newUserId(), CONTENT_VERSION), hydrated: true }),

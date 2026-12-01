@@ -11,10 +11,16 @@ import { completedExpansion, type ExpansionDraft } from './expand-sentence.ts';
 import { usesPhrase } from './offline.ts';
 import { completedReframe, type ReframeDraft, type ReframeExercise } from './reframe.ts';
 import { addLearned, nextPhraseLevel } from './sentence.ts';
-import type { BuiltSentence, Collocation, JoinedSentence, Note, ReviewCard, Turn } from './types.ts';
+import type { BuiltSentence, Collocation, JoinedSentence, Note, RepeatLog, ReviewCard, Turn } from './types.ts';
+
+export type { RepeatLog } from './types.ts';
 
 /** Most speaking turns kept per lesson. */
 export const MAX_TURNS = 20;
+/** Most chosen Giọt options kept per lesson. */
+export const MAX_GIOT_CHOSEN = 6;
+/** Most repeat practice logs kept per lesson. */
+export const MAX_REPEATS = 50;
 
 export const CONSENT_VERSION = 1;
 export type AiConsent = { status: 'granted' | 'declined'; at: string; version: number };
@@ -65,6 +71,8 @@ export type Progress = {
   phraseLevels: Record<string, number>;
   /** Bank phrases learned by building a sentence and completing a chunks turn. */
   learned: string[];
+  /** "Học cùng Giọt" progress per question: chosen tier-2 option ids and listen-and-repeat logs. */
+  giot: Record<string, { chosen: string[]; repeats: RepeatLog[] }>;
   /**
    * Explicit permission to send the learner's answers to the AI service (Apple guideline 5.1.2(i)).
    * null = not asked yet. Without "granted", lessons run offline and nothing leaves the phone.
@@ -95,6 +103,7 @@ export function newProgress(userId: string, contentVersion = 1): Progress {
     joined: {},
     phraseLevels: {},
     learned: [],
+    giot: {},
     aiConsent: null,
   };
 }
@@ -346,6 +355,39 @@ export function saveJoined(p: Change<'joined'>, lessonId: string, joined: Joined
   return { joined: { ...p.joined, [lessonId]: joined } };
 }
 
+/** Appends a tier-2 Giọt option id to `chosen` without duplicates (re-picking keeps its position), capped at 6. */
+export function chooseGiotOption(p: Change<'giot'>, lessonId: string, optionId: string): Change<'giot'> {
+  const entry = p.giot[lessonId] ?? { chosen: [], repeats: [] };
+  if (entry.chosen.includes(optionId)) return { giot: p.giot };
+  const chosen = [...entry.chosen, optionId].slice(-MAX_GIOT_CHOSEN);
+  return { giot: { ...p.giot, [lessonId]: { chosen, repeats: entry.repeats } } };
+}
+
+/** Clears chosen Giọt options for a question while keeping its repeat logs. */
+export function clearGiotChoices(p: Change<'giot'>, lessonId: string): Change<'giot'> {
+  const entry = p.giot[lessonId];
+  return { giot: { ...p.giot, [lessonId]: { chosen: [], repeats: entry?.repeats ?? [] } } };
+}
+
+/**
+ * Records a listen-and-repeat attempt (chip or sample) for "Học cùng Giọt": keeps the latest 50
+ * logs, marks `today` in `activeDays` (keeps the streak) and adds `XP_PER_STEP` XP without changing `completed`.
+ */
+export function recordRepeat(
+  p: Change<'giot' | 'activeDays' | 'xp'>,
+  lessonId: string,
+  log: RepeatLog,
+  today: string,
+): Change<'giot' | 'activeDays' | 'xp'> {
+  const entry = p.giot[lessonId] ?? { chosen: [], repeats: [] };
+  const repeats = [...entry.repeats, log].slice(-MAX_REPEATS);
+  return {
+    giot: { ...p.giot, [lessonId]: { chosen: entry.chosen, repeats } },
+    activeDays: withDay(p.activeDays, today),
+    xp: p.xp + XP_PER_STEP,
+  };
+}
+
 export type QuestionSummary = {
   /** Last turn in `turns[lessonId]`. */
   latest: Turn | null;
@@ -358,15 +400,19 @@ export type QuestionSummary = {
   freeBuilds: number;
   saved: Collocation[];
   ideas: string;
+  /** Practice history breakdown for Q-02: Nhắc theo mẫu · Kể theo từ khoá · Tự trả lời. */
+  kinds: { repeat: number; keywords: number; free: number };
 };
 
 /** What the "câu đã nói" page (Q-02) shows. A question counts as spoken when `count > 0`. */
 export function questionSummary(
-  p: Pick<Progress, 'turns' | 'extras' | 'notes' | 'ideas'>,
+  p: Pick<Progress, 'turns' | 'extras' | 'notes' | 'ideas'> & Partial<Pick<Progress, 'giot'>>,
   lessonId: string,
 ): QuestionSummary {
   const turns = p.turns[lessonId] ?? [];
   const counts = p.extras[lessonId];
+  const repeats = p.giot?.[lessonId]?.repeats.length ?? 0;
+  const keywords = turns.filter((t) => t.via === 'giot').length;
   return {
     latest: turns.length > 0 ? turns[turns.length - 1] : null,
     count: turns.length,
@@ -378,6 +424,7 @@ export function questionSummary(
     freeBuilds: counts?.freeBuild?.count ?? 0,
     saved: p.notes[lessonId]?.collocations ?? [],
     ideas: p.ideas[lessonId] ?? '',
+    kinds: { repeat: repeats, keywords, free: turns.length - keywords },
   };
 }
 
@@ -418,7 +465,7 @@ const renameKeys = <V>(record: Record<string, V>, renames: Record<string, string
  * Moves saved progress to renamed lesson ids (`data/content.ts`): done marks, notebook entries and
  * review cards keep their history. A card that already exists under the new id is not duplicated.
  */
-export function renameLessons<P extends Pick<Progress, 'completed' | 'talkDone' | 'notes' | 'cards' | 'turns' | 'extras' | 'picked' | 'ideas' | 'built' | 'joined'>>(
+export function renameLessons<P extends Pick<Progress, 'completed' | 'talkDone' | 'notes' | 'cards' | 'turns' | 'extras' | 'picked' | 'ideas' | 'built' | 'joined' | 'giot'>>(
   p: P,
   renames: Record<string, string>,
 ): P {
@@ -448,6 +495,7 @@ export function renameLessons<P extends Pick<Progress, 'completed' | 'talkDone' 
     ideas: renameKeys(p.ideas, renames),
     built: renameKeys(p.built, renames),
     joined: renameKeys(p.joined, renames),
+    giot: renameKeys(p.giot, renames),
     notes,
     cards,
   };

@@ -133,6 +133,16 @@ export type Note = {
   fixes: Fix[];
 };
 
+/** One listen-and-repeat practice log from "Học cùng Giọt" (chip sentence or sample sentence, SPEAKING.md §2.8). */
+export type RepeatLog = {
+  date: string;
+  kind: 'chip' | 'sample';
+  /** Option id (chip) or sample id + sentence index (e.g. `sea-walk#1`). */
+  ref: string;
+  matched: number;
+  total: number;
+};
+
 /** One speaking turn on a question, saved the moment the result screen (K-01) appears. */
 export type Turn = {
   support?: SupportLevel;
@@ -140,6 +150,10 @@ export type Turn = {
   builtPhrases?: { phrase: string; built: BuiltSentence }[];
   /** All phrases chosen for this chunks turn, including any skipped at C-04. */
   chosenPhrases?: string[];
+  /** Set when this speaking turn came from "Học cùng Giọt" (SPEAKING.md §2.8, keyword tray path). */
+  via?: 'giot';
+  /** Keywords shown in the speaking tray for a Giọt turn. */
+  keywords?: string[];
   date: string; // dayKey()
   mode: LessonMode;
   /** 1 = a new turn; 2–3 = "Nói lại" (say it again with a goal). */
