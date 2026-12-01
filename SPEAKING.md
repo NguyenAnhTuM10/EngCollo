@@ -1,6 +1,6 @@
 # SPEAKING.md: hướng đi của phần luyện nói
 
-> Chủ app chốt ngày 27/11/2026 và bổ sung cùng ngày (bản mô tả chi tiết: hai đường vào, gợi ý trong lúc nói, shadowing và học thuộc, responsive; rồi rút gọn luồng: một lượt học là một lượt nói, xong ở màn kết quả, phần học thêm chỉ hiện sau khi nói). Ngày 29/11/2026: đường Chọn cụm thành đường học kỹ có ráp câu theo khung và nối ý trước khi nói (§2.7). File này được nạp vào mọi phiên (import trong `CLAUDE.md`). Đọc trước khi đụng tới phần nói. Khi chủ app đổi ý thì sửa file này, và sửa SPEC.md nếu đổi quyết định sản phẩm.
+> Chủ app chốt ngày 27/11/2026 và bổ sung cùng ngày (bản mô tả chi tiết: hai đường vào, gợi ý trong lúc nói, shadowing và học thuộc, responsive; rồi rút gọn luồng: một lượt học là một lượt nói, xong ở màn kết quả, phần học thêm chỉ hiện sau khi nói). Ngày 29/11/2026: đường Chọn cụm thành đường học kỹ có ráp câu theo khung và nối ý trước khi nói (§2.7). **Ngày 01/12/2026:** sau khi tự chạy thử, chủ app thay đường Chọn cụm bằng **Học cùng Giọt** (§2.8: kể cho Giọt / chạm gợi ý / nghe bài mẫu, nói tiếng Anh sớm nhất có thể); đề xuất chi tiết ở [docs/speaking/de-xuat-giot.md](docs/speaking/de-xuat-giot.md). File này được nạp vào mọi phiên (import trong `CLAUDE.md`). Đọc trước khi đụng tới phần nói. Khi chủ app đổi ý thì sửa file này, và sửa SPEC.md nếu đổi quyết định sản phẩm.
 >
 > Đọc thêm khi làm tới:
 > - [docs/speaking/man-hinh.md](docs/speaking/man-hinh.md): hợp đồng màn hình (mã màn, bố cục theo chiều rộng, tiêu chí nghiệm thu, ví dụ chuẩn, bảng truy vết).
@@ -12,8 +12,8 @@
 1. **iOS và Android đều là trải nghiệm chính. Web luyện được trọn bài.** Một code Expo. Trên web phải làm được hết: chọn câu hỏi, ghi âm, mở gợi ý, nhận phản hồi, shadowing, học thuộc, ôn lại. Không làm riêng giao diện desktop: bố cục tự đổi theo chiều rộng thật (§5).
 2. **Không đối đầu trực tiếp với web tham khảo** (web "Luyện Nói", xếp 2 cột trên máy tính). Học chức năng của nó rồi thiết kế lại thao tác cho điện thoại.
 3. **Giữ giao diện hiện tại.** "Xanh băng Glacier" trong bản mô tả của chủ app chính là bảng màu hiện tại "Sương sớm" (`src/constants/theme.ts`), không phải bảng màu mới. Không chép giao diện, màu hay câu chữ của web tham khảo.
-4. **Giữ hai đường vào trên mỗi câu hỏi** (§2): *Tự nói theo ý mình* (học collocation **sau** khi nói) và *Chọn cụm từ để luyện* (học collocation **trước**). Web tham khảo chỉ có kiểu tự nói.
-5. **Một lượt học là một lượt nói, ngắn và xong ở màn kết quả** (§2). Nói ngay chỉ 3 màn tới kết quả. Riêng đường **Chọn cụm** từ 29/11/2026 là đường học kỹ: hiểu cụm → ráp câu theo khung → nối ý → nói, vì người chọn học cụm trước thường nói còn yếu (§2.7). Mọi phần khác (nói lại, luyện kỹ cụm, shadowing, học thuộc) là **Học thêm**: chỉ hiện sau lượt nói, tách riêng từng phần, mỗi phần lưu tiến trình riêng. Back không bao giờ làm mất thứ đã xong.
+4. **Giữ hai đường vào trên mỗi câu hỏi** (§2): *Tự nói theo ý mình* (học collocation **sau** khi nói) và *Học cùng Giọt* (học collocation **trước**, qua câu chứa cụm mà người học nói ra ngay; thay *Chọn cụm từ để luyện* từ 01/12/2026, §2.8). Web tham khảo chỉ có kiểu tự nói.
+5. **Một lượt học là một lượt nói, ngắn và xong ở màn kết quả** (§2). Nói ngay chỉ 3 màn tới kết quả. Đường **Học cùng Giọt** (§2.8) cho người học nói tiếng Anh sau vài giây: chạm hai lần là có một câu ý của mình để nhắc, hoặc nghe một câu mẫu rồi bật mic nhắc ngay. Lượt chỉ nhắc mẫu cũng là một lượt luyện hợp lệ. Nói lại, luyện kỹ cụm, shadowing đầy đủ, học thuộc là **Học thêm**: chỉ hiện sau lượt nói, tách riêng từng phần, mỗi phần lưu tiến trình riêng. Back không bao giờ làm mất thứ đã xong.
 6. **Gợi ý ngay trong lúc nói là tính năng phải làm thật tốt** (§3). Micro và đồng hồ vẫn chạy, bản ghi là một lượt liền.
 7. **Shadowing và học thuộc chính bài mẫu** (§4), mở sau lượt nói: bản tự nhiên / bản nâng cấp từ bài nói của chính mình, câu mẫu dựng từ ý đã ghi, hoặc bài mẫu chủ đề. Thử nói khi ẩn mẫu trước; các bước học thuộc chỉ mở cho đoạn bị quên.
 8. **Về sau:** gợi ý theo ngữ cảnh bằng AI, rồi hội thoại trực tiếp với AI (§7).
@@ -24,7 +24,7 @@
 - Trước khi làm một màn, đọc mục của màn đó trong `docs/speaking/man-hinh.md` và xem bản thiết kế. Làm xong thì đi hết tiêu chí nghiệm thu ở đó (§10).
 - Giữ cả 2 đường vào. Tính năng của đường này mà hợp đường kia thì làm cho cả hai.
 - Giữ lượt học ngắn (§2). Thêm một màn vào trước kết quả là đổi quyết định sản phẩm: hỏi chủ app. Tính năng mới mặc định vào **Học thêm**, không chen vào lượt nói.
-- Trước lượt nói không có bài mẫu hay câu mẫu, chỉ có những gì giúp người học nói ý của mình (ghi ý, chọn cụm, ráp câu theo khung, gợi ý khi ghi âm). Khung câu (pattern) không phải câu mẫu: câu ở C-04 và C-05 là người học tự ráp từ ý của họ.
+- **Đổi 01/12/2026:** trước lượt **tự trả lời** được nghe và nhắc câu mẫu (câu ý chọn bằng chip, câu Giọt viết từ ý người học, bài mẫu chủ đề) ở đường Học cùng Giọt (§2.8). Nhưng trong lượt tự trả lời (R-01), khay chỉ hiện **từ khoá**, không hiện cả câu, để người học nói chứ không đọc to. Đường Nói ngay / Ghi ý trước vẫn không có bài mẫu trước khi nói.
 - Chạy trọn trên iOS, Android và web. Nền tảng nào thiếu một chức năng (vd. trình duyệt không nhận dạng giọng) thì có đường thay (gõ chữ, hoặc chỉ ghi âm) và nói rõ trên màn hình.
 - Bố cục theo chiều rộng cửa sổ thật, không theo loại máy (§5). Ở lớp gọn: mỗi màn một việc, hành động chính luôn thấy mà không cần cuộn, nằm trong vùng ngón cái.
 - Nút ghi âm to (72px), ở giữa phía dưới. Chạm để bắt đầu, chạm để dừng (không bắt giữ nút). Rung nhẹ khi bắt đầu và khi dừng. Bàn phím (web, tablet có phím): Space ghi/dừng.
@@ -42,8 +42,8 @@ Lý do (chủ app, 27/11/2026): luồng cũ bắt người học qua điểm c�
 
 ### 2.1. Năm luật
 
-1. **Một lượt học là một lượt nói.** Bài (một câu hỏi) tính là xong ngay khi màn kết quả K-01 hiện ra: lưu lượt nói, cộng XP, giữ chuỗi ngày học, tick chặng trên bản đồ. Không cần bấm thêm nút nào.
-2. **Trước khi nói chỉ có thứ giúp nói ý của mình:** ghi ý, chọn và nhớ nhanh cụm, gợi ý trong lúc ghi âm. Không có bài mẫu, câu mẫu, shadowing.
+1. **Một lượt học là một lượt nói.** Bài (một câu hỏi) tính là xong ngay khi màn kết quả K-01 hiện ra: lưu lượt nói, cộng XP, giữ chuỗi ngày học, tick chặng trên bản đồ. Không cần bấm thêm nút nào. *Từ 01/12/2026:* lượt chỉ **nhắc theo mẫu** (§2.8) cũng được lưu, cộng XP và giữ chuỗi ngày học, nhưng **không tick chặng**; chặng chỉ tick khi có lượt tự trả lời.
+2. **Trước khi nói chỉ có thứ giúp nói ý của mình:** ghi ý, gợi ý trong lúc ghi âm; ở đường Học cùng Giọt thêm câu ý chọn bằng chip và bài mẫu để nghe và nhắc (đổi 01/12/2026, §2.8). Lượt tự trả lời chỉ hiện từ khoá.
 3. **Học thêm chỉ hiện sau lượt nói** và tách riêng từng phần: Nói lại có mục tiêu, Luyện kỹ cụm, Câu mẫu từ ý đã ghi, Shadowing, Học thuộc. Mỗi phần ngắn, tự có điểm xong, xong thì về K-01 hoặc bản đồ. Không dùng icon ổ khoá: trước lượt nói chỉ có một dòng "Nói xong sẽ mở thêm: …". Chặng trên bản đồ vẫn không khoá gì.
 4. **Back không bao giờ làm mất thứ đã xong** (§2.5).
 5. **Luôn lưu tiến trình, từng phần một** (§2.6). Học thuộc lưu tới từng đoạn.
@@ -56,7 +56,8 @@ Mỗi câu hỏi có hai thẻ: *Tự nói theo ý mình* (hai nút **Nói ngay*
 |---|---|---|
 | Nói ngay | Câu hỏi (Q-01) → ghi âm (R-01) → kết quả (K-01) | 3 màn, khoảng 2 phút |
 | Ghi ý trước | Câu hỏi → ghi ý (N-01) → ghi âm, ý đã ghi nằm sẵn ở nấc Ý trong khay → kết quả | 4 màn, 3–4 phút |
-| Chọn cụm (học kỹ, từ 29/11/2026) | Câu hỏi → chọn 1–3 cụm (C-01) → hiểu cụm (C-02) → ráp câu (C-04) → nối ý (C-05) → (Part 2: thẻ đề N-01) → chọn mức hỗ trợ (R-03) và ghi âm (R-01) → kết quả. Chi tiết §2.7 | 7 màn (R-03 nằm trong R-01), 8–10 phút |
+| Học cùng Giọt (từ 01/12/2026, §2.8) | Câu hỏi → Giọt hỏi (Y-01) → chạm 2 chip (Y-02) → thẻ câu, nghe rồi nhắc (Y-03) → (Thêm ý) → ghi âm với khay từ khoá (R-01) → kết quả. Hoặc: Y-01 → chọn bài mẫu → nghe rồi nhắc từng câu → Xong (lượt nhắc mẫu) | Nói tiếng Anh sau ~20 giây (chip) / ~10 giây (mẫu) |
+| *Chọn cụm học kỹ (29/11/2026, thay ngày 01/12/2026)* | *Câu hỏi → C-01 → C-02 → C-04 → C-05 → R-03 + R-01 → kết quả (§2.7)* | *7 màn, 8–10 phút* |
 | *Chọn cụm, bản cũ (G4, sẽ thay)* | *Câu hỏi → chọn cụm → nhớ nhanh → ghi âm → kết quả* | *5 màn* |
 
 - **Ghi ý trước:** trước khi nói chỉ là ghi chú (Việt hoặc Anh, tự lưu). "Tạo câu mẫu" từ ghi chú (ba phần Trả lời trực tiếp → Giải thích → Ví dụ, chủ app đặc biệt muốn học từ web tham khảo) không mất mà chuyển vào Học thêm (N-02), chỉ hiện khi câu đó có ghi chú.
@@ -88,6 +89,7 @@ Mỗi câu hỏi có hai thẻ: *Tự nói theo ý mình* (hai nút **Nói ngay*
 | **Shadowing** (S-01) | Nhại bản tự nhiên / bản nâng cấp / câu mẫu từ ý đã ghi / bài mẫu chủ đề | Luôn có |
 | **Học thuộc** (M-05, rồi M-01…M-04 cho đoạn quên) | §4 | Sau khi shadow |
 
+- **Đổi 01/12/2026:** các dòng "sau đường Chọn cụm" (Luyện sâu, C-06, C-07, N-03, "Nói lại, ít gợi ý hơn") bị bỏ cùng §2.7. Đường Học cùng Giọt (§2.8) không có Học thêm riêng cho tới khi thử xong; đường Tự nói giữ Học thêm như bảng.
 - **Ghép câu** không còn là một bước riêng: nó là một dạng trong Luyện kỹ cụm, và là mục tiêu của Nói lại khi khung còn thiếu lý do.
 - **Bài mẫu chủ đề** (bài mẫu dễ / nâng cao, hiện nằm trên màn câu hỏi ở `QuestionHelp`) chuyển vào Học thêm. "Gợi ý ý" (câu hỏi gợi mở tiếng Việt) vẫn ở trước khi nói vì không phải bài mẫu.
 - Hàm thuần `suggestExtras(turn)` trong `src/lib/extras.ts` chọn mục tiêu Nói lại và cụm cho Luyện kỹ (ví dụ chuẩn E7 trong `man-hinh.md`).
@@ -124,7 +126,9 @@ Nút ✕ luôn là "lưu rồi thoát"; chỉ hỏi lại khi thoát sẽ bỏ m
 - **Bản đồ:** chặng có tick khi nói xong lượt đầu. Huy hiệu nhỏ khi đã học thuộc bài của câu đó (tuỳ chọn, làm sau).
 - **Ghi nhận buổi học:** dừng ở Học thêm vẫn được ghi (vd. buổi shadowing). Lượt tự nói chỉ được ghi khi người học thực sự trả lời.
 
-### 2.7. Đường Chọn cụm học kỹ: từ cụm thành câu nói (chốt 29/11/2026)
+### 2.7. Đường Chọn cụm học kỹ: từ cụm thành câu nói (chốt 29/11/2026, **thay bằng §2.8 ngày 01/12/2026**)
+
+> Giữ lại để tra cứu. Code đã có (C-02, C-04, C-05, R-03, C-03 Luyện sâu, C-06, C-07, N-03, "Nói lại, ít gợi ý hơn") được **ẩn** trong lúc thử §2.8 trên chủ đề Quê hương, rồi xoá khi bản mới chốt sau thử nghiệm. `sentence.ts` và Pattern Bank giữ nếu còn dùng để soạn câu chip.
 
 Lý do (chủ app, sau khi chạy thử): người chọn học collocation trước thường là người nói còn yếu. Biết cụm rồi cũng chưa chắc nói được, vì họ chưa biết đặt cụm vào câu nào. Nên đường Chọn cụm phải có luyện cụm và ráp câu **trên đường chính**, không để ở Học thêm. Người học đi qua bốn cấp: nhận ra cụm → tạo được câu → dùng câu trong ngữ cảnh → tự nhớ ra khi nói.
 
@@ -158,6 +162,20 @@ Mô hình cho 1–3 cụm: **3 cụm → mỗi cụm 1 câu theo khung → 1 câ
   - Sau đó người học được học tiếp các cụm khác trong danh sách: Q-02 có dòng **Học cụm khác · còn 5 cụm** (mở C-01). Ở C-01, cụm chưa học xếp trước; cụm đã học có dấu ✓ "Đã học", vẫn chọn lại được để ôn. Mỗi lượt học cụm mới là một lượt nói mới (XP như thường); bài đã xong vẫn là đã xong.
   - Bản đồ: sheet của chặng ghi "3/8 cụm đã học" của chủ đề; học hết thì có huy hiệu nhỏ. Không khoá gì, chỉ đề xuất.
 - **Câu hỏi còn mở** (§11 câu 8–9): cho người học chọn Học kỹ / Học nhanh ở C-01 hay không; có dải lộ trình đầu màn thay cho chấm tiến độ ở đường này hay không.
+
+### 2.8. Học cùng Giọt: học cụm bằng cách nói nhiều (chốt 01/12/2026)
+
+Lý do (chủ app, sau khi tự chạy thử đường §2.7 như một người học): học 3 cụm "nhàm chán và không hiệu quả", nhiều thao tác trên app mà ít nói; câu ráp theo khung không phải điều người học muốn kể (ráp xong ba câu vẫn chưa nói quê mình ở đâu). Học cụm phải đi qua **nói ra những câu đúng với mình**. Chi tiết, lời Giọt và ví dụ: [docs/speaking/de-xuat-giot.md](docs/speaking/de-xuat-giot.md); bản vẽ ý ban đầu `docs/design/speaking/project/YourIdea.dc.html`.
+
+- **Y-01 Giọt hỏi:** "Bạn muốn kể gì về quê mình?" với ba cách tham gia: **Kể cho Giọt** (nói hoặc gõ vài từ tiếng Việt/Anh; cần AI, không AI thì chuyển sang chạm gợi ý), **Gợi ý cho mình** (chỉ chạm), **Nghe một bài mẫu**. Icon MaterialCommunityIcons (`microphone`, `lightbulb-outline`, `headphones`), không emoji.
+- **Y-02 Gợi ý cho mình:** chip là ý đủ cụ thể để nhận ra "mình cũng vậy" (vd. *Gần biển · Nhiều quán ăn · Khá yên tĩnh · Đông và nhộn nhịp · Đổi gợi ý*), chạm xong có tầng hai bám ý đó (*Sáng đi dạo · Tối ngồi trước nhà · Cuối tuần về thăm nhà · Dùng ý này luôn*). **Hai lần chạm là có một câu** chứa một cụm của chủ đề.
+- **Y-03 Thẻ câu:** câu vừa sức, cụm tô màu (chạm để xem nghĩa, nghe, lưu), tự phát một lần; **Nghe rồi nhắc**: mic sẵn sàng, từ nói được tô xanh, chỗ thiếu mờ; Nghe lại / Chậm hơn / Đổi chi tiết. Rồi **Thêm ý** (chip khác, câu chứa cụm khác) hoặc **Trả lời cả câu hỏi** → R-01 với khay chỉ có từ khoá của các câu đã nhận → K-01.
+- **Bài mẫu:** mỗi câu hỏi 2–3 bài mẫu ngắn (3 câu) khác nhau về điều được kể, tiêu đề tiếng Việt (vd. "Quê gần biển, thích đi dạo"), viết để chứa cụm của chủ đề. Nghe rồi nhắc từng câu; hết bài: **Xong** (lưu lượt nhắc mẫu) hoặc **Thử trả lời bằng ý của mình** (về Y-01, câu mẫu không mang theo). Sau MVP: shadowing bám giọng, nhớ lại theo từ khoá, đổi thành câu của mình.
+- **Phản hồi đúng mục đích:** lượt nhắc chỉ báo nhắc được phần nào ("Câu 2 còn thiếu *atmosphere*", so bằng `src/lib/diff.ts`); lượt tự trả lời mới có góp ý nội dung (AI hoặc `offline.ts`, ghi rõ khi là góp ý cơ bản). Không có điểm phát âm khi app chưa phân tích âm thanh thật.
+- **Cụm "đã nói ra"** chỉ khi xuất hiện trong lượt tự trả lời, không tính lượt nhắc. Lịch sử ở Q-02 tách ba loại: **Nhắc theo mẫu · Kể theo từ khoá · Tự trả lời**.
+- **AI (khi có key, sau MVP):** viết câu từ ý tiếng Việt (chi tiết chưa biết thì để trống, không bịa); "Câu này khó quá" → nói lại dễ hơn; "Giống mình nhưng…" → chỉ thay câu cần đổi; "Cho mình ý khác" → đổi góc kể; gợi lưu cụm từ chính bài người học nói.
+- **Nội dung:** theo từng câu hỏi: cây chip 2 tầng (khoảng 4 × 3 câu ý, mỗi câu chứa một cụm của chủ đề) và 2–3 bài mẫu. Thử trên chủ đề Quê hương trước, rồi mới viết cho 24 câu. Giọng đọc: `expo-speech` theo từng câu (miễn phí).
+- **Thử với người thật** (3–5 bạn A2–B1, so với §2.7): thời gian tới câu tiếng Anh đầu tiên nói ra; bao nhiêu người đi tới lượt tự trả lời; ở câu hỏi tiếp theo có tự dùng lại được một cụm không.
 
 ## 3. Gợi ý ngay trong lúc đang nói
 
@@ -272,7 +290,8 @@ Luật:
 - **Xong:** G1–G4 (PR #2–#6), P1a–P3 (PR #8), P4 (PR #11), P5a (PR #14), P5b (PR #15), P6 (PR #17), tách nội dung ra `content/*.json` (PR #10); ngoài §9: T1 4 giao diện + T2 nút gradient (PR #9).
 - **Xong một phần:** K1, K2 (phần không cần N4 đã làm cùng G1–G3).
 - **Đang làm:** N2, phần thiết kế (phương án B, PR #18); phần code chưa làm.
-- **Chưa làm:** N1–N4, K3, S1–S4, W1–W3, AI1–AI3.
+- **Chốt 01/12/2026, làm trước N2:** Y1–Y4 Học cùng Giọt (§2.8), thay đường Chọn cụm học kỹ (§2.7). Bản B của N2 cho C-01…N-03 sẽ phải vẽ lại theo §2.8.
+- **Chưa làm:** N1–N4, K3, S1–S4, W1–W3, AI1–AI3, Y1–Y4.
 - **Chưa kiểm trên máy thật** (chờ N1): ghi âm và nhận dạng giọng (cả đổi mức hỗ trợ khi đang ghi), haptics, âm thanh nút nghe, Back Android, vuốt iOS, dải sáng nút chính khi giảm chuyển động.
 
 Rút gọn luồng (G1) lên đầu vì làm được ngay trên code hiện có, không cần ghi âm mới. Gợi ý trong lúc nói lên sớm vì là điểm khác biệt và bản đầu không cần AI. Các mục cần AI chạy thật (K3, W1, AI1–AI3) phải chờ việc 2 trong `CLAUDE.md` (có Anthropic API key); trước đó vẫn làm được phần không AI.
@@ -299,10 +318,19 @@ Rút gọn luồng (G1) lên đầu vì làm được ngay trên code hiện có
   - P5a *(xong 29/11/2026, PR #14, code bởi Codex gpt-6.2-sol)*. Lưu mức cụm và cụm đã học; K-01 đường Chọn cụm (khối "Bạn đã dùng", dòng đã học xong N cụm, thẻ Tiếp theo, "Nói lại, ít gợi ý hơn"); C-03 Luyện sâu.
   - P5b *(xong 29/11/2026, PR #15, code bởi Codex gpt-6.2-sol)*. ✓ "Đã học" và "Đã học N/8 cụm" ở C-01, "Học cụm khác" ở Q-02, "N/8 cụm" trên sheet chặng.
 - P6 *(xong 30/11/2026, PR #17, code bởi Codex gpt-6.2-sol)*. Học thêm mới: C-06 Mở rộng câu, C-07 Đổi khung, N-03 Bài mẫu từ cụm đã chọn; Ráp câu mở từ Học thêm ở đường Tự nói.
-  - C-06 *(triển khai 30/11/2026 trên `feat/p6-hoc-them`, chờ kiểm giao diện và PR)*. Mở từ K-01 và Q-02 của đường Chọn cụm khi có câu đã ráp. Lưu bản nháp theo câu hỏi và đếm số lượt hoàn thành ở Q-02.
-  - C-07 *(triển khai 30/11/2026 trên `feat/p6-hoc-them`, chờ kiểm giao diện và PR)*. Mở từ K-01 và Q-02 khi lượt Chọn cụm gần nhất lưu câu ráp đạt ở khung Dễ và còn khung tương thích cùng chức năng. Lưu khung và câu đang viết theo câu hỏi, đếm lượt khi rời màn ghi nhận.
-  - N-03 *(triển khai 30/11/2026 trên `feat/p6-hoc-them`, chờ kiểm giao diện và PR)*. Ghép bài offline từ lượt Chọn cụm có câu đã ráp, nghe từng câu hoặc cả bài, điền cụm và đếm lượt ở Q-02. Nút Shadowing bài này chờ S2, Thử nói khi ẩn mẫu chờ S3.
-  - Ráp câu ở đường Tự nói *(triển khai 30/11/2026 trên `feat/p6-hoc-them`, chờ kiểm giao diện và PR)*. Mở lại C-04 từ K-01 hoặc Q-02 với cụm tương thích trong bản tự nhiên của lượt gần nhất. Lưu câu và đếm lượt ráp ở Q-02.
+  - C-06 *(xong 30/11/2026, PR #17)*. Mở từ K-01 và Q-02 của đường Chọn cụm khi có câu đã ráp. Lưu bản nháp theo câu hỏi và đếm số lượt hoàn thành ở Q-02.
+  - C-07 *(xong 30/11/2026, PR #17)*. Mở từ K-01 và Q-02 khi lượt Chọn cụm gần nhất lưu câu ráp đạt ở khung Dễ và còn khung tương thích cùng chức năng. Lưu khung và câu đang viết theo câu hỏi, đếm lượt khi rời màn ghi nhận.
+  - N-03 *(xong 30/11/2026, PR #17)*. Ghép bài offline từ lượt Chọn cụm có câu đã ráp, nghe từng câu hoặc cả bài, điền cụm và đếm lượt ở Q-02. Nút Shadowing bài này chờ S2, Thử nói khi ẩn mẫu chờ S3.
+  - Ráp câu ở đường Tự nói *(xong 30/11/2026, PR #17)*. Mở lại C-04 từ K-01 hoặc Q-02 với cụm tương thích trong bản tự nhiên của lượt gần nhất. Lưu câu và đếm lượt ráp ở Q-02.
+
+**Giai đoạn 1c: Học cùng Giọt (§2.8, chốt 01/12/2026; không cần AI, ưu tiên trước N2)**
+
+Hai khoảnh khắc phải làm thật tốt: **"chạm hai lần là có một ý để nói"** và **"nghe một câu hay rồi bật mic nhắc ngay"**. Thử trên chủ đề Quê hương trước.
+- Y1. Nội dung thử: chủ đề Quê hương, mỗi câu hỏi một cây chip 2 tầng (câu ý chứa cụm) + 2–3 bài mẫu; kiểu dữ liệu trong `shared/content.ts` + `validateContent`; prompt sinh nội dung trong `docs/prompt-chatgpt-noi-dung.md`, chủ app duyệt. **Chưa làm.**
+- Y2. `src/lib/diff.ts` (so câu nhắc với mẫu theo từ, có test) và khối "Nhắc câu" dùng chung: phát câu → mic → tô từ đúng/thiếu → Nghe lại / Chậm hơn. **Chưa làm.**
+- Y3. Y-01 + Y-02 + Y-03, Thêm ý, Trả lời cả câu hỏi → R-01 với khay từ khoá → K-01; ẩn đường §2.7 trên chủ đề thử. **Chưa làm.**
+- Y4. Bài mẫu: chọn bài, nghe rồi nhắc từng câu, lưu lượt nhắc mẫu (giữ chuỗi, không tick chặng), lịch sử ba loại ở Q-02. **Chưa làm.**
+- Sau Y1–Y4: thử với người thật; rồi shadowing bám giọng (S2), nhớ lại theo từ khoá (S3), đổi thành câu của mình, Kể cho Giọt bằng AI, mở rộng nội dung ra 24 câu, xoá code §2.7.
 
 **Giai đoạn 2: kết quả và Học thêm**
 - K1. Màn kết quả đầy đủ: nghe lại có vị trí đang nghe, transcript, bản tự nhiên + góp ý chính, bản nâng cấp gập, chạm cụm → nghĩa, ví dụ, lưu sổ tay. **Xong một phần:** transcript, bản tự nhiên + góp ý chính, chạm cụm để lưu; chưa có nghe lại (chờ N4).
@@ -345,5 +373,6 @@ Rút gọn luồng (G1) lên đầu vì làm được ngay trên code hiện có
 5. Thi thử có thành một chặng trên bản đồ hành trình không?
 6. Giọng đọc cho shadowing: giọng có sẵn của máy (miễn phí, khác nhau giữa các máy) hay file âm thanh tạo sẵn (giống nhau mọi máy, tốn tiền)?
 7. Mở iPad (`supportsTablet: true`) ngay từ bản đầu, hay để sau khi ra mắt điện thoại?
-8. Đường Chọn cụm: có cho chọn **Học kỹ / Học nhanh** ở C-01 không (Học nhanh = bỏ C-04, C-05)? Mặc định: chỉ có Học kỹ; cụm đã ở mức 4–5 tự bỏ qua C-04.
-9. Gợi ý bước tiếp theo: dải lộ trình đầu màn (đã xong / đang ở / còn lại, phần tuỳ chọn nét đứt) thay cho chấm tiến độ ở đường Chọn cụm? Mặc định: thẻ **Tiếp theo** ở K-01 và cuối mỗi phần Học thêm (một việc đề xuất kèm lý do và thời gian, nút Học tiếp / Xem lựa chọn khác); dải lộ trình chờ chủ app chốt.
+8. *(Hết hiệu lực 01/12/2026: đường Chọn cụm học kỹ được thay bằng §2.8.)*
+9. *(Hết hiệu lực 01/12/2026, cùng lý do.)*
+10. Học cùng Giọt: có đánh dấu chặng là "đã luyện" (khác "đã xong") khi chỉ có lượt nhắc mẫu không? Mặc định: không, chỉ giữ chuỗi ngày học.

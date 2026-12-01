@@ -17,6 +17,20 @@
       "x": 2227,
       "y": 2140
     },
+    "LearningFlow.dc.html": {
+      "h": 1070,
+      "title": "Luồng học luyện nói: ba đường tới K-01 và Học thêm (đúng code trên main, 01/12/2026)",
+      "w": 2200,
+      "x": 0,
+      "y": -1500
+    },
+    "YourIdea.dc.html": {
+      "h": 1230,
+      "title": "Ý của bạn: 4 phương án đặt câu từ ý mình với 3 cụm đã chọn (thử nghiệm 01/12/2026)",
+      "w": 1724,
+      "x": 2280,
+      "y": -1500
+    },
     "Main.dc.html": {
       "h": 950,
       "title": "Q-01, N-01, C-02 · Trước lượt nói",
@@ -157,7 +171,7 @@
       "text": "EngCollo · Luyện nói: màn hình tham chiếu",
       "w": 240,
       "x": 0,
-      "y": -300
+      "y": -1800
     },
     "howto": {
       "color": "blue",
@@ -217,6 +231,8 @@
     }
   },
   "order": [
+    "LearningFlow.dc.html",
+    "YourIdea.dc.html",
     "Main.dc.html",
     "Recording.dc.html",
     "Result.dc.html",
