@@ -36,8 +36,21 @@ test('local repository saves, clears, and survives corrupt data', async () => {
 });
 
 // ---- speaking turns ----
-import { finishDrill, isPhraseSaved, pickPhrases, questionSummary, recordTurn, saveIdeas, savePhrase } from '../src/lib/progress.ts';
+import {
+  chooseGiotOption,
+  clearGiotChoices,
+  finishDrill,
+  isPhraseSaved,
+  pickPhrases,
+  questionSummary,
+  recordRepeat,
+  recordTurn,
+  renameLessons,
+  saveIdeas,
+  savePhrase,
+} from '../src/lib/progress.ts';
 import { XP_LESSON_BONUS, XP_PER_STEP } from '../src/lib/logic.ts';
+import { migratePersisted, STORE_VERSION, withDefaults } from '../src/lib/persist.ts';
 
 const lesson = { lessonId: 'l1', question: 'Q?', targetBand: 6.5, nextBand: 6 };
 const turn = (attempt, extra = {}) => ({
@@ -141,6 +154,7 @@ test('idea notes: save, read back, whitespace-only removes, other lessons untouc
 test('questionSummary of an unknown lesson is empty', () => {
   assert.deepEqual(questionSummary(newProgress('id'), 'nope'), {
     latest: null, count: 0, retries: 0, drills: 0, expansions: 0, reframes: 0, phraseSamples: 0, freeBuilds: 0, saved: [], ideas: '',
+    kinds: { repeat: 0, keywords: 0, free: 0 },
   });
 });
 
@@ -183,4 +197,109 @@ test('saveJoined keeps one joined sentence per question; saving again replaces i
   p = { ...p, ...saveJoined(p, 'home-3', j('however', 'a. However, b.')) };
   assert.deepEqual(Object.keys(p.joined), ['home-3', 'edu-1']);
   assert.equal(p.joined['home-3'].connector, 'however');
+});
+
+// ---- Học cùng Giọt ----
+
+test('Progress.giot defaults to {}, loads safely from old saved data without bumping STORE_VERSION', () => {
+  const defaults = newProgress('id');
+  assert.deepEqual(defaults.giot, {});
+  assert.equal(STORE_VERSION, 4);
+
+  const oldSaved = { onboarded: true, xp: 40, completed: { 'home-1': '2026-11-30' } };
+  const loaded = withDefaults(oldSaved, defaults);
+  assert.deepEqual(loaded.giot, {});
+  assert.equal(loaded.xp, 40);
+  assert.deepEqual(loaded.completed, { 'home-1': '2026-11-30' });
+
+  const migrated = migratePersisted(oldSaved, 3, defaults);
+  assert.deepEqual(migrated.giot, {});
+  assert.equal(migrated.xp, 40);
+
+  assert.deepEqual(withDefaults({ giot: 'broken' }, defaults).giot, {});
+  const kept = { 'home-1': { chosen: ['morning-walk'], repeats: [] } };
+  assert.deepEqual(withDefaults({ giot: kept }, defaults).giot, kept);
+});
+
+test('chooseGiotOption deduplicates keeping original position, caps at 6 dropping oldest; clearGiotChoices keeps repeats', () => {
+  let p = newProgress('id');
+  const log = { date: '2026-12-01', kind: 'chip', ref: 'o1', matched: 5, total: 6 };
+  p = apply(p, recordRepeat(p, 'home-1', log, '2026-12-01'));
+  for (const id of ['o1', 'o2', 'o3']) p = apply(p, chooseGiotOption(p, 'home-1', id));
+  // Re-choosing o1 keeps its old slot instead of duplicating or moving it to the end.
+  p = apply(p, chooseGiotOption(p, 'home-1', 'o1'));
+  assert.deepEqual(p.giot['home-1'].chosen, ['o1', 'o2', 'o3']);
+
+  for (const id of ['o4', 'o5', 'o6']) p = apply(p, chooseGiotOption(p, 'home-1', id));
+  assert.deepEqual(p.giot['home-1'].chosen, ['o1', 'o2', 'o3', 'o4', 'o5', 'o6']);
+  // Re-choosing an existing option at cap does not evict anything.
+  p = apply(p, chooseGiotOption(p, 'home-1', 'o2'));
+  assert.deepEqual(p.giot['home-1'].chosen, ['o1', 'o2', 'o3', 'o4', 'o5', 'o6']);
+  // Adding a 7th distinct option drops the oldest (o1).
+  p = apply(p, chooseGiotOption(p, 'home-1', 'o7'));
+  assert.deepEqual(p.giot['home-1'].chosen, ['o2', 'o3', 'o4', 'o5', 'o6', 'o7']);
+  assert.deepEqual(p.giot['home-1'].repeats, [log]);
+
+  // clearGiotChoices empties chosen and preserves repeats and other lessons.
+  p = apply(p, chooseGiotOption(p, 'home-2', 'x1'));
+  p = apply(p, clearGiotChoices(p, 'home-1'));
+  assert.deepEqual(p.giot['home-1'], { chosen: [], repeats: [log] });
+  assert.deepEqual(p.giot['home-2'].chosen, ['x1']);
+});
+
+test('recordRepeat keeps latest 50 logs, marks activeDays once per day, adds XP_PER_STEP, and leaves completed untouched', () => {
+  let p = newProgress('id');
+  p = apply(p, chooseGiotOption(p, 'home-1', 'morning-walk'));
+  const log1 = { date: '2026-12-01', kind: 'chip', ref: 'morning-walk', matched: 8, total: 10 };
+  const log2 = { date: '2026-12-01', kind: 'sample', ref: 'sea-walk#1', matched: 9, total: 9 };
+  p = apply(p, recordRepeat(p, 'home-1', log1, '2026-12-01'));
+  p = apply(p, recordRepeat(p, 'home-1', log2, '2026-12-01'));
+  assert.deepEqual(p.giot['home-1'].chosen, ['morning-walk']);
+  assert.deepEqual(p.giot['home-1'].repeats, [log1, log2]);
+  assert.deepEqual(p.activeDays, ['2026-12-01']);
+  assert.equal(p.xp, XP_PER_STEP * 2);
+  assert.deepEqual(p.completed, {});
+
+  for (let i = 2; i < 55; i++) {
+    p = apply(p, recordRepeat(p, 'home-1', { date: '2026-12-02', kind: 'sample', ref: `sea-walk#${i}`, matched: 5, total: 5 }, '2026-12-02'));
+  }
+  assert.equal(p.giot['home-1'].repeats.length, 50);
+  assert.equal(p.giot['home-1'].repeats[0].ref, 'sea-walk#5');
+  assert.equal(p.giot['home-1'].repeats[49].ref, 'sea-walk#54');
+  assert.deepEqual(p.activeDays, ['2026-12-01', '2026-12-02']);
+  assert.equal(p.xp, XP_PER_STEP * 55);
+  assert.deepEqual(p.completed, {});
+});
+
+test('Turn.via, Turn.keywords and questionSummary().kinds split repeats, giot turns and free turns', () => {
+  let p = newProgress('id');
+  p = apply(p, recordRepeat(p, 'l1', { date: '2026-12-01', kind: 'chip', ref: 'morning-walk', matched: 7, total: 8 }, '2026-12-01'));
+  p = apply(p, recordRepeat(p, 'l1', { date: '2026-12-01', kind: 'sample', ref: 'sea-walk#1', matched: 6, total: 6 }, '2026-12-01'));
+  p = apply(p, recordTurn(p, lesson, turn(1, { via: 'giot', keywords: ['peaceful atmosphere', 'morning'] }), [], '2026-12-01'));
+  p = apply(p, recordTurn(p, lesson, turn(1), [], '2026-12-01'));
+
+  assert.equal(p.turns.l1[0].via, 'giot');
+  assert.deepEqual(p.turns.l1[0].keywords, ['peaceful atmosphere', 'morning']);
+  assert.equal(p.turns.l1[1].via, undefined);
+
+  const summary = questionSummary(p, 'l1');
+  assert.deepEqual(summary.kinds, { repeat: 2, keywords: 1, free: 1 });
+  assert.equal(summary.count, 2);
+
+  // Calling questionSummary without giot still works cleanly.
+  const withoutGiot = questionSummary({ turns: p.turns, extras: p.extras, notes: p.notes, ideas: p.ideas }, 'l1');
+  assert.deepEqual(withoutGiot.kinds, { repeat: 0, keywords: 1, free: 1 });
+});
+
+test('renameLessons moves giot progress to the new lesson id and leaves other lessons untouched', () => {
+  const log = { date: '2026-12-01', kind: 'sample', ref: 'sea-walk#1', matched: 5, total: 5 };
+  let p = newProgress('id');
+  p = apply(p, chooseGiotOption(p, 'home-1', 'morning-walk'));
+  p = apply(p, recordRepeat(p, 'home-1', log, '2026-12-01'));
+  p = apply(p, chooseGiotOption(p, 'home-2', 'other-opt'));
+
+  const moved = renameLessons(p, { 'home-1': 'home-intro' });
+  assert.equal(moved.giot['home-1'], undefined);
+  assert.deepEqual(moved.giot['home-intro'], { chosen: ['morning-walk'], repeats: [log] });
+  assert.deepEqual(moved.giot['home-2'], { chosen: ['other-opt'], repeats: [] });
 });
