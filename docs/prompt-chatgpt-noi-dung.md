@@ -834,6 +834,71 @@ LUẬT
 5. Chính tả Anh-Anh, nháy thẳng, không emoji, JSON hợp lệ (nháy kép, không dấu phẩy thừa).
 ````
 
+## 3c. Prompt D: Học cùng Giọt (`giot.json`)
+
+Dùng cho đường Học cùng Giọt (SPEAKING.md §2.8): mỗi câu hỏi cần câu hỏi mở của Giọt (Y-01), cây chip 2 tầng cho ra câu tiếng Anh chứa cụm `focus` (Y-02, Y-03) và 2–3 bài mẫu ngắn để nghe rồi nhắc từng câu. Chạy prompt này một lần cho mỗi chủ đề, gộp kết quả vào object ngoài cùng của `content/giot.json`. `validateContent` và `tests/giot-content.test.mjs` kiểm hình dạng, từ khoá, độ dài, độ phủ cụm `focus` và tên địa danh trong câu chip.
+
+````text
+Bạn viết nội dung cho app EngCollo (luyện IELTS Speaking cho người Việt A2–B1). Xuất ĐÚNG một khối JSON, không giải thích.
+
+ĐẦU VÀO
+- Chủ đề: <<TÊN CHỦ ĐỀ>>
+- Các câu hỏi (mã bài · Part · câu hỏi · cụm focus):
+  <<VD: 'home-1' (Part 1): Where is your hometown, and what is it like? — focus: be famous for, a peaceful atmosphere, local specialities>>
+
+KIỂU DỮ LIỆU (không thêm hay bớt trường)
+```ts
+type GiotOption = {
+  id: string;        // kebab-case, không trùng với mọi id ý và option trong cùng câu hỏi
+  vi: string;        // chip tầng 2 tiếng Việt, ≤ 6 từ
+  en: string;        // 1–2 câu tiếng Anh nói A2–B1, tổng ≤ 25 từ, có chứa `phrase`
+  phrase: string;    // ĐÚNG 1 cụm trong `focus` của câu hỏi
+  keywords: string[]; // 2–4 từ/cụm ngắn xuất hiện nguyên văn trong `en`
+};
+type GiotIdea = {
+  id: string;        // kebab-case, không trùng trong câu hỏi
+  vi: string;        // chip tầng 1 tiếng Việt, ≤ 5 từ, là ý cụ thể
+  ask: string;       // câu hỏi tầng 2 tiếng Việt, ≤ 12 từ, kết thúc bằng "?"
+  en: string;        // 1 câu đơn giản ≤ 14 từ cho nút "Dùng ý này luôn"
+  options: GiotOption[]; // ĐÚNG 3 option
+};
+type GiotSample = {
+  id: string;        // kebab-case, không trùng trong câu hỏi
+  title: string;     // tiêu đề tiếng Việt ≤ 8 từ, không trùng, nói rõ người kể kể gì
+  sentences: string[]; // Part 1 & Part 3: ĐÚNG 3 câu; Part 2: 4–6 câu; mỗi câu ≤ 20 từ
+  phrases: string[]; // các cụm `focus` xuất hiện trong bài (ít nhất 1)
+};
+type GiotLesson = {
+  ask: string;       // lời mở của Giọt bằng tiếng Việt, ≤ 14 từ, kết thúc bằng "?"
+  ideas: GiotIdea[]; // 4–6 ý tầng 1
+  samples: GiotSample[]; // 2–3 bài mẫu
+};
+```
+Xuất: `{ "<mã bài>": GiotLesson, … }` cho TẤT CẢ các câu hỏi trong đầu vào.
+
+LUẬT
+1. `ask` (mức câu hỏi): lời mở thân thiện của Giọt bằng tiếng Việt, ≤ 14 từ, kết thúc bằng "?".
+2. `ideas`: 4–6 ý tầng 1 mỗi câu hỏi. Mỗi ý có `id` kebab-case không trùng trong câu hỏi, `vi` ≤ 5 từ là một ý cụ thể để người học nhận ra "mình cũng vậy" (vd. "Gần biển", "Nhiều quán ăn", "Khá yên tĩnh", "Đông và nhộn nhịp"), KHÔNG phải nhãn chung chung như "Cảnh vật", "Ẩm thực". `ask` tầng 2 tiếng Việt ≤ 12 từ, kết thúc bằng "?". `en` là 1 câu đơn giản (≤ 14 từ) nói riêng ý tầng 1. `options` có ĐÚNG 3 mục.
+3. Mỗi option: `id` kebab-case không trùng trong câu hỏi (chung một tập với mọi `id` của ý và option khác); `vi` ≤ 6 từ; `en` dài 1–2 câu, tổng ≤ 25 từ, tiếng Anh nói tự nhiên A2–B1, câu đầu trả lời được câu hỏi; `phrase` là ĐÚNG 1 cụm trong `focus` của câu hỏi đó và `en` PHẢI chứa cụm đó (được chia động từ như "is famous for", được dùng "the" thay "a", giữ đúng số ít/số nhiều); `keywords` có 2–4 từ/cụm ngắn, mỗi cái xuất hiện nguyên văn (không phân biệt hoa thường) trong `en`, trong đó 1 keyword nên là phần lõi của cụm.
+4. Độ phủ cụm ở chip: mỗi cụm trong `focus` của câu hỏi PHẢI là `phrase` của ít nhất 2 option trong câu hỏi đó. Các option khác nhau trong cùng câu hỏi phải có câu `en` khác nhau.
+5. Câu chip (`en` của ý và của option) KHÔNG có tên thành phố, địa danh hay tên riêng (không viết hoa giữa câu ngoài "I", "I'm", "I've", "I'd" — cũng tránh thứ trong tuần, tên lễ hay "I'll"). Nói chung như "my hometown", "my town", "there" để người học tự ghép tên thật khi nói. Dùng chi tiết đời thật phổ biến ở Việt Nam (biển, sông, chợ, đồng lúa, quán ăn, hàng xóm), không bịa chi tiết khó tin.
+6. `samples`: 2–3 bài mẫu mỗi câu hỏi. `id` kebab-case không trùng; `title` tiếng Việt ≤ 8 từ, không trùng, nêu rõ điều được kể (vd. "Quê gần biển, thích đi dạo", "Quê ở thành phố, mê đồ ăn"). `sentences`: Part 1 và Part 3 ĐÚNG 3 câu, Part 2 từ 4–6 câu, mỗi câu ≤ 20 từ. Bài mẫu ĐƯỢC có tên địa danh Việt Nam thật viết không dấu (Da Nang, Hue, Hanoi…). Các bài trong cùng một câu hỏi phải kể những chuyện khác nhau. `phrases` liệt kê các cụm `focus` thật sự có mặt trong bài (ít nhất 1); gộp tất cả bài mẫu của một câu hỏi phải đủ MỌI cụm trong `focus`.
+7. Câu Part 3: ý tầng 1 là các lý do / khía cạnh của vấn đề (vd. "Nhiều việc làm hơn", "Chi phí sống đắt đỏ", "Nhịp sống nhanh"), câu nói chung về xã hội hoặc người trẻ, không nói theo kiểu "my hometown".
+8. Câu Part 2: ý tầng 1 là các lựa chọn cụ thể trả lời trực tiếp đề bài (vd. loại nơi: "Bờ sông", "Một khu chợ", "Quán cà phê nhỏ", "Công viên"), tầng 2 là điều làm ở đó hoặc cảm giác.
+9. Tiếng Anh dùng chính tả Anh-Anh (specialities, neighbours, favourite, centre…), nháy thẳng `'`, không dùng nháy cong, không emoji ở bất kỳ trường nào. Tiếng Việt có dấu đầy đủ. JSON hợp lệ (nháy kép, không dấu phẩy thừa).
+
+TỰ KIỂM TRA TRƯỚC KHI TRẢ LỜI
+Làm lần lượt từng mục, thấy sai thì sửa ngay rồi mới xuất JSON:
+1. Đủ đúng các mã bài trong đầu vào; mỗi bài có `ask` (≤ 14 từ, kết thúc "?"), 4–6 ý, mỗi ý đúng 3 option, 2–3 bài mẫu.
+2. Không có `id` nào trùng trong cùng câu hỏi (tính chung cả `ideas[].id` và `options[].id`); `samples[].id` và `samples[].title` không trùng.
+3. Đếm từ từng trường: `idea.vi` ≤ 5, `idea.ask` ≤ 12 (kết thúc "?"), `idea.en` ≤ 14, `option.vi` ≤ 6, `option.en` 1–2 câu ≤ 25, `sample.title` ≤ 8, mỗi câu trong `sample.sentences` ≤ 20.
+4. Số câu bài mẫu đúng theo Part: Part 1/3 đúng 3 câu; Part 2 có 4–6 câu.
+5. Mọi `option.phrase` và `sample.phrases[]` đều nằm trong `focus` của câu hỏi và thật sự xuất hiện trong câu tiếng Anh tương ứng; mỗi cụm `focus` có ở ≥ 2 option và có mặt khi gộp các bài mẫu.
+6. Mọi phần tử trong `option.keywords` (2–4 mục) đều xuất hiện nguyên văn (không phân biệt hoa thường) trong `option.en`.
+7. Mọi câu chip (`idea.en` và `option.en`) không có chữ viết hoa nào ngoài đầu câu và "I"/"I'm"/"I've"/"I'd"; các `option.en` không trùng nhau.
+8. Chính tả Anh-Anh, nháy thẳng `'`, không emoji, tiếng Việt đủ dấu, JSON hợp lệ.
+````
+
 ## 4. Danh sách cụm hiện có (để dán vào chỗ `<<DANH SÁCH CỤM ĐÃ CÓ>>`)
 
 Bản chụp ngày 20/11/2026. Sau khi thêm chủ đề mới, nhờ Claude in lại danh sách mới, hoặc tự chạy lệnh này trong thư mục `EngCollo` (đọc thẳng `content/`):
@@ -876,4 +941,5 @@ ChatGPT đã được dặn tự kiểm tra, nhưng vẫn hay sót vài lỗi. L
 - câu ví dụ có thật sự chứa cụm không (nhất là khi động từ ở quá khứ);
 - `blank.word` có nằm trong câu ví dụ không;
 - có cụm nào trùng với danh sách cũ không;
-- nghĩa tiếng Việt đọc lên có tự nhiên không.
+- nghĩa tiếng Việt đọc lên có tự nhiên không;
+- với `giot.json`: câu chip có thật sự chứa cụm `phrase` không, có bị lọt tên địa danh hay chữ viết hoa giữa câu trong câu chip không.

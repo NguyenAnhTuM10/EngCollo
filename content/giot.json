@@ -1,0 +1,921 @@
+{
+  "home-1": {
+    "ask": "Bạn muốn kể gì về quê mình?",
+    "ideas": [
+      {
+        "id": "quiet",
+        "vi": "Khá yên tĩnh",
+        "ask": "Bạn thích nhất lúc nào?",
+        "en": "My hometown is quite quiet.",
+        "options": [
+          {
+            "id": "morning-walk",
+            "vi": "Sáng đi dạo",
+            "en": "My hometown has a peaceful atmosphere. I like going for a walk in the morning.",
+            "phrase": "a peaceful atmosphere",
+            "keywords": [
+              "peaceful atmosphere",
+              "walk",
+              "morning"
+            ]
+          },
+          {
+            "id": "evening-porch",
+            "vi": "Tối ngồi trước nhà",
+            "en": "My hometown has a peaceful atmosphere in the evening. People often sit outside and chat.",
+            "phrase": "a peaceful atmosphere",
+            "keywords": [
+              "peaceful atmosphere",
+              "evening",
+              "sit outside"
+            ]
+          },
+          {
+            "id": "quiet-streets",
+            "vi": "Đường ít xe cộ",
+            "en": "My town is famous for its quiet streets. There is not much traffic at all.",
+            "phrase": "be famous for",
+            "keywords": [
+              "famous for",
+              "quiet streets",
+              "traffic"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "near-sea",
+        "vi": "Gần biển",
+        "ask": "Biển ở quê có gì đặc biệt?",
+        "en": "My hometown is near the sea.",
+        "options": [
+          {
+            "id": "fresh-seafood",
+            "vi": "Hải sản rất tươi",
+            "en": "My hometown is near the sea, and it is famous for its fresh seafood.",
+            "phrase": "be famous for",
+            "keywords": [
+              "near the sea",
+              "famous for",
+              "fresh seafood"
+            ]
+          },
+          {
+            "id": "coastal-dishes",
+            "vi": "Nhiều món đặc sản biển",
+            "en": "My hometown is by the sea, so we have lots of tasty local specialities.",
+            "phrase": "local specialities",
+            "keywords": [
+              "by the sea",
+              "tasty",
+              "local specialities"
+            ]
+          },
+          {
+            "id": "beach-breeze",
+            "vi": "Bãi biển thoáng và êm",
+            "en": "My hometown is on the coast. The beach gives the town a peaceful atmosphere.",
+            "phrase": "a peaceful atmosphere",
+            "keywords": [
+              "on the coast",
+              "beach",
+              "peaceful atmosphere"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lots-of-food",
+        "vi": "Nhiều quán ăn ngon",
+        "ask": "Món nào bạn hay giới thiệu?",
+        "en": "My hometown has lots of good food.",
+        "options": [
+          {
+            "id": "noodle-soups",
+            "vi": "Quán bún phở bình dân",
+            "en": "My hometown is full of small eateries. I always recommend our local specialities to visitors.",
+            "phrase": "local specialities",
+            "keywords": [
+              "small eateries",
+              "recommend",
+              "local specialities"
+            ]
+          },
+          {
+            "id": "street-food",
+            "vi": "Đồ ăn vặt khắp phố",
+            "en": "My hometown is famous for its street food. You can find something tasty on every corner.",
+            "phrase": "be famous for",
+            "keywords": [
+              "famous for",
+              "street food",
+              "every corner"
+            ]
+          },
+          {
+            "id": "night-market-food",
+            "vi": "Chợ đêm nhiều món lạ",
+            "en": "My hometown has a lively night market where people try local specialities at low prices.",
+            "phrase": "local specialities",
+            "keywords": [
+              "night market",
+              "local specialities",
+              "low prices"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "green-countryside",
+        "vi": "Nhiều cây xanh, đồng ruộng",
+        "ask": "Quê bạn đẹp nhất ở điểm nào?",
+        "en": "My hometown is surrounded by green fields.",
+        "options": [
+          {
+            "id": "rice-fields",
+            "vi": "Đồng lúa rộng mênh mông",
+            "en": "My hometown is surrounded by green rice fields, which creates a peaceful atmosphere.",
+            "phrase": "a peaceful atmosphere",
+            "keywords": [
+              "rice fields",
+              "peaceful atmosphere"
+            ]
+          },
+          {
+            "id": "fresh-fruit",
+            "vi": "Vườn cây trái quanh năm",
+            "en": "My hometown is famous for its fruit gardens. Visitors often buy fresh fruit to take home.",
+            "phrase": "be famous for",
+            "keywords": [
+              "famous for",
+              "fruit gardens",
+              "fresh fruit"
+            ]
+          },
+          {
+            "id": "countryside-dishes",
+            "vi": "Đặc sản đồng quê dân dã",
+            "en": "My hometown is in the countryside, and visitors love trying our fresh local specialities.",
+            "phrase": "local specialities",
+            "keywords": [
+              "countryside",
+              "fresh",
+              "local specialities"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "busy-town",
+        "vi": "Đông và nhộn nhịp",
+        "ask": "Quê bạn có gì đặc biệt?",
+        "en": "My hometown is busy and lively.",
+        "options": [
+          {
+            "id": "old-history",
+            "vi": "Có nhiều di tích cổ",
+            "en": "My hometown is quite busy, and it is famous for its old buildings and history.",
+            "phrase": "be famous for",
+            "keywords": [
+              "busy",
+              "famous for",
+              "old buildings",
+              "history"
+            ]
+          },
+          {
+            "id": "busy-eateries",
+            "vi": "Quán xá mở tới khuya",
+            "en": "My hometown is lively even at night, and many people come for the local specialities.",
+            "phrase": "local specialities",
+            "keywords": [
+              "lively",
+              "at night",
+              "local specialities"
+            ]
+          },
+          {
+            "id": "quiet-parks",
+            "vi": "Vẫn có góc nhỏ yên bình",
+            "en": "My hometown is quite busy, but the parks still have a peaceful atmosphere.",
+            "phrase": "a peaceful atmosphere",
+            "keywords": [
+              "busy",
+              "parks",
+              "peaceful atmosphere"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "sea-walk",
+        "title": "Quê gần biển, thích đi dạo",
+        "sentences": [
+          "I'm from Da Nang, a city on the coast.",
+          "I often go for a walk on the beach in the morning.",
+          "It has a really peaceful atmosphere then."
+        ],
+        "phrases": [
+          "a peaceful atmosphere"
+        ]
+      },
+      {
+        "id": "city-food",
+        "title": "Quê ở thành phố, mê đồ ăn",
+        "sentences": [
+          "My hometown is Hue, an old city in central Vietnam.",
+          "It is famous for its historic buildings and calm streets.",
+          "When friends visit, I always take them to try our local specialities."
+        ],
+        "phrases": [
+          "be famous for",
+          "local specialities"
+        ]
+      },
+      {
+        "id": "river-town",
+        "title": "Miền Tây sông nước, chợ nổi",
+        "sentences": [
+          "I'm from Can Tho, a lively city in the Mekong Delta.",
+          "It is famous for its floating markets and tropical fruit gardens.",
+          "You can also enjoy lots of cheap and tasty local specialities along the river."
+        ],
+        "phrases": [
+          "be famous for",
+          "local specialities"
+        ]
+      }
+    ]
+  },
+  "home-2": {
+    "ask": "Bạn thích nhất điều gì ở quê?",
+    "ideas": [
+      {
+        "id": "friendly-people",
+        "vi": "Hàng xóm thân thiện",
+        "ask": "Mọi người thường đối xử với nhau sao?",
+        "en": "I like the friendly people in my hometown.",
+        "options": [
+          {
+            "id": "help-each-other",
+            "vi": "Hay giúp đỡ lẫn nhau",
+            "en": "What I like most is our close-knit community. Neighbours always help each other out.",
+            "phrase": "a close-knit community",
+            "keywords": [
+              "close-knit community",
+              "neighbours",
+              "help each other"
+            ]
+          },
+          {
+            "id": "share-food",
+            "vi": "Hay biếu đồ ăn cho nhau",
+            "en": "We have a close-knit community there. Neighbours often share home-cooked dishes over the fence.",
+            "phrase": "a close-knit community",
+            "keywords": [
+              "close-knit community",
+              "share",
+              "home-cooked"
+            ]
+          },
+          {
+            "id": "know-everyone",
+            "vi": "Ra ngõ là gặp người quen",
+            "en": "I love living in a close-knit community where everyone knows each other by name.",
+            "phrase": "a close-knit community",
+            "keywords": [
+              "close-knit community",
+              "everyone knows",
+              "by name"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tasty-food",
+        "vi": "Đồ ăn ngon và rẻ",
+        "ask": "Bạn mê nhất kiểu ăn uống nào?",
+        "en": "What I like most is the cheap, tasty food.",
+        "options": [
+          {
+            "id": "morning-market-food",
+            "vi": "Ăn sáng ở chợ quê",
+            "en": "What I like most is eating local specialities at the morning market with my family.",
+            "phrase": "local specialities",
+            "keywords": [
+              "local specialities",
+              "morning market",
+              "family"
+            ]
+          },
+          {
+            "id": "affordable-dishes",
+            "vi": "Đặc sản vừa ngon vừa rẻ",
+            "en": "I love how easy it is to find cheap, delicious local specialities near my house.",
+            "phrase": "local specialities",
+            "keywords": [
+              "cheap",
+              "local specialities",
+              "near my house"
+            ]
+          },
+          {
+            "id": "miss-hometown-food",
+            "vi": "Đi xa là nhớ món quê",
+            "en": "The local specialities are what I like most. Whenever I leave home, I miss them.",
+            "phrase": "local specialities",
+            "keywords": [
+              "local specialities",
+              "leave home",
+              "miss them"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "slow-life",
+        "vi": "Nhịp sống chậm, dễ thở",
+        "ask": "Cảm giác sống ở đó thế nào?",
+        "en": "I enjoy the slow and simple life there.",
+        "options": [
+          {
+            "id": "no-rush",
+            "vi": "Không phải vội vàng mỗi sáng",
+            "en": "I love the peaceful atmosphere there. Nobody seems to be in a rush.",
+            "phrase": "a peaceful atmosphere",
+            "keywords": [
+              "peaceful atmosphere",
+              "in a rush"
+            ]
+          },
+          {
+            "id": "less-stress",
+            "vi": "Ít áp lực hơn thành phố",
+            "en": "What I like most is the peaceful atmosphere. It makes me feel much less stressed.",
+            "phrase": "a peaceful atmosphere",
+            "keywords": [
+              "peaceful atmosphere",
+              "less stressed"
+            ]
+          },
+          {
+            "id": "fresh-air",
+            "vi": "Không khí trong lành, mát mẻ",
+            "en": "My hometown has a peaceful atmosphere and fresh air, which makes daily life really comfortable.",
+            "phrase": "a peaceful atmosphere",
+            "keywords": [
+              "peaceful atmosphere",
+              "fresh air",
+              "comfortable"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "close-to-family",
+        "vi": "Gần gia đình, bạn cũ",
+        "ask": "Bạn hay làm gì cùng mọi người?",
+        "en": "I love being close to my family and friends.",
+        "options": [
+          {
+            "id": "family-meals",
+            "vi": "Cuối tuần ăn ngon cùng nhà",
+            "en": "I love cooking and eating local specialities with my family at the weekend.",
+            "phrase": "local specialities",
+            "keywords": [
+              "local specialities",
+              "family",
+              "weekend"
+            ]
+          },
+          {
+            "id": "safe-place",
+            "vi": "Cảm giác an toàn, ấm cúng",
+            "en": "What I like most is the close-knit community. I always feel safe and welcome there.",
+            "phrase": "a close-knit community",
+            "keywords": [
+              "close-knit community",
+              "safe",
+              "welcome"
+            ]
+          },
+          {
+            "id": "evening-walks",
+            "vi": "Chiều tối đi dạo cùng bạn",
+            "en": "I really enjoy the peaceful atmosphere when I go for evening walks with my friends.",
+            "phrase": "a peaceful atmosphere",
+            "keywords": [
+              "peaceful atmosphere",
+              "evening walks",
+              "friends"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "small-town-people",
+        "title": "Thị trấn nhỏ, quý con người",
+        "sentences": [
+          "What I like most about living in Hoi An is the people.",
+          "We have a really close-knit community where neighbours always look out for each other.",
+          "It makes me feel warm and safe whenever I come back home."
+        ],
+        "phrases": [
+          "a close-knit community"
+        ]
+      },
+      {
+        "id": "food-lover",
+        "title": "Mê đồ ăn rẻ mà ngon",
+        "sentences": [
+          "To be honest, the food is what I love most about Nha Trang.",
+          "There are so many delicious local specialities, especially the grilled seafood and noodle soups.",
+          "Everything is super fresh and much cheaper than in big cities."
+        ],
+        "phrases": [
+          "local specialities"
+        ]
+      },
+      {
+        "id": "cool-hills",
+        "title": "Khí hậu mát, sống chậm rãi",
+        "sentences": [
+          "What I love most about Da Lat is the cool weather and slow rhythm.",
+          "The town has a peaceful atmosphere that helps me relax after a busy week.",
+          "I also enjoy sitting at a small cafe and trying local specialities with friends."
+        ],
+        "phrases": [
+          "a peaceful atmosphere",
+          "local specialities"
+        ]
+      }
+    ]
+  },
+  "home-p2": {
+    "ask": "Ở quê bạn thích đến nơi nào nhất?",
+    "ideas": [
+      {
+        "id": "riverbank",
+        "vi": "Bờ sông",
+        "ask": "Bạn hay làm gì ở bờ sông?",
+        "en": "I like visiting the riverbank in my hometown.",
+        "options": [
+          {
+            "id": "river-sunset",
+            "vi": "Chiều ra ngắm hoàng hôn",
+            "en": "I love visiting the riverbank at sunset. The water and cool breeze create a peaceful atmosphere.",
+            "phrase": "a peaceful atmosphere",
+            "keywords": [
+              "riverbank",
+              "sunset",
+              "peaceful atmosphere"
+            ]
+          },
+          {
+            "id": "river-snacks",
+            "vi": "Ăn vặt ven bờ sông",
+            "en": "I often go to the riverbank with friends to try local specialities from small street stalls.",
+            "phrase": "local specialities",
+            "keywords": [
+              "riverbank",
+              "local specialities",
+              "street stalls"
+            ]
+          },
+          {
+            "id": "river-bridges",
+            "vi": "Tối ngắm đèn trên cầu",
+            "en": "The riverbank in my town is famous for its bright bridges and cool evening breeze.",
+            "phrase": "be famous for",
+            "keywords": [
+              "riverbank",
+              "famous for",
+              "bright bridges"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "local-market",
+        "vi": "Một khu chợ",
+        "ask": "Khu chợ đó có gì hay?",
+        "en": "I really enjoy going to a local market there.",
+        "options": [
+          {
+            "id": "market-food-stalls",
+            "vi": "Nhiều hàng ăn ngon",
+            "en": "My favourite place is the central market. It has dozens of stalls selling local specialities.",
+            "phrase": "local specialities",
+            "keywords": [
+              "central market",
+              "stalls",
+              "local specialities"
+            ]
+          },
+          {
+            "id": "market-fresh-goods",
+            "vi": "Nổi tiếng vì đồ tươi rẻ",
+            "en": "The main market in my town is famous for its fresh seafood and cheap fruit.",
+            "phrase": "be famous for",
+            "keywords": [
+              "main market",
+              "famous for",
+              "fresh seafood"
+            ]
+          },
+          {
+            "id": "market-morning-tea",
+            "vi": "Sáng sớm ngồi uống trà nóng",
+            "en": "I go to the old market early in the morning to enjoy local specialities and hot tea.",
+            "phrase": "local specialities",
+            "keywords": [
+              "old market",
+              "morning",
+              "local specialities"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "small-cafe",
+        "vi": "Quán cà phê nhỏ",
+        "ask": "Bạn thường làm gì khi tới quán?",
+        "en": "I like spending time at a small cafe.",
+        "options": [
+          {
+            "id": "cafe-read",
+            "vi": "Đọc sách một mình",
+            "en": "There is a small cafe near my house with a peaceful atmosphere. I often read there.",
+            "phrase": "a peaceful atmosphere",
+            "keywords": [
+              "small cafe",
+              "peaceful atmosphere",
+              "read"
+            ]
+          },
+          {
+            "id": "cafe-drinks",
+            "vi": "Nổi tiếng với cà phê ngon",
+            "en": "This little cafe is famous for its iced coffee and home-made cakes. I go every weekend.",
+            "phrase": "be famous for",
+            "keywords": [
+              "little cafe",
+              "famous for",
+              "iced coffee"
+            ]
+          },
+          {
+            "id": "cafe-garden",
+            "vi": "Sân vườn nhiều cây mát",
+            "en": "I love this garden cafe because the trees and soft music give it a peaceful atmosphere.",
+            "phrase": "a peaceful atmosphere",
+            "keywords": [
+              "garden cafe",
+              "trees",
+              "peaceful atmosphere"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "town-park",
+        "vi": "Công viên",
+        "ask": "Bạn thích nhất gì ở công viên?",
+        "en": "I like going to the park near my home.",
+        "options": [
+          {
+            "id": "park-jog",
+            "vi": "Sáng chạy bộ, tập thể dục",
+            "en": "I often jog in the town park early in the morning. It has a peaceful atmosphere.",
+            "phrase": "a peaceful atmosphere",
+            "keywords": [
+              "town park",
+              "jog",
+              "peaceful atmosphere"
+            ]
+          },
+          {
+            "id": "park-lake",
+            "vi": "Có hồ lớn và cây xanh",
+            "en": "The park in my hometown is famous for its big lake and tall green trees.",
+            "phrase": "be famous for",
+            "keywords": [
+              "park",
+              "famous for",
+              "big lake"
+            ]
+          },
+          {
+            "id": "park-snacks",
+            "vi": "Quanh đó nhiều hàng ăn vặt",
+            "en": "After walking in the park, I like buying local specialities from the carts outside the gate.",
+            "phrase": "local specialities",
+            "keywords": [
+              "walking",
+              "park",
+              "local specialities"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "beach",
+        "vi": "Bãi biển",
+        "ask": "Bạn hay tới biển làm gì?",
+        "en": "My favourite place to visit is the beach.",
+        "options": [
+          {
+            "id": "beach-sunrise",
+            "vi": "Sáng sớm ra nghe sóng",
+            "en": "I like going to the beach at sunrise. Listening to the waves gives it a peaceful atmosphere.",
+            "phrase": "a peaceful atmosphere",
+            "keywords": [
+              "beach",
+              "sunrise",
+              "peaceful atmosphere"
+            ]
+          },
+          {
+            "id": "beach-sand",
+            "vi": "Cát trắng và nước trong",
+            "en": "This beach is famous for its white sand and clear blue water. Many visitors love it.",
+            "phrase": "be famous for",
+            "keywords": [
+              "beach",
+              "famous for",
+              "white sand"
+            ]
+          },
+          {
+            "id": "beach-seafood",
+            "vi": "Tối ăn hải sản ven biển",
+            "en": "In the evening, I sit by the beach with friends and enjoy fresh local specialities.",
+            "phrase": "local specialities",
+            "keywords": [
+              "by the beach",
+              "friends",
+              "local specialities"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "perfume-river",
+        "title": "Bờ sông Hương buổi chiều tối",
+        "sentences": [
+          "I'd like to talk about the Perfume River in my hometown, Hue.",
+          "It runs right through the city centre, so it's easy to get to.",
+          "In the evening, the bridges light up and the water looks really calm.",
+          "I usually walk along the riverbank with old friends and try local specialities from small stalls.",
+          "I love this place because its peaceful atmosphere helps me slow down after a busy week."
+        ],
+        "phrases": [
+          "local specialities",
+          "a peaceful atmosphere"
+        ]
+      },
+      {
+        "id": "han-market",
+        "title": "Chợ Hàn đông vui, nhiều món ngon",
+        "sentences": [
+          "A place I really enjoy visiting in Da Nang is Han Market.",
+          "It is right near the river in the centre of the city.",
+          "The market is famous for its colourful stalls and friendly local sellers.",
+          "Whenever I go there, I eat local specialities like pork noodles and buy snacks for my family.",
+          "I like it because it feels lively and reminds me of growing up in my hometown."
+        ],
+        "phrases": [
+          "be famous for",
+          "local specialities"
+        ]
+      },
+      {
+        "id": "west-lake-cafe",
+        "title": "Quán cà phê nhỏ bên Hồ Tây",
+        "sentences": [
+          "I'd like to describe a small cafe by West Lake in Hanoi.",
+          "It sits on a quiet corner, with big windows facing the water.",
+          "The cafe is famous for its rich egg coffee and simple wooden tables.",
+          "I usually go there on Sunday mornings to read a book or catch up with a friend.",
+          "I love this spot because it has a peaceful atmosphere away from the noisy traffic."
+        ],
+        "phrases": [
+          "be famous for",
+          "a peaceful atmosphere"
+        ]
+      }
+    ]
+  },
+  "home-3": {
+    "ask": "Theo bạn vì sao người trẻ lên thành phố?",
+    "ideas": [
+      {
+        "id": "more-jobs",
+        "vi": "Nhiều việc làm hơn",
+        "ask": "Điều gì ở công việc hút người trẻ?",
+        "en": "Big cities have more jobs for young people.",
+        "options": [
+          {
+            "id": "better-career",
+            "vi": "Dễ tìm việc đúng ngành",
+            "en": "Many young people move to big cities because there are far more job opportunities there.",
+            "phrase": "job opportunities",
+            "keywords": [
+              "big cities",
+              "job opportunities"
+            ]
+          },
+          {
+            "id": "higher-salary",
+            "vi": "Lương cao và dễ thăng tiến",
+            "en": "Big cities offer better job opportunities, so young workers can earn more and grow faster.",
+            "phrase": "job opportunities",
+            "keywords": [
+              "job opportunities",
+              "earn more",
+              "grow faster"
+            ]
+          },
+          {
+            "id": "big-companies",
+            "vi": "Tập trung nhiều công ty lớn",
+            "en": "Most large companies are in big cities, which creates plenty of job opportunities for graduates.",
+            "phrase": "job opportunities",
+            "keywords": [
+              "large companies",
+              "job opportunities",
+              "graduates"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "city-life",
+        "vi": "Nhịp sống nhanh, sôi động",
+        "ask": "Người trẻ thích điểm nào ở đó?",
+        "en": "Young people enjoy the lively city lifestyle.",
+        "options": [
+          {
+            "id": "exciting-energy",
+            "vi": "Thích không khí năng động",
+            "en": "Many young people enjoy the fast pace of life in big cities because it feels exciting.",
+            "phrase": "a fast pace of life",
+            "keywords": [
+              "fast pace of life",
+              "big cities",
+              "exciting"
+            ]
+          },
+          {
+            "id": "things-to-do",
+            "vi": "Nhiều chỗ đi chơi, giải trí",
+            "en": "Big cities have a fast pace of life, with new events and places to explore every week.",
+            "phrase": "a fast pace of life",
+            "keywords": [
+              "fast pace of life",
+              "new events",
+              "explore"
+            ]
+          },
+          {
+            "id": "motivating-pace",
+            "vi": "Giúp bản thân cố gắng hơn",
+            "en": "Some young people like a fast pace of life because it pushes them to work harder.",
+            "phrase": "a fast pace of life",
+            "keywords": [
+              "fast pace of life",
+              "pushes them",
+              "work harder"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "high-cost",
+        "vi": "Chi phí sống đắt đỏ",
+        "ask": "Nhưng họ vẫn lên thành phố sao?",
+        "en": "Living in a big city is quite expensive.",
+        "options": [
+          {
+            "id": "worth-the-cost",
+            "vi": "Đắt nhưng vẫn muốn thử sức",
+            "en": "Even though the cost of living is high, many young people still move there for a better future.",
+            "phrase": "the cost of living",
+            "keywords": [
+              "cost of living",
+              "high",
+              "better future"
+            ]
+          },
+          {
+            "id": "share-rent",
+            "vi": "Phải ở ghép để tiết kiệm",
+            "en": "The cost of living in big cities is high, so young people often share small flats.",
+            "phrase": "the cost of living",
+            "keywords": [
+              "cost of living",
+              "share",
+              "small flats"
+            ]
+          },
+          {
+            "id": "hard-to-save",
+            "vi": "Kiếm nhiều nhưng khó để dành",
+            "en": "Young people move for work, but the high cost of living makes it hard to save.",
+            "phrase": "the cost of living",
+            "keywords": [
+              "move for work",
+              "cost of living",
+              "hard to save"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "study-and-grow",
+        "vi": "Học tập và mở mang",
+        "ask": "Học xong họ thường chọn sao?",
+        "en": "Many move to study at good universities.",
+        "options": [
+          {
+            "id": "stay-after-uni",
+            "vi": "Học xong ở lại tìm việc",
+            "en": "Many students stay after university because big cities have far more job opportunities.",
+            "phrase": "job opportunities",
+            "keywords": [
+              "after university",
+              "job opportunities"
+            ]
+          },
+          {
+            "id": "tough-adjustment",
+            "vi": "Phải tự lo chi tiêu",
+            "en": "Moving to study teaches independence, even though the cost of living can be stressful at first.",
+            "phrase": "the cost of living",
+            "keywords": [
+              "independence",
+              "cost of living",
+              "stressful"
+            ]
+          },
+          {
+            "id": "new-experiences",
+            "vi": "Muốn trải nghiệm cuộc sống mới",
+            "en": "Young people want new experiences, and a fast pace of life makes every day feel different.",
+            "phrase": "a fast pace of life",
+            "keywords": [
+              "new experiences",
+              "fast pace of life",
+              "different"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "career-first",
+        "title": "Lên thành phố vì cơ hội nghề nghiệp",
+        "sentences": [
+          "Most young people move to big cities like Hanoi or Ho Chi Minh City for work.",
+          "Big companies are based there, so there are far more job opportunities than in small towns.",
+          "Even if the work is tough, they feel they can build a stronger career."
+        ],
+        "phrases": [
+          "job opportunities"
+        ]
+      },
+      {
+        "id": "city-energy",
+        "title": "Thích nhịp sống nhanh và nhiều trải nghiệm",
+        "sentences": [
+          "Many young adults enjoy the fast pace of life in big cities.",
+          "There are always new cafes, concerts, and workshops to try at the weekend.",
+          "Compared with a quiet hometown, city life feels exciting and full of energy."
+        ],
+        "phrases": [
+          "a fast pace of life"
+        ]
+      },
+      {
+        "id": "trade-off",
+        "title": "Nhiều cơ hội nhưng chi phí cao",
+        "sentences": [
+          "Young people often move to big cities for better universities and job opportunities.",
+          "However, the cost of living is much higher, especially for rent and daily food.",
+          "Still, many accept this challenge because they want to learn and grow."
+        ],
+        "phrases": [
+          "job opportunities",
+          "the cost of living"
+        ]
+      }
+    ]
+  }
+}
