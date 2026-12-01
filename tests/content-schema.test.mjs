@@ -4,13 +4,14 @@ import { test } from 'node:test';
 import meta from '../content/meta.json' with { type: 'json' };
 import { validateContent } from '../shared/content.ts';
 import { phraseRenamesSince } from '../src/data/content.ts';
+import { GIOT } from '../src/data/giot.ts';
 import { UNITS } from '../src/data/lessons.ts';
 import { PATTERNS } from '../src/data/patterns.ts';
 import { TALK_TOPICS } from '../src/data/talk.ts';
 import { PHRASE_USES } from '../src/data/uses.ts';
 import { newProgress, renamePhrases } from '../src/lib/progress.ts';
 
-const bundle = () => structuredClone({ ielts: UNITS, talk: TALK_TOPICS, patterns: PATTERNS, uses: PHRASE_USES, meta });
+const bundle = () => structuredClone({ ielts: UNITS, talk: TALK_TOPICS, patterns: PATTERNS, uses: PHRASE_USES, giot: GIOT, meta });
 
 test('the bundled content is valid', () => {
   assert.deepEqual(validateContent(bundle()), []);
@@ -86,6 +87,84 @@ test('a talk lesson phrase that is not in its topic is reported', () => {
 test('a bad meta version and a pattern with a bad level are reported', () => {
   assert.ok(mentions(broken((b) => (b.meta.version = 0)), 'meta', 'version'));
   assert.ok(mentions(broken((b) => (b.patterns[0].level = 'huge')), PATTERNS[0].id, 'level'));
+});
+
+// ---- giot validation ----
+
+test('a giot entry for an unknown lesson id is reported', () => {
+  const errors = broken((b) => {
+    b.giot['no-such-lesson'] = structuredClone(b.giot['home-1']);
+  });
+  assert.ok(mentions(errors, 'giot', 'no-such-lesson', 'no such IELTS lesson'), errors.join('\n'));
+});
+
+test('a giot option missing en is reported with lesson, idea, option and field', () => {
+  const idea = GIOT['home-1'].ideas[0];
+  const opt = idea.options[0];
+  const errors = broken((b) => {
+    delete b.giot['home-1'].ideas[0].options[0].en;
+  });
+  assert.ok(mentions(errors, 'home-1', idea.id, opt.id, 'en'), errors.join('\n'));
+});
+
+test('a giot idea with only 2 options is reported', () => {
+  const idea = GIOT['home-1'].ideas[0];
+  const errors = broken((b) => {
+    b.giot['home-1'].ideas[0].options.pop();
+  });
+  assert.ok(mentions(errors, 'home-1', idea.id, 'options'), errors.join('\n'));
+});
+
+test('a duplicate giot option id is reported (against another option or an idea)', () => {
+  const dupOptId = GIOT['home-1'].ideas[0].options[0].id;
+  const errOpt = broken((b) => {
+    b.giot['home-1'].ideas[0].options[1].id = dupOptId;
+  });
+  assert.ok(mentions(errOpt, 'home-1', dupOptId, 'duplicate id'), errOpt.join('\n'));
+
+  const dupIdeaId = GIOT['home-1'].ideas[0].id;
+  const errIdea = broken((b) => {
+    b.giot['home-1'].ideas[0].options[0].id = dupIdeaId;
+  });
+  assert.ok(mentions(errIdea, 'home-1', dupIdeaId, 'duplicate id'), errIdea.join('\n'));
+});
+
+test('a giot option phrase outside focus is reported', () => {
+  const idea = GIOT['home-1'].ideas[0];
+  const opt = idea.options[0];
+  const errors = broken((b) => {
+    b.giot['home-1'].ideas[0].options[0].phrase = 'job opportunities';
+  });
+  assert.ok(mentions(errors, 'home-1', idea.id, opt.id, 'phrase', 'job opportunities'), errors.join('\n'));
+});
+
+test('a giot keyword not present in en is reported', () => {
+  const idea = GIOT['home-1'].ideas[0];
+  const opt = idea.options[0];
+  const errors = broken((b) => {
+    b.giot['home-1'].ideas[0].options[0].en = 'I like going for a walk in the morning.';
+    b.giot['home-1'].ideas[0].options[0].keywords = ['walk', 'beach'];
+  });
+  assert.ok(mentions(errors, 'home-1', idea.id, opt.id, 'keywords', 'beach'), errors.join('\n'));
+});
+
+test('giot sample errors (sentence count, duplicate title, non-focus phrase) are reported', () => {
+  const s0 = GIOT['home-1'].samples[0];
+  const errCount = broken((b) => {
+    b.giot['home-1'].samples[0].sentences.pop();
+  });
+  assert.ok(mentions(errCount, 'home-1', s0.id, 'sentences'), errCount.join('\n'));
+
+  const s1 = GIOT['home-1'].samples[1];
+  const errTitle = broken((b) => {
+    b.giot['home-1'].samples[1].title = b.giot['home-1'].samples[0].title;
+  });
+  assert.ok(mentions(errTitle, 'home-1', s1.id, 'title'), errTitle.join('\n'));
+
+  const errPhrase = broken((b) => {
+    b.giot['home-1'].samples[0].phrases.push('job opportunities');
+  });
+  assert.ok(mentions(errPhrase, 'home-1', s0.id, 'phrases', 'job opportunities'), errPhrase.join('\n'));
 });
 
 // ---- renamePhrases ----
