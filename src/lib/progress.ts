@@ -400,7 +400,11 @@ export type QuestionSummary = {
   freeBuilds: number;
   saved: Collocation[];
   ideas: string;
-  /** Practice history breakdown for Q-02: Nhắc theo mẫu · Kể theo từ khoá · Tự trả lời. */
+  /**
+   * Practice history breakdown for Q-02: Nhắc theo mẫu (sample sentences repeated) · Kể theo từ khoá
+   * (Giọt turns) · Tự trả lời (other turns). Chip sentences repeated on the way to a Giọt turn are part
+   * of that turn, not "Nhắc theo mẫu".
+   */
   kinds: { repeat: number; keywords: number; free: number };
 };
 
@@ -411,7 +415,7 @@ export function questionSummary(
 ): QuestionSummary {
   const turns = p.turns[lessonId] ?? [];
   const counts = p.extras[lessonId];
-  const repeats = p.giot?.[lessonId]?.repeats.length ?? 0;
+  const repeats = p.giot?.[lessonId]?.repeats.filter((r) => r.kind === 'sample').length ?? 0;
   const keywords = turns.filter((t) => t.via === 'giot').length;
   return {
     latest: turns.length > 0 ? turns[turns.length - 1] : null,

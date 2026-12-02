@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { giotFor } from '../src/data/giot.ts';
-import { findOption, ideaPage, keywordTray, phrasesOf } from '../src/lib/giot.ts';
+import { findOption, ideaPage, keywordTray, phrasesOf, sampleScore } from '../src/lib/giot.ts';
 
 function fakeIdea(id, options = []) {
   return {
@@ -142,4 +142,14 @@ test('keywordTray and phrasesOf work with real home-1 data', () => {
     'a peaceful atmosphere',
     'be famous for',
   ]);
+});
+
+test('sampleScore: all complete, gaps, unattempted and larger count', () => {
+  const ok = { words: [], total: 4, matched: 4, complete: true, gaps: [], extra: [] };
+  const part = { words: [], total: 4, matched: 2, complete: false, gaps: ['atmosphere', 'x'], extra: [] };
+  const noText = { words: [], total: 4, matched: 2, complete: false, gaps: [], extra: [] };
+  assert.deepEqual(sampleScore([ok, ok, ok], 3), { complete: 3, total: 3, gaps: [null, null, null] });
+  assert.deepEqual(sampleScore([ok, part, undefined], 3), { complete: 1, total: 3, gaps: [null, 'atmosphere', null] });
+  assert.deepEqual(sampleScore([noText, null], 2), { complete: 0, total: 2, gaps: ['', null] });
+  assert.deepEqual(sampleScore([ok], 5), { complete: 1, total: 5, gaps: [null, null, null, null, null] });
 });

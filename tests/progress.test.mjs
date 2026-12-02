@@ -283,7 +283,8 @@ test('Turn.via, Turn.keywords and questionSummary().kinds split repeats, giot tu
   assert.equal(p.turns.l1[1].via, undefined);
 
   const summary = questionSummary(p, 'l1');
-  assert.deepEqual(summary.kinds, { repeat: 2, keywords: 1, free: 1 });
+  // Only the sample repeat counts as "Nhắc theo mẫu"; the chip repeat belongs to the Giọt turn.
+  assert.deepEqual(summary.kinds, { repeat: 1, keywords: 1, free: 1 });
   assert.equal(summary.count, 2);
 
   // Calling questionSummary without giot still works cleanly.
