@@ -81,6 +81,8 @@ Back = nút Back của Android, vuốt từ mép trái trên iOS, nút ‹ trên
   - [ ] Kết quả luôn đủ 3 phần theo đúng thứ tự, mỗi phần nghe được riêng.
   - [ ] Shadowing câu mẫu này mở S-01 với tag "Từ ý đã ghi của bạn".
 
+> **Đã xoá ngày 02/12/2026 (Y6):** các màn C-01…C-07, N-03 và R-03 bên dưới không còn trong app (đường Chọn cụm và Ráp câu được thay bằng Học cùng Giọt, SPEAKING.md §2.8). Giữ lại để tra cứu. C-03 "Luyện kỹ cụm" của đường Tự nói vẫn còn.
+
 ### C-01 · Chọn cụm
 - **Bố cục Rộng (phương án B, chủ app chọn 30/11/2026, `WideChunksB.dc.html`):** trái 440px: câu hỏi, tiến độ chủ đề "Đã học N/M cụm"; phải: danh sách cụm (chưa học trước, đã học có ✓ "Đã học"), đếm "2/3"; nút chính "Học N cụm" ở chân, căn phải.
 - Giữ `ChunkPicker` hiện có. Thêm: mỗi thẻ cụm có nút nghe và nghĩa tiếng Việt ngay trên thẻ; tối đa 3 cụm; nút chính "Học nhanh N cụm" (sang C-02).

@@ -2,7 +2,6 @@ import type * as Api from '../../shared/api.ts';
 
 import type { Builder } from '../../shared/content.ts';
 import type { Band, Level } from './logic';
-import type { SupportLevel } from './sentence.ts';
 
 // Content types live in shared/content.ts (the JSON files in content/ and the server use them too).
 export type {
@@ -10,13 +9,7 @@ export type {
   Builder,
   ContentMeta,
   Lesson,
-  Pattern,
-  PatternFunction,
-  PatternLevel,
-  PatternSlot,
   PhraseKind,
-  PhraseRole,
-  PhraseUse,
   TalkLesson,
   TalkPhrase,
   TalkTopic,
@@ -49,17 +42,6 @@ export type Collocation = {
   fromYou?: string;
   /** The learner picked this phrase from the topic list before answering. */
   picked?: boolean;
-};
-
-/** A sentence the learner built with one phrase on one pattern (C-04), kept per question and phrase. */
-export type BuiltSentence = { patternId: string; sentence: string };
-
-/** The two built sentences joined at C-05, kept per question: the relation the learner kept, the linking word, the text (edited). */
-export type JoinedSentence = {
-  phrases: [string, string];
-  relation: 'cause' | 'contrast' | 'add';
-  connector: string;
-  sentence: string;
 };
 
 export type Quiz = {
@@ -145,11 +127,6 @@ export type RepeatLog = {
 
 /** One speaking turn on a question, saved the moment the result screen (K-01) appears. */
 export type Turn = {
-  support?: SupportLevel;
-  /** C-04 work from this completed turn, kept apart from drafts for future turns. */
-  builtPhrases?: { phrase: string; built: BuiltSentence }[];
-  /** All phrases chosen for this chunks turn, including any skipped at C-04. */
-  chosenPhrases?: string[];
   /** Set when this speaking turn came from "Học cùng Giọt" (SPEAKING.md §2.8, keyword tray path). */
   via?: 'giot';
   /** Keywords shown in the speaking tray for a Giọt turn. */

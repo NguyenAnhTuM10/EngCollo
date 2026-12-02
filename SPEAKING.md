@@ -128,7 +128,7 @@ Nút ✕ luôn là "lưu rồi thoát"; chỉ hỏi lại khi thoát sẽ bỏ m
 
 ### 2.7. Đường Chọn cụm học kỹ: từ cụm thành câu nói (chốt 29/11/2026, **thay bằng §2.8 ngày 01/12/2026**)
 
-> Giữ lại để tra cứu. Code đã có (C-02, C-04, C-05, R-03, C-03 Luyện sâu, C-06, C-07, N-03, "Nói lại, ít gợi ý hơn") được **ẩn** trong lúc thử §2.8 trên chủ đề Quê hương, rồi xoá khi bản mới chốt sau thử nghiệm. `sentence.ts` và Pattern Bank giữ nếu còn dùng để soạn câu chip.
+> Giữ lại để tra cứu. **Code đã xoá ngày 02/12/2026** (Y6a PR #30: các màn C-01…C-05, R-03, Luyện sâu, C-06, C-07, N-03, "Nói lại, ít gợi ý hơn" và cả Ráp câu ở đường Tự nói; Y6b: `sentence.ts`, Pattern Bank `patterns.json`, `uses.json` và các trường đã lưu, `STORE_VERSION` 5). Lượt nói cũ `mode: 'chunks'` vẫn hiện trong lịch sử.
 
 Lý do (chủ app, sau khi chạy thử): người chọn học collocation trước thường là người nói còn yếu. Biết cụm rồi cũng chưa chắc nói được, vì họ chưa biết đặt cụm vào câu nào. Nên đường Chọn cụm phải có luyện cụm và ráp câu **trên đường chính**, không để ở Học thêm. Người học đi qua bốn cấp: nhận ra cụm → tạo được câu → dùng câu trong ngữ cảnh → tự nhớ ra khi nói.
 
@@ -291,7 +291,7 @@ Luật:
 - **Xong một phần:** K1, K2 (phần không cần N4 đã làm cùng G1–G3).
 - **Đang làm:** N2, phần thiết kế (phương án B, PR #18); phần code chưa làm.
 - **Chốt 01/12/2026, làm trước N2:** Y1 (PR #20), Y2a `diff.ts` (PR #21) xong 01/12/2026; Y2b khối Nhắc câu (PR #23) và Y3a logic + dữ liệu lưu (PR #24) xong 02/12/2026; Y3 đường Giọt trong bài (PR #25) và Y4 bài mẫu + lịch sử ba loại (PR #26) xong 02/12/2026: Học cùng Giọt (§2.8), thay đường Chọn cụm học kỹ (§2.7). Bản B của N2 cho C-01…N-03 sẽ phải vẽ lại theo §2.8.
-- **Chưa làm:** N1–N4, K3, S1–S4, W1–W3, AI1–AI3. **Tiếp theo:** N1 (chủ app bỏ bước thử với người thật ngày 02/12/2026); xoá code đường Chọn cụm §2.7 nay đã không còn chủ đề nào dùng.
+- **Chưa làm:** N1–N4, K3, S1–S4, W1–W3, AI1–AI3. **Tiếp theo:** N1 (chủ app bỏ bước thử với người thật ngày 02/12/2026). Code đường Chọn cụm §2.7 và Ráp câu đã xoá (Y6, 02/12/2026).
 - **Chưa kiểm trên máy thật** (chờ N1): ghi âm và nhận dạng giọng (cả đổi mức hỗ trợ khi đang ghi), haptics, âm thanh nút nghe, Back Android, vuốt iOS, dải sáng nút chính khi giảm chuyển động.
 
 Rút gọn luồng (G1) lên đầu vì làm được ngay trên code hiện có, không cần ghi âm mới. Gợi ý trong lúc nói lên sớm vì là điểm khác biệt và bản đầu không cần AI. Các mục cần AI chạy thật (K3, W1, AI1–AI3) phải chờ việc 2 trong `CLAUDE.md` (có Anthropic API key); trước đó vẫn làm được phần không AI.
@@ -330,8 +330,9 @@ Hai khoảnh khắc phải làm thật tốt: **"chạm hai lần là có một 
 - Y2. `src/lib/diff.ts` (so câu nhắc với mẫu theo từ, có test) và khối "Nhắc câu" dùng chung: phát câu → mic → tô từ đúng/thiếu → Nghe lại / Chậm hơn. Y2a `diff.ts` **xong 01/12/2026** (PR #21, code bởi Codex gpt-6.2-sol); Y2b khối "Nhắc câu" `src/components/repeat.tsx` + trang dev `/repeat-lab` **xong 02/12/2026** (PR #23, code bởi Codex gpt-6.2-sol). Y3a `src/lib/giot.ts` + `Progress.giot` + `recordRepeat` **xong 02/12/2026** (PR #24, code bởi agy Gemini 4 Neon).
 - Y3. Y-01 + Y-02 + Y-03, Thêm ý, Trả lời cả câu hỏi → R-01 với khay từ khoá → K-01; ẩn đường §2.7 trên chủ đề thử. **Xong 02/12/2026** (PR #25, code bởi agy Gemini 4 Neon; hàng từ khoá xuống dòng do phiên chính sửa). Màn Y-01 riêng thêm ở Y4. Đường §2.7 chưa xoá: chủ đề có dữ liệu Giọt hiện thẻ Học cùng Giọt thay thẻ Chọn cụm.
 - Y4. Bài mẫu: chọn bài, nghe rồi nhắc từng câu, lưu lượt nhắc mẫu (giữ chuỗi, không tick chặng), lịch sử ba loại ở Q-02. **Xong 02/12/2026** (PR #26, code bởi Sonnet `coder`): Y-01 hai lựa chọn (chưa có "Kể cho Giọt", cần AI), danh sách bài mẫu, nhắc từng câu, tổng kết, `sampleScore`; "Nhắc theo mẫu" chỉ đếm lượt nhắc bài mẫu.
-- Y5. Nội dung Giọt cho 5 chủ đề còn lại: Y5a Giáo dục, Công việc, Sức khoẻ (PR #28) và Y5b Công nghệ, Môi trường; từ đây cả 24 câu đều dùng Học cùng Giọt, thẻ Chọn cụm không còn hiện. Nội dung bởi Sonnet `coder`, phiên chính sửa chữ sau khi đọc. **Xong 02/12/2026.**
-- Sau Y1–Y5 (bỏ bước thử với người thật theo chủ app, 02/12/2026): shadowing bám giọng (S2), nhớ lại theo từ khoá (S3), đổi thành câu của mình, Kể cho Giọt bằng AI, xoá code §2.7.
+- Y5. Nội dung Giọt cho 5 chủ đề còn lại: Y5a Giáo dục, Công việc, Sức khoẻ (PR #28) và Y5b Công nghệ, Môi trường (PR #29); từ đây cả 24 câu đều dùng Học cùng Giọt, thẻ Chọn cụm không còn hiện. Nội dung bởi Sonnet `coder`, phiên chính sửa chữ sau khi đọc. **Xong 02/12/2026.**
+- Y6. Xoá đường Chọn cụm (§2.7) và Ráp câu: Y6a màn và luồng (PR #30), Y6b logic, `uses.json`, `patterns.json`, trường đã lưu `built`/`joined`/`phraseLevels`/`learned`/`picked` (`STORE_VERSION` 5, lượt nói cũ giữ nguyên). Code bởi Sonnet `coder`. **Xong 02/12/2026.**
+- Sau Y1–Y5 (bỏ bước thử với người thật theo chủ app, 02/12/2026): shadowing bám giọng (S2), nhớ lại theo từ khoá (S3), đổi thành câu của mình, Kể cho Giọt bằng AI.
 
 **Giai đoạn 2: kết quả và Học thêm**
 - K1. Màn kết quả đầy đủ: nghe lại có vị trí đang nghe, transcript, bản tự nhiên + góp ý chính, bản nâng cấp gập, chạm cụm → nghĩa, ví dụ, lưu sổ tay. **Xong một phần:** transcript, bản tự nhiên + góp ý chính, chạm cụm để lưu; chưa có nghe lại (chờ N4).

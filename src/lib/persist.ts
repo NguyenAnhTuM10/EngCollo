@@ -12,7 +12,7 @@
 import { isThemeId, LEGACY_THEME } from '../constants/palettes.ts';
 
 /** Version written next to the saved data. Builds before 1 saved without a version (zustand reads 0). */
-export const STORE_VERSION = 4;
+export const STORE_VERSION = 5;
 
 type Data = Record<string, unknown>;
 type Step = (state: Data) => Data;
@@ -55,6 +55,42 @@ const STEPS: Record<number, Step> = {
   2: (s) => ({ ...s, ideas: kind(s.ideas) === 'object' ? s.ideas : {} }),
   // 3 → 4: appearance themes. Anyone who already had data keeps the look they know; a new install gets the default.
   3: (s) => ({ ...s, theme: isThemeId(s.theme) ? s.theme : LEGACY_THEME }),
+  // 4 → 5: the chunks path and Ráp câu are gone (Y6, SPEAKING.md §2.8): drop what only they kept.
+  4: (s) => {
+    const { built, joined, phraseLevels, learned, picked, ...rest } = s;
+    void built; void joined; void phraseLevels; void learned; void picked;
+    const REMOVED_EXTRAS = ['expansion', 'reframe', 'phraseSample', 'freeBuild'];
+    const REMOVED_TURN = ['support', 'builtPhrases', 'chosenPhrases'];
+    const out: Data = { ...rest };
+    if (kind(s.extras) === 'object') {
+      const extras: Record<string, unknown> = {};
+      for (const [id, raw] of Object.entries(s.extras as Record<string, unknown>)) {
+        if (kind(raw) !== 'object') {
+          extras[id] = raw;
+          continue;
+        }
+        const e = { ...(raw as Record<string, unknown>) };
+        for (const k of REMOVED_EXTRAS) delete e[k];
+        extras[id] = e;
+      }
+      out.extras = extras;
+    }
+    if (kind(s.turns) === 'object') {
+      const turns: Record<string, unknown> = {};
+      for (const [id, list] of Object.entries(s.turns as Record<string, unknown>)) {
+        turns[id] = Array.isArray(list)
+          ? list.map((t) => {
+              if (kind(t) !== 'object') return t;
+              const turn = { ...(t as Record<string, unknown>) };
+              for (const k of REMOVED_TURN) delete turn[k];
+              return turn;
+            })
+          : list;
+      }
+      out.turns = turns;
+    }
+    return out;
+  },
 };
 
 function kind(v: unknown): string {
