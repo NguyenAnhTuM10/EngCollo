@@ -5,7 +5,6 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { dayLabel } from '@/lib/logic';
 import type { QuestionSummary } from '@/lib/progress';
-import type { otherPhrasesFor } from '@/lib/sentence';
 import type { Collocation, Turn } from '@/lib/types';
 
 import { PhraseSheet } from './result';
@@ -21,15 +20,9 @@ export function SpokenBody({
   summary,
   today,
   retryGoal,
-  otherPhrases,
-  onLearnOtherPhrases,
   onRetry,
   onPractice,
   onSample,
-  onExpand,
-  onReframe,
-  onPhraseSample,
-  onFreeBuild,
   hasGiot = false,
 }: {
   lessonId: string;
@@ -38,20 +31,14 @@ export function SpokenBody({
   summary: QuestionSummary;
   today: string;
   retryGoal: string;
-  otherPhrases: ReturnType<typeof otherPhrasesFor>;
-  onLearnOtherPhrases: () => void;
   onRetry: () => void;
   onPractice: () => void;
   onSample: () => void;
-  onExpand?: () => void;
-  onReframe?: () => void;
-  onPhraseSample?: () => void;
-  onFreeBuild?: () => void;
   /** The question has "Học cùng Giọt" content: show the three-kind history line. */
   hasGiot?: boolean;
 }) {
   const theme = useTheme();
-  const { latest, count, retries, drills, expansions, reframes, phraseSamples, freeBuilds, saved } = summary;
+  const { latest, count, retries, drills, saved } = summary;
   const [historyOpen, setHistoryOpen] = useState(false);
   const [phrase, setPhrase] = useState<Collocation | null>(null);
   const history = [...turns].reverse();
@@ -75,21 +62,6 @@ export function SpokenBody({
         </Pressable>
       </Card>
 
-      {otherPhrases?.kind === 'pick' ? (
-        <ExtraRow
-          icon="view-grid-plus-outline"
-          title={otherPhrases.label}
-          line={otherPhrases.preview}
-          onPress={onLearnOtherPhrases}
-          highlighted
-        />
-      ) : otherPhrases?.kind === 'complete' ? (
-        <Row style={styles.complete}>
-          <Icon name="check-circle-outline" color="success" />
-          <T kind="bodyBold" color="success">{otherPhrases.label}</T>
-        </Row>
-      ) : null}
-
       <View style={styles.tight}>
         <T kind="caption" color="textSecondary">
           Học thêm
@@ -101,29 +73,7 @@ export function SpokenBody({
             line={`${retries > 0 ? `Đã nói lại ${retries} lần` : 'Chưa nói lại'} · ${retryGoal}`}
             onPress={onRetry}
           />
-          <ExtraRow icon="puzzle" title={latest?.mode === 'chunks' ? 'Luyện sâu cụm' : 'Luyện kỹ cụm'} line={drills > 0 ? `Đã luyện ${drills} lần` : 'Chưa luyện'} onPress={onPractice} />
-          {onFreeBuild ? (
-            <ExtraRow
-              icon="puzzle-outline"
-              title="Ráp câu với cụm từ bản sửa"
-              line={freeBuilds > 0 ? `Đã ráp ${freeBuilds} lần` : 'Ráp câu theo khung'}
-              onPress={onFreeBuild}
-            />
-          ) : null}
-          {onExpand ? (
-            <ExtraRow icon="arrow-expand-horizontal" title="Mở rộng câu" line={expansions > 0 ? `Đã mở rộng ${expansions} lần` : 'Thêm lý do rồi thêm ý đối lập'} onPress={onExpand} />
-          ) : null}
-          {onReframe ? (
-            <ExtraRow icon="swap-horizontal" title="Đổi khung" line={reframes > 0 ? `Đã đổi khung ${reframes} lần` : 'Nói cùng ý bằng khung khác'} onPress={onReframe} />
-          ) : null}
-          {onPhraseSample ? (
-            <ExtraRow
-              icon="text-box-outline"
-              title="Bài mẫu từ cụm của bạn"
-              line={phraseSamples > 0 ? `Đã học ${phraseSamples} lần` : 'Nghe bài và điền cụm'}
-              onPress={onPhraseSample}
-            />
-          ) : null}
+          <ExtraRow icon="puzzle" title="Luyện kỹ cụm" line={drills > 0 ? `Đã luyện ${drills} lần` : 'Chưa luyện'} onPress={onPractice} />
           <ExtraRow icon="book-open-variant" title="Bài mẫu chủ đề" line="Bài mẫu dễ và nâng cao" onPress={onSample} />
         </Card>
       </View>
@@ -168,27 +118,23 @@ export function SpokenBody({
   );
 }
 
-function ExtraRow({ icon, title, line, onPress, highlighted = false }: { icon: IconName; title: string; line: string; onPress: () => void; highlighted?: boolean }) {
+function ExtraRow({ icon, title, line, onPress }: { icon: IconName; title: string; line: string; onPress: () => void }) {
   const theme = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.row,
-        highlighted && [styles.highlighted, { backgroundColor: theme.successSoft, borderColor: theme.successBright }],
-        pressed && styles.pressed,
-      ]}>
-      <View style={[styles.icon, { backgroundColor: highlighted ? theme.card : theme.primarySoft }]}>
-        <Icon name={icon} color={highlighted ? 'success' : 'primary'} />
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+      <View style={[styles.icon, { backgroundColor: theme.primarySoft }]}>
+        <Icon name={icon} color="primary" />
       </View>
       <View style={styles.flex}>
         <T kind="bodyBold">{title}</T>
-        <T color={highlighted ? 'success' : 'textSecondary'} numberOfLines={highlighted ? 1 : 2}>
+        <T color="textSecondary" numberOfLines={2}>
           {line}
         </T>
       </View>
-      <Icon name="chevron-right" color={highlighted ? 'success' : 'textSecondary'} />
+      <Icon name="chevron-right" color="textSecondary" />
     </Pressable>
   );
 }
@@ -209,14 +155,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.one,
     paddingVertical: Spacing.one,
   },
-  highlighted: {
-    minHeight: 64,
-    borderWidth: 1.5,
-    borderRadius: Radius.lg,
-    paddingHorizontal: Spacing.two,
-  },
   pressed: { opacity: 0.85 },
   icon: { width: 40, height: 40, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center' },
-  complete: { paddingHorizontal: Spacing.two, paddingVertical: Spacing.one },
   pill: { borderWidth: 1.5, borderRadius: Radius.pill, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two, minHeight: 48, justifyContent: 'center' },
 });

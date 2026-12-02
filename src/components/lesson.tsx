@@ -1,18 +1,17 @@
 import * as Speech from 'expo-speech';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Radius, softShadow, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { EXPECT, formatBand, type Band, type FramePart, type Level } from '@/lib/logic';
 import { usesPhrase } from '@/lib/offline';
-import type { phrasePickerGroups, topicProgress } from '@/lib/sentence';
 import { sendReport, REPORT_REASONS, type ReportReason } from '@/services/reports';
 import { LIMITS } from '@shared/api';
 import { FIX_CATEGORIES, type TurnRequest, type BankPhrase, type Collocation, type Correction, type Fix, type Lesson } from '@/lib/types';
 import { dictationAvailable, useDictation, type Heard } from '@/lib/voice';
 
-import { Button, Card, Icon, ProgressBar, Row, Sheet, T, Tag, type IconName } from './ui';
+import { Button, Card, Icon, Row, Sheet, T, Tag, type IconName } from './ui';
 
 /** Reads English aloud; `rate` 0.5 is the slow version for listening exercises. */
 export function speak(text: string, rate = 0.95) {
@@ -637,19 +636,15 @@ export type FreePath = 'now' | 'notes';
 
 /**
  * Q-01: the two ways to practise a question. "Tự nói" has two buttons (speak now, or write ideas
- * first); the second card is "Học cùng Giọt" when Giọt content exists, otherwise "Chọn cụm".
+ * first); the second card is "Học cùng Giọt" when Giọt content exists, otherwise there is no second card.
  */
 export function PathChoice({
   hasIdeas,
-  pickedCount,
   onFree,
-  onChunks,
   onGiot,
 }: {
   hasIdeas: boolean;
-  pickedCount: number;
   onFree: (path: FreePath) => void;
-  onChunks: () => void;
   onGiot?: () => void;
 }) {
   const theme = useTheme();
@@ -690,158 +685,7 @@ export function PathChoice({
             Chạm chọn ý, nghe một câu rồi nói lại ngay
           </T>
         </Pressable>
-      ) : (
-        <Pressable
-          accessibilityRole="button"
-          onPress={onChunks}
-          style={({ pressed }) => [styles.mode, { backgroundColor: theme.card, borderColor: theme.border, opacity: pressed ? 0.85 : 1 }]}>
-          <Row style={[styles.between, styles.wrap]}>
-            <Row style={styles.tight}>
-              <Icon name="puzzle" color="primary" />
-              <T kind="heading">Chọn cụm từ để luyện</T>
-            </Row>
-            {pickedCount > 0 ? <Tag label={`Đã chọn ${pickedCount} cụm`} tone="success" /> : null}
-          </Row>
-          <T kind="small" color="textSecondary">
-            Chọn 1–3 cụm hay dùng cho chủ đề này, làm quen nhanh rồi dùng chúng khi trả lời.
-          </T>
-        </Pressable>
-      )}
-    </View>
-  );
-}
-
-export const MAX_CHOSEN = 3;
-
-/**
- * Lets the learner choose up to three phrases. The ones that suit this question come first; the
- * rest of the topic stays one tap away, so the list fits on one screen.
- */
-export function ChunkPicker({
-  phrases,
-  groups,
-  progress,
-  chosen,
-  onToggle,
-}: {
-  phrases: BankPhrase[];
-  groups: ReturnType<typeof phrasePickerGroups>;
-  progress: ReturnType<typeof topicProgress>;
-  chosen: string[];
-  onToggle: (phrase: string) => void;
-}) {
-  const [more, setMore] = useState(groups.other.some((phrase) => chosen.includes(phrase)));
-  const full = chosen.length >= MAX_CHOSEN;
-  // A 4th pick is refused (selection unchanged) with a gentle line instead of a dead, greyed-out row.
-  const [refused, setRefused] = useState(false);
-  const renderRow = (phrase: string, learned = false) => {
-    const item = phrases.find((p) => p.phrase === phrase);
-    if (!item) return null;
-    const selected = chosen.includes(phrase);
-    return (
-      <ChunkRow
-        key={phrase}
-        item={item}
-        learned={learned}
-        selected={selected}
-        dimmed={full && !selected}
-        onPress={() => {
-          if (full && !selected) return setRefused(true);
-          setRefused(false);
-          onToggle(phrase);
-        }}
-      />
-    );
-  };
-  return (
-    <View style={styles.picker}>
-      {progress.done > 0 ? (
-        <Row>
-          <T kind="bodyBold" color="success">Đã học {progress.done}/{progress.total} cụm của chủ đề</T>
-          <View style={styles.flex}>
-            <ProgressBar value={progress.done / progress.total} tone="success" />
-          </View>
-        </Row>
       ) : null}
-      <Row style={styles.between}>
-        <T kind="heading" style={styles.flex}>Chọn 1–{MAX_CHOSEN} cụm để học</T>
-        <T kind="bodyBold" color="primary">{chosen.length}/{MAX_CHOSEN}</T>
-      </Row>
-      {refused && full ? (
-        <T color="warning" accessibilityLiveRegion="polite">
-          Tối đa {MAX_CHOSEN} cụm. Bỏ một cụm để chọn cụm khác.
-        </T>
-      ) : null}
-      <ScrollView style={styles.flex} contentContainerStyle={styles.chunkList}>
-        {groups.focus.length > 0 ? (
-          <>
-            <T kind="caption" color="textSecondary">Hợp với câu hỏi này</T>
-            {groups.focus.map((phrase) => renderRow(phrase))}
-          </>
-        ) : null}
-        {groups.other.length === 0 ? null : more ? (
-          <>
-            <T kind="caption" color="textSecondary">Cụm khác của chủ đề</T>
-            {groups.other.map((phrase) => renderRow(phrase))}
-          </>
-        ) : (
-          <Pressable accessibilityRole="button" onPress={() => setMore(true)} style={styles.chunkMore}>
-            <T kind="bodyBold" color="primary">Xem thêm {groups.other.length} cụm khác của chủ đề</T>
-          </Pressable>
-        )}
-        {groups.learned.length > 0 ? (
-          <>
-            <T kind="caption" color="textSecondary">Đã học · chọn lại để ôn</T>
-            {groups.learned.map((phrase) => renderRow(phrase, true))}
-          </>
-        ) : null}
-      </ScrollView>
-    </View>
-  );
-}
-
-function ChunkRow({ item, learned, selected, dimmed, onPress }: { item: BankPhrase; learned: boolean; selected: boolean; dimmed: boolean; onPress: () => void }) {
-  const theme = useTheme();
-  return (
-    <View
-      style={[
-        styles.chunk,
-        {
-          backgroundColor: selected ? theme.primarySoft : learned ? theme.background : theme.card,
-          borderColor: selected ? theme.primary : theme.border,
-          opacity: dimmed ? 0.6 : 1,
-        },
-      ]}>
-      <Pressable
-        accessibilityRole="checkbox"
-        accessibilityLabel={`${item.phrase}, ${item.meaning}${learned ? ', Đã học' : ''}`}
-        accessibilityState={{ checked: selected }}
-        aria-checked={selected}
-        onPress={onPress}
-        style={styles.chunkMain}>
-        <View style={[styles.check, { borderColor: theme.primary, backgroundColor: selected ? theme.primary : 'transparent' }]}>
-          {selected ? <Icon name="check-bold" size="sm" color="onPrimary" /> : null}
-        </View>
-        <View style={styles.chunkText}>
-          <Row style={styles.wrap}>
-            <T kind="bodyBold" color={selected ? 'primary' : 'text'} style={styles.chunkPhrase}>{item.phrase}</T>
-            {learned ? (
-              <Row style={[styles.learnedTag, { backgroundColor: theme.successSoft }]}>
-                <Icon name="check" size="sm" color="success" />
-                <T kind="small" color="success">Đã học</T>
-              </Row>
-            ) : null}
-          </Row>
-          <T color="textSecondary" style={styles.chunkLine}>{item.meaning}</T>
-        </View>
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Nghe: ${item.phrase}`}
-        onPress={() => speak(item.phrase)}
-        style={[styles.chunkListen, { backgroundColor: theme.backgroundElement }]}>
-        <Icon name="volume-high" size="md" color="primary" />
-      </Pressable>
     </View>
   );
 }
@@ -990,27 +834,7 @@ const styles = StyleSheet.create({
   grow: { flex: 1 },
   wrap: { flexWrap: 'wrap' },
   wrapRow: { flexDirection: 'row', flexWrap: 'wrap' },
-  picker: { flex: 1, minHeight: 0, gap: Spacing.two },
-  chunkList: { gap: Spacing.two },
-  chunkMore: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
-  chunkText: { flex: 1 },
-  chunkPhrase: { maxWidth: '100%', lineHeight: 21 },
-  chunkLine: { lineHeight: 21 },
-  learnedTag: { gap: Spacing.half, paddingHorizontal: Spacing.two, borderRadius: Radius.pill },
   mode: { borderWidth: 1.5, borderRadius: Radius.md, padding: Spacing.three, gap: Spacing.two },
-  chunk: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.three,
-    borderWidth: 1.5,
-    borderRadius: Radius.md,
-    paddingLeft: Spacing.three,
-    paddingRight: Spacing.two,
-    paddingVertical: Spacing.one,
-  },
-  chunkMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Spacing.two, minHeight: 48, paddingVertical: Spacing.one },
-  chunkListen: { width: 48, height: 48, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center' },
-  check: { width: 26, height: 26, borderRadius: 7, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   usedChip: { borderWidth: 1.5, borderRadius: Radius.pill, paddingHorizontal: Spacing.three, paddingVertical: Spacing.one },
   bold: { fontWeight: '700' },
   chip: { borderWidth: 1.5, borderRadius: Radius.pill, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
