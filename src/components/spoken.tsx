@@ -30,6 +30,7 @@ export function SpokenBody({
   onReframe,
   onPhraseSample,
   onFreeBuild,
+  hasGiot = false,
 }: {
   lessonId: string;
   /** All turns of this question, oldest first. */
@@ -46,6 +47,8 @@ export function SpokenBody({
   onReframe?: () => void;
   onPhraseSample?: () => void;
   onFreeBuild?: () => void;
+  /** The question has "Học cùng Giọt" content: show the three-kind history line. */
+  hasGiot?: boolean;
 }) {
   const theme = useTheme();
   const { latest, count, retries, drills, expansions, reframes, phraseSamples, freeBuilds, saved } = summary;
@@ -60,6 +63,11 @@ export function SpokenBody({
           {`Lượt gần nhất${latest?.date ? ` · ${dayLabel(latest.date, today)}` : ''}`}
         </T>
         <T numberOfLines={2}>{latest?.natural ?? ''}</T>
+        {hasGiot || summary.kinds.repeat > 0 || summary.kinds.keywords > 0 ? (
+          <T kind="small" color="textSecondary">
+            {`Nhắc theo mẫu ${summary.kinds.repeat} · Kể theo từ khoá ${summary.kinds.keywords} · Tự trả lời ${summary.kinds.free}`}
+          </T>
+        ) : null}
         <Pressable accessibilityRole="button" onPress={() => setHistoryOpen(true)} style={styles.link}>
           <T kind="small" color="primary" style={styles.bold}>
             {`Đã nói ${count} lần · Xem lịch sử ›`}

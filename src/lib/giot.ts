@@ -3,6 +3,7 @@
  * resolving tier-2 options, building the keyword tray for speaking (R-01), and collecting phrases.
  */
 import type { GiotIdea, GiotLesson, GiotOption } from '../../shared/content.ts';
+import type { RepeatResult } from './diff.ts';
 
 /** Most keywords shown in the speaking tray for a Giọt turn. */
 export const MAX_TRAY_KEYWORDS = 8;
@@ -72,4 +73,26 @@ export function phrasesOf(lesson: GiotLesson, chosenIds: readonly string[]): str
     out.push(phrase);
   }
   return out;
+}
+
+/**
+ * Summary of a sample run (Y-04): `results[k]` is the best attempt for sentence k (null/undefined when the
+ * learner skipped it). `total` is the sample's sentence count; `gaps[k]` is the first missing part of an
+ * incomplete attempt, '' when attempted but no gap text, null when not attempted.
+ */
+export function sampleScore(
+  results: readonly (RepeatResult | null | undefined)[],
+  count: number,
+): { complete: number; total: number; gaps: (string | null)[] } {
+  const gaps: (string | null)[] = [];
+  let complete = 0;
+  for (let k = 0; k < count; k++) {
+    const r = results[k];
+    if (!r) gaps.push(null);
+    else if (r.complete) {
+      complete += 1;
+      gaps.push(null);
+    } else gaps.push(r.gaps[0] ?? '');
+  }
+  return { complete, total: count, gaps };
 }
