@@ -7,6 +7,7 @@ import { SentenceBuild } from '@/components/build';
 import { ConnectIdeas } from '@/components/connect';
 import { DrillRun } from '@/components/drill';
 import { ExpandSentence } from '@/components/expand-sentence';
+import { GiotPick, GiotRepeat } from '@/components/giot';
 import {
   AnswerInput,
   ChunkChecklist,
@@ -28,6 +29,7 @@ import { ResultBody, SampleSheet } from '@/components/result';
 import { SpokenBody } from '@/components/spoken';
 import { Button, Card, Chip, QuestionCard, Row, Screen, T, Tag } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { giotFor } from '@/data/giot';
 import { findLesson } from '@/data/lessons';
 import { usesFor } from '@/data/uses';
 import { requestTurn } from '@/services/feedback';
@@ -36,6 +38,7 @@ import { chunkTurnSummary, type ChunkTurnSummary } from '@/lib/chunks-result';
 import { buildDeepDrill, buildUnderstand, CONNECTOR_CHOICES, drillItems, toDrillItem } from '@/lib/drill';
 import { expansionFor, restoreExpansion, startExpansion } from '@/lib/expand-sentence';
 import { compareTurns, freeBuildPhrases, suggestExtras } from '@/lib/extras';
+import { keywordTray } from '@/lib/giot';
 import { hintedPhrasesUsed } from '@/lib/hints';
 import { newUserId } from '@/lib/id';
 import { dayKey, nextStepBand, XP_LESSON_BONUS, XP_PER_STEP } from '@/lib/logic';
@@ -46,6 +49,7 @@ import { openReframeDraft, reframeFor } from '@/lib/reframe';
 import { buildQueue, connectPair, lowerSupport, otherPhrasesFor, phraseListFor, phrasePickerGroups, supportForPhrases, topicProgress, type SupportLevel } from '@/lib/sentence';
 import { useStore } from '@/lib/store';
 import type { AnswerFeedback, BankPhrase, Collocation, Correction, Lesson, LessonMode, Turn, Unit } from '@/lib/types';
+import type { GiotIdea, GiotOption } from '@shared/content';
 
 // One task per screen (SPEAKING.md §2). A lesson is one speaking turn and is done at `result`.
 // Steps that do not apply (idea notes when speaking now in Part 1/3) are skipped by `applies`.
@@ -54,13 +58,19 @@ const FREE_STEPS = ['mode', 'ideas', 'question', 'result'] as const;
 // Chunks (SPEAKING.md §2.7): choose phrases, understand them (C-02), build a sentence with each on a
 // pattern (C-04), then answer using them.
 const CHUNK_STEPS = ['mode', 'pick', 'understand', 'build', 'connect', 'ideas', 'question', 'result'] as const;
+// "Học cùng Giọt" (SPEAKING.md §2.8): pick an idea chip (Y-02), listen and repeat a sentence (Y-03),
+// then answer using the keyword tray (R-01) → result.
+const GIOT_STEPS = ['mode', 'giot-pick', 'giot-repeat', 'ideas', 'question', 'result'] as const;
 // "Học thêm": opened from the result only, always back to the result.
 const EXTRA_STEPS = [
   'practice', 'builder', 'builderFeedback', 'retry', 'expand', 'expandDone', 'reframe', 'reframeDone',
   'phraseSample', 'phraseSampleDone', 'freeBuild',
 ] as const;
 // Q-02: a question that was already spoken. Outside the paths: ✕ only, no dots.
-type Step = (typeof FREE_STEPS)[number] | (typeof CHUNK_STEPS)[number] | (typeof EXTRA_STEPS)[number] | 'spoken';
+type Step = (typeof FREE_STEPS)[number] | (typeof CHUNK_STEPS)[number] | (typeof GIOT_STEPS)[number] | (typeof EXTRA_STEPS)[number] | 'spoken';
+type ScreenMode = LessonMode | 'giot';
+type GiotRepeatTarget = { sentence: string; phrases: string[]; ref: string };
+const EMPTY_STRINGS: readonly string[] = [];
 const isExtra = (s: Step) => (EXTRA_STEPS as readonly string[]).includes(s);
 
 function asPicked({ phrase, meaning, example, variations }: BankPhrase): Collocation {
@@ -103,10 +113,18 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
   const pickPhrases = useStore((s) => s.pickPhrases);
   const finishDrill = useStore((s) => s.finishDrill);
   const learned = useStore((s) => s.learned);
+  const giot = giotFor(lesson.id);
+  const giotChosen = useStore((s) => s.giot[lesson.id]?.chosen ?? EMPTY_STRINGS);
+  const chooseGiotOption = useStore((s) => s.chooseGiotOption);
+  const clearGiotChoices = useStore((s) => s.clearGiotChoices);
+  const recordRepeat = useStore((s) => s.recordRepeat);
   const uses = usesFor(lesson.id);
   const unitPhrases = unit.phrases.map((p) => p.phrase);
 
-  const [mode, setMode] = useState<LessonMode>('free');
+  const [mode, setMode] = useState<ScreenMode>('free');
+  const [giotPage, setGiotPage] = useState(0);
+  const [giotIdea, setGiotIdea] = useState<GiotIdea | null>(null);
+  const [giotTarget, setGiotTarget] = useState<GiotRepeatTarget | null>(null);
   const turns = useStore((s) => s.turns[lesson.id]);
   const extrasCount = useStore((s) => s.extras);
   const savedNotes = useStore((s) => s.notes);
@@ -169,7 +187,8 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
 
   const nextBand = nextStepBand(level, targetBand);
   const common = { lessonId: lesson.id, level, targetBand, nextBand };
-  const steps: readonly Step[] = mode === 'chunks' ? CHUNK_STEPS : FREE_STEPS;
+  const steps: readonly Step[] = mode === 'chunks' ? CHUNK_STEPS : mode === 'giot' ? GIOT_STEPS : FREE_STEPS;
+  const giotKeywords = mode === 'giot' && giot ? keywordTray(giot, giotChosen) : [];
   const chosenItems = (mode === 'chunks' ? chosen : [])
     .map((name) => unit.phrases.find((p) => p.phrase === name))
     .filter((p): p is BankPhrase => Boolean(p));
@@ -260,6 +279,13 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
       void Speech.stop();
       setOpenedFreeBuild(null);
     }
+    if (step === 'giot-repeat') {
+      void Speech.stop();
+    }
+    if (step === 'giot-pick' && giotIdea) {
+      setGiotIdea(null);
+      return;
+    }
     if (isExtra(step)) return setStep(origin === 'spoken' ? 'spoken' : 'result');
     const prev = dotSteps[dotSteps.indexOf(step) - 1];
     if (prev) setStep(prev);
@@ -314,6 +340,27 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
     setFreePath(path);
     go(lesson.part === 2 || path === 'notes' ? 'ideas' : 'question', 0);
   };
+  const pickGiot = () => {
+    setMode('giot');
+    setGiotPage(0);
+    setGiotIdea(null);
+    go('giot-pick', 0);
+  };
+  const pickGiotOption = (option: GiotOption) => {
+    chooseGiotOption(lesson.id, option.id);
+    setGiotTarget({ sentence: option.en, phrases: [option.phrase], ref: option.id });
+    go('giot-repeat', 0);
+  };
+  const useGiotIdea = (idea: GiotIdea) => {
+    setGiotTarget({ sentence: idea.en, phrases: [], ref: idea.id });
+    go('giot-repeat', 0);
+  };
+  const addMoreGiotIdea = () => {
+    void Speech.stop();
+    setGiotIdea(null);
+    setGiotPage((p) => p + 1);
+    go('giot-pick', 0);
+  };
 
   const toggleChunk = (phrase: string) => {
     const next = chosen.includes(phrase)
@@ -365,9 +412,12 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
     const hintPhrases = hints ? hintedPhrasesUsed(hints.phrases, transcript) : [];
     const saved = useStore.getState();
     const builtForLesson = saved.built[lesson.id] ?? {};
+    const savedMode: LessonMode = mode === 'chunks' ? 'chunks' : 'free';
+    const giotTurn = mode === 'giot' && n === 1;
+    const keywordsNow = giotTurn && giot ? keywordTray(giot, saved.giot[lesson.id]?.chosen ?? []) : undefined;
     const turn: Turn = {
       date: dayKey(),
-      mode,
+      mode: savedMode,
       attempt: n,
       transcript,
       source: correction.source,
@@ -376,7 +426,8 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
       target: correction.target,
       fixes: correction.fixes,
       hintsUsed,
-      ...(mode === 'free' && hintPhrases.length > 0 ? { hintPhrases } : {}),
+      ...(savedMode === 'free' && hintPhrases.length > 0 ? { hintPhrases } : {}),
+      ...(giotTurn ? { via: 'giot' as const, keywords: keywordsNow ?? [] } : {}),
       ...(goal ? { goal } : {}),
       ...(mode === 'chunks' && hints?.support ? { support: hints.support } : {}),
       ...(mode === 'chunks' ? {
@@ -386,6 +437,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
     };
     const learnedBefore = saved.learned;
     recordTurn({ lessonId: lesson.id, question: lesson.question, targetBand, nextBand }, turn, chosenNow);
+    if (giotTurn) clearGiotChoices(lesson.id);
     const chunks = mode === 'chunks'
       ? chunkSummaryFor(turn, chosenNow.map((item) => item.phrase), learnedBefore, [...builtThisTurn.current])
       : undefined;
@@ -525,7 +577,13 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
           <T kind="bodyBold" style={styles.gapTop}>
             Bạn muốn luyện câu này theo cách nào?
           </T>
-          <PathChoice hasIdeas={ideas.trim() !== ''} pickedCount={chosen.length} onFree={pickFree} onChunks={pickChunks} />
+          <PathChoice
+            hasIdeas={ideas.trim() !== ''}
+            pickedCount={chosen.length}
+            onFree={pickFree}
+            onChunks={pickChunks}
+            onGiot={giot ? pickGiot : undefined}
+          />
           <T kind="small" color="textSecondary">
             Cách nào cũng kết thúc bằng câu trả lời của chính bạn.
           </T>
@@ -626,6 +684,39 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
         />,
       );
     }
+
+    case 'giot-pick':
+      if (!giot) return null;
+      return frame(
+        <GiotPick
+          question={lesson.question}
+          giot={giot}
+          page={giotPage}
+          idea={giotIdea}
+          chosen={giotChosen}
+          onPickIdea={setGiotIdea}
+          onRotate={() => setGiotPage((p) => p + 1)}
+          onPickOption={pickGiotOption}
+          onUseIdea={useGiotIdea}
+        />,
+        null,
+      );
+
+    case 'giot-repeat':
+      if (!giotTarget) return null;
+      return frame(
+        <GiotRepeat
+          sentence={giotTarget.sentence}
+          phrases={giotTarget.phrases}
+          chosenCount={giotChosen.length}
+          onResult={({ matched, total }) =>
+            recordRepeat(lesson.id, { date: dayKey(), kind: 'chip', ref: giotTarget.ref, matched, total })
+          }
+          onAnswer={() => go(nextAfter('giot-repeat'), 0)}
+          onMore={addMoreGiotIdea}
+        />,
+        null,
+      );
 
     case 'pick':
       return frame(
@@ -738,6 +829,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
           chosen={chosenItems.map((p) => p.phrase)}
           chunks={mode === 'chunks'}
           initialSupport={supportForPhrases(chosen, phraseLevels)}
+          keywords={mode === 'giot' ? giotKeywords : undefined}
           uses={uses}
           built={built ?? {}}
           joined={joined}
