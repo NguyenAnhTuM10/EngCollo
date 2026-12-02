@@ -7,9 +7,9 @@ import { UNITS } from '../src/data/lessons.ts';
 import { usesPhrase } from '../src/lib/offline.ts';
 
 const lessonsById = new Map(UNITS.flatMap((u) => u.lessons.map((l) => [l.id, l])));
-const ALLOWED_CAPITALS = new Set(['I', "I'm", "I've", "I'd"]);
+const ALLOWED_CAPITALS = new Set(['I', "I'm", "I've", "I'd", 'AI']);
 
-/** Returns any unexpected capitalised words in a chip sentence (outside sentence starts and I/I'm/I've/I'd). */
+/** Returns any unexpected capitalised words in a chip sentence (outside sentence starts and I/I'm/I've/I'd/AI). */
 function unexpectedCapitals(text) {
   const bad = [];
   for (const rawSentence of text.split(/[.!?]+/)) {
@@ -19,6 +19,7 @@ function unexpectedCapitals(text) {
     for (const [idx, raw] of tokens.entries()) {
       const word = raw.replace(/^[^A-Za-z']+|[^A-Za-z']+$/g, '');
       if (!word) continue;
+      if (ALLOWED_CAPITALS.has(word) && word === 'AI') continue;
       if (idx === 0) {
         if (/[A-Z]/.test(word.slice(1))) bad.push(word);
       } else if (/[A-Z]/.test(word) && !ALLOWED_CAPITALS.has(word)) {
@@ -29,13 +30,12 @@ function unexpectedCapitals(text) {
   return bad;
 }
 
-test('every giot.json key is an IELTS lesson, the covered units are complete, and giotFor resolves them', () => {
+test('every giot.json key is an IELTS lesson, every IELTS lesson has Giọt content, and giotFor resolves them', () => {
   for (const id of Object.keys(GIOT)) assert.ok(lessonsById.has(id), `giot.json key '${id}' is not an IELTS lesson`);
-  for (const unitId of ['hometown', 'education', 'work', 'health']) {
-    const unit = UNITS.find((u) => u.id === unitId);
-    assert.ok(unit, `unit '${unitId}' must exist`);
+  assert.equal(lessonsById.size, 24, 'expected 24 IELTS lessons');
+  for (const unit of UNITS) {
     for (const lesson of unit.lessons) {
-      assert.ok(GIOT[lesson.id], `giot.json is missing lesson '${lesson.id}' of unit '${unitId}'`);
+      assert.ok(GIOT[lesson.id], `giot.json is missing lesson '${lesson.id}' of unit '${unit.id}'`);
       assert.equal(giotFor(lesson.id), GIOT[lesson.id]);
     }
   }
