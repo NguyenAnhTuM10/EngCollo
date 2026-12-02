@@ -88,12 +88,11 @@ test('no renames leaves progress untouched', () => {
   assert.equal(renameLessons(p, {}), p);
 });
 
-test('renaming a lesson also moves turns, extras, picked and ideas', () => {
-  const p = { ...newProgress('id'), turns: { 'edu-1': [{ attempt: 1 }] }, extras: { 'edu-1': { retry: 1, drill: 2 } }, picked: { 'edu-1': ['a'] }, ideas: { 'edu-1': 'my idea', 'edu-2': 'other' } };
+test('renaming a lesson also moves turns, extras and ideas', () => {
+  const p = { ...newProgress('id'), turns: { 'edu-1': [{ attempt: 1 }] }, extras: { 'edu-1': { retry: 1, drill: 2 } }, ideas: { 'edu-1': 'my idea', 'edu-2': 'other' } };
   const out = renameLessons(p, { 'edu-1': 'edu-learn' });
   assert.deepEqual(Object.keys(out.turns), ['edu-learn']);
   assert.deepEqual(out.extras['edu-learn'], { retry: 1, drill: 2 });
-  assert.deepEqual(out.picked, { 'edu-learn': ['a'] });
   assert.deepEqual(out.ideas, { 'edu-learn': 'my idea', 'edu-2': 'other' });
 });
 
@@ -112,12 +111,4 @@ test('every IELTS lesson has a complete hint guide (G3)', async () => {
     assert.ok(g.reason.includes('___'), `${l.id}: reason needs a blank`);
     assert.ok(g.example.trim().endsWith('…'), `${l.id}: example must end with "…"`);
   }
-});
-
-test('renaming a lesson also moves built and joined sentences', () => {
-  const joined = { phrases: ['a', 'b'], relation: 'add', connector: 'and', sentence: 'A, and b.' };
-  const p = { ...newProgress('id'), built: { 'edu-1': { a: { patternId: 'p', sentence: 's' } } }, joined: { 'edu-1': joined } };
-  const out = renameLessons(p, { 'edu-1': 'edu-learn' });
-  assert.deepEqual(Object.keys(out.built), ['edu-learn']);
-  assert.deepEqual(out.joined, { 'edu-learn': joined });
 });

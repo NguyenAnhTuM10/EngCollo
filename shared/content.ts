@@ -77,42 +77,6 @@ export type TalkLesson = {
 
 export type TalkTopic = { id: string; title: string; icon: string; place: string; phrases: TalkPhrase[]; lessons: TalkLesson[] };
 
-/** What a pattern's blank takes: a noun phrase, a base verb phrase, a V-ing phrase, or any clause. */
-export type PatternSlot = 'noun' | 'verb' | 'ing' | 'clause';
-export type PatternFunction = 'opinion' | 'habit' | 'cause' | 'result' | 'contrast' | 'concession' | 'experience';
-export type PatternLevel = 'easy' | 'mid' | 'hard';
-
-/** A reusable sentence pattern from the Pattern Bank (`content/patterns.json`), shared by every topic. */
-export type Pattern = {
-  id: string;
-  /** Shown to the learner, e.g. "I'm not used to + N". */
-  formula: string;
-  /** What it says, in Vietnamese. */
-  vi: string;
-  fn: PatternFunction;
-  accepts: PatternSlot[];
-  level: PatternLevel;
-  /** Words a built sentence must contain, in any order, checked like a phrase (inflections allowed). */
-  fixed: string[];
-  /** Short head of the pattern for the "keywords" support level, e.g. "I'm not used to…". */
-  cue: string;
-  example: string;
-};
-
-/** The part an idea plays in an answer; two roles decide how two ideas connect (C-05). */
-export type PhraseRole = 'plus' | 'minus' | 'cause' | 'effect' | 'fact';
-
-/** How one bank phrase is used for one question (`content/uses.json`). */
-export type PhraseUse = {
-  /** The idea in Vietnamese that ties the phrase to this question (C-04). */
-  vi: string;
-  role: PhraseRole;
-  /** Pattern ids offered at C-04, easiest first; the first one is always level "easy". */
-  patterns: string[];
-  /** One sentence on the first pattern, shown only on "Xem gợi ý câu". */
-  hint: string;
-};
-
 /** One tier-2 chip option for "Học cùng Giọt" (Y-02 → Y-03, SPEAKING.md §2.8): two taps produce a ready sentence containing a focus phrase. */
 export type GiotOption = {
   id: string;
@@ -173,8 +137,6 @@ export type ContentMeta = {
 export type ContentBundle = {
   ielts: Unit[];
   talk: TalkTopic[];
-  patterns: Pattern[];
-  uses: Record<string, Record<string, PhraseUse>>;
   giot: Record<string, GiotLesson>;
   meta: ContentMeta;
 };
@@ -182,10 +144,6 @@ export type ContentBundle = {
 // ---- Validation ----
 
 const KINDS = ['noun', 'verb'];
-const SLOTS = ['noun', 'verb', 'ing', 'clause'];
-const FUNCTIONS = ['opinion', 'habit', 'cause', 'result', 'contrast', 'concession', 'experience'];
-const LEVELS = ['easy', 'mid', 'hard'];
-const ROLES = ['plus', 'minus', 'cause', 'effect', 'fact'];
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isStr = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0;
@@ -224,31 +182,6 @@ export function validateContent(bundle: ContentBundle): string[] {
     if (lessonIds.has(id)) err(`${where}: duplicate lesson id '${id}'`);
     lessonIds.add(id);
   };
-
-  // patterns
-  const patternIds = new Set<string>();
-  if (!Array.isArray(b.patterns)) err('patterns: must be a list');
-  else {
-    for (const [i, p] of (b.patterns as unknown[]).entries()) {
-      const at = `patterns: item ${i}`;
-      if (!isObj(p)) {
-        err(`${at}: must be an object`);
-        continue;
-      }
-      const where = isStr(p.id) ? `patterns: pattern '${p.id}'` : at;
-      if (!isStr(p.id)) err(`${where}: id is required`);
-      else {
-        if (patternIds.has(p.id)) err(`${where}: duplicate pattern id`);
-        patternIds.add(p.id);
-      }
-      for (const f of ['formula', 'vi', 'cue', 'example']) if (!isStr(p[f])) err(`${where}: ${f} is required`);
-      if (!FUNCTIONS.includes(p.fn as string)) err(`${where}: fn must be one of ${FUNCTIONS.join(', ')}`);
-      if (!LEVELS.includes(p.level as string)) err(`${where}: level must be one of ${LEVELS.join(', ')}`);
-      if (!Array.isArray(p.accepts) || p.accepts.length === 0 || !p.accepts.every((s) => SLOTS.includes(s as string)))
-        err(`${where}: accepts must be a non-empty list of ${SLOTS.join(', ')}`);
-      if (!isStrList(p.fixed)) err(`${where}: fixed must be a list of strings`);
-    }
-  }
 
   // IELTS
   if (!Array.isArray(b.ielts)) err('ielts: must be a list');
@@ -365,37 +298,6 @@ export function validateContent(bundle: ContentBundle): string[] {
           if (!isStrList(l.phrases)) err(`${lw}: phrases must be a list of strings`);
           else for (const f of l.phrases) if (!phrases.has(f)) err(`${lw}: phrase '${f}' is not in topic ${t.id}`);
         }
-      }
-    }
-  }
-
-  // uses
-  if (!isObj(b.uses)) err('uses: must be an object keyed by lesson id');
-  else {
-    for (const [lessonId, byPhrase] of Object.entries(b.uses)) {
-      const lw = `uses: lesson '${lessonId}'`;
-      const phrases = unitPhrases.get(lessonId);
-      if (!phrases) {
-        err(`${lw}: no such IELTS lesson`);
-        continue;
-      }
-      if (!isObj(byPhrase)) {
-        err(`${lw}: must be an object keyed by phrase`);
-        continue;
-      }
-      for (const [phrase, use] of Object.entries(byPhrase)) {
-        const pw = `${lw}, phrase '${phrase}'`;
-        if (!phrases.has(phrase)) err(`${pw}: phrase is not in this lesson's unit`);
-        if (!isObj(use)) {
-          err(`${pw}: must be an object`);
-          continue;
-        }
-        if (!isStr(use.vi)) err(`${pw}: vi is required`);
-        if (!isStr(use.hint)) err(`${pw}: hint is required`);
-        if (!ROLES.includes(use.role as string)) err(`${pw}: role must be one of ${ROLES.join(', ')}`);
-        const pats = use.patterns;
-        if (!isStrList(pats) || pats.length < 2 || pats.length > 3) err(`${pw}: patterns must list 2 or 3 pattern ids`);
-        else for (const id of pats) if (!patternIds.has(id)) err(`${pw}: unknown pattern id '${id}'`);
       }
     }
   }

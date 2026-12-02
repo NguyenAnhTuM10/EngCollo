@@ -7,11 +7,7 @@
  */
 import { nextBox, nextDue, suggestTarget, XP_LESSON_BONUS, XP_PER_STEP, type Band, type Level } from './logic.ts';
 import { DEFAULT_THEME, type ThemeId } from '../constants/palettes.ts';
-import { completedExpansion, type ExpansionDraft } from './expand-sentence.ts';
-import { usesPhrase } from './offline.ts';
-import { completedReframe, type ReframeDraft, type ReframeExercise } from './reframe.ts';
-import { addLearned, nextPhraseLevel } from './sentence.ts';
-import type { BuiltSentence, Collocation, JoinedSentence, Note, RepeatLog, ReviewCard, Turn } from './types.ts';
+import type { Collocation, Note, RepeatLog, ReviewCard, Turn } from './types.ts';
 
 export type { RepeatLog } from './types.ts';
 
@@ -45,32 +41,11 @@ export type Progress = {
   /** Speaking turns by lesson id, oldest first (latest `MAX_TURNS` kept). */
   turns: Record<string, Turn[]>;
   /** How many times each "Học thêm" part was finished, by lesson id. */
-  extras: Record<string, {
-    retry: number;
-    drill: number;
-    expansion?: {
-      count: number;
-      draft?: ExpansionDraft;
-      last?: NonNullable<ReturnType<typeof completedExpansion>>;
-    };
-    reframe?: { count: number; draft?: ReframeDraft; last?: BuiltSentence };
-    phraseSample?: { count: number; lastRunId: string };
-    freeBuild?: { count: number; lastRunId: string };
-  }>;
-  /** Phrases chosen in chunks mode before speaking, by lesson id. */
-  picked: Record<string, string[]>;
+  extras: Record<string, { retry: number; drill: number }>;
   /** The learner's own idea notes written before speaking (N-01), by lesson id. Not the notebook (`notes`). */
   ideas: Record<string, string>;
   /** Appearance theme picked in Profile → Giao diện (`constants/palettes.ts`). */
   theme: ThemeId;
-  /** Sentences built at C-04 (chunks path), by lesson id then phrase. Shown again when the lesson reopens and in the hint tray. */
-  built: Record<string, Record<string, BuiltSentence>>;
-  /** The sentence joined from two built ones at C-05, by lesson id. */
-  joined: Record<string, JoinedSentence>;
-  /** Level 1–5 by bank phrase, shared across questions. Missing means level 1. */
-  phraseLevels: Record<string, number>;
-  /** Bank phrases learned by building a sentence and completing a chunks turn. */
-  learned: string[];
   /** "Học cùng Giọt" progress per question: chosen tier-2 option ids and listen-and-repeat logs. */
   giot: Record<string, { chosen: string[]; repeats: RepeatLog[] }>;
   /**
@@ -96,13 +71,8 @@ export function newProgress(userId: string, contentVersion = 1): Progress {
     talkDone: {},
     turns: {},
     extras: {},
-    picked: {},
     ideas: {},
     theme: DEFAULT_THEME,
-    built: {},
-    joined: {},
-    phraseLevels: {},
-    learned: [],
     giot: {},
     aiConsent: null,
   };
@@ -195,29 +165,6 @@ export function recordTurn(p: TurnChange, lesson: TurnLesson, turn: Turn, chosen
   };
 }
 
-type ChunkChange = Change<'phraseLevels' | 'learned'>;
-
-/** Applied alongside recordTurn when a chunks turn reaches K-01. */
-export function recordChunkTurn(
-  p: ChunkChange & Change<'built'>,
-  lessonId: string,
-  chosen: readonly string[],
-  transcript: string,
-): ChunkChange {
-  const built = p.built[lessonId] ?? {};
-  const phraseLevels = { ...p.phraseLevels };
-  for (const phrase of new Set(chosen)) {
-    phraseLevels[phrase] = nextPhraseLevel(phraseLevels[phrase] ?? 1, {
-      built: Boolean(built[phrase]),
-      said: usesPhrase(transcript, phrase),
-    });
-  }
-  return {
-    phraseLevels,
-    learned: addLearned(p.learned, { reachedResult: true, built: chosen.filter((phrase) => built[phrase]) }),
-  };
-}
-
 /** The learner saves one phrase from the result screen: notebook entry and review card, once. */
 export function savePhrase(p: Change<'notes' | 'cards'>, lessonId: string, phrase: Collocation, today: string): Change<'notes' | 'cards'> {
   const note = p.notes[lessonId];
@@ -250,92 +197,6 @@ export function finishDrill(
   };
 }
 
-/** Keep a C-06 exercise when leaving midway, including the learner's accepted reason. */
-export function saveExpansion(p: Change<'extras'>, lessonId: string, draft: ExpansionDraft): Change<'extras'> {
-  const counts = p.extras[lessonId] ?? { retry: 0, drill: 0 };
-  const expansion = { count: 0, ...counts.expansion, draft };
-  return { extras: { ...p.extras, [lessonId]: { ...counts, expansion } } };
-}
-
-/** Count each completed draft once, even if the last button is pressed twice. */
-export function finishExpansion(
-  p: Change<'extras' | 'activeDays'>,
-  lessonId: string,
-  draft: ExpansionDraft,
-  today: string,
-): Change<'extras' | 'activeDays'> {
-  const counts = p.extras[lessonId];
-  const saved = counts?.expansion?.draft;
-  if (!saved || saved.base !== draft.base || saved.reason !== draft.reason || saved.text !== draft.text) return p;
-  const last = completedExpansion(draft);
-  if (!last) return p;
-  return {
-    extras: { ...p.extras, [lessonId]: { ...counts, expansion: { count: (counts.expansion?.count ?? 0) + 1, last } } },
-    activeDays: withDay(p.activeDays, today),
-  };
-}
-
-/** Keep the selected frame and the learner's text when leaving C-07 midway. */
-export function saveReframe(p: Change<'extras'>, lessonId: string, draft: ReframeDraft): Change<'extras'> {
-  const counts = p.extras[lessonId] ?? { retry: 0, drill: 0 };
-  const reframe = { count: 0, ...counts.reframe, draft };
-  return { extras: { ...p.extras, [lessonId]: { ...counts, reframe } } };
-}
-
-export function finishReframe(
-  p: Change<'extras' | 'activeDays'>,
-  lessonId: string,
-  draft: ReframeDraft,
-  exercise: ReframeExercise,
-  today: string,
-): Change<'extras' | 'activeDays'> {
-  const counts = p.extras[lessonId];
-  const saved = counts?.reframe?.draft;
-  if (!saved || saved.text !== draft.text || saved.patternId !== draft.patternId) return p;
-  const last = completedReframe(exercise, saved);
-  if (!last) return p;
-  return {
-    extras: { ...p.extras, [lessonId]: { ...counts, reframe: { count: (counts.reframe?.count ?? 0) + 1, last } } },
-    activeDays: withDay(p.activeDays, today),
-  };
-}
-
-/** The fill is transient. Keep its count and ignore repeated finish events for the same run. */
-export function finishPhraseSample(
-  p: Change<'extras' | 'activeDays'>,
-  lessonId: string,
-  runId: string,
-  today: string,
-): Change<'extras' | 'activeDays'> {
-  const counts = p.extras[lessonId] ?? { retry: 0, drill: 0 };
-  if (counts.phraseSample?.lastRunId === runId) return p;
-  const phraseSample = { count: (counts.phraseSample?.count ?? 0) + 1, lastRunId: runId };
-  return {
-    extras: { ...p.extras, [lessonId]: { ...counts, phraseSample } },
-    activeDays: withDay(p.activeDays, today),
-  };
-}
-
-/** Finishing C-04 from freestyle records only the extra and its active day. */
-export function finishFreeBuild(
-  p: Change<'extras' | 'activeDays'>,
-  lessonId: string,
-  runId: string,
-  today: string,
-): Change<'extras' | 'activeDays'> {
-  const counts = p.extras[lessonId] ?? { retry: 0, drill: 0 };
-  if (counts.freeBuild?.lastRunId === runId) return p;
-  const freeBuild = { count: (counts.freeBuild?.count ?? 0) + 1, lastRunId: runId };
-  return {
-    extras: { ...p.extras, [lessonId]: { ...counts, freeBuild } },
-    activeDays: withDay(p.activeDays, today),
-  };
-}
-
-export function pickPhrases(p: Change<'picked'>, lessonId: string, phrases: string[]): Change<'picked'> {
-  return { picked: { ...p.picked, [lessonId]: phrases } };
-}
-
 /** Idea notes for one question, kept as typed; empty (or spaces only) removes them. */
 export function saveIdeas(p: Change<'ideas'>, lessonId: string, text: string): Change<'ideas'> {
   if (text.trim() === '') {
@@ -343,16 +204,6 @@ export function saveIdeas(p: Change<'ideas'>, lessonId: string, text: string): C
     return { ideas: rest };
   }
   return { ideas: { ...p.ideas, [lessonId]: text } };
-}
-
-/** One sentence built at C-04 for a phrase of a question; building it again replaces it. */
-export function saveBuilt(p: Change<'built'>, lessonId: string, phrase: string, built: BuiltSentence): Change<'built'> {
-  return { built: { ...p.built, [lessonId]: { ...(p.built[lessonId] ?? {}), [phrase]: built } } };
-}
-
-/** The sentence joined at C-05 for a question; joining again replaces it. */
-export function saveJoined(p: Change<'joined'>, lessonId: string, joined: JoinedSentence): Change<'joined'> {
-  return { joined: { ...p.joined, [lessonId]: joined } };
 }
 
 /** Appends a tier-2 Giọt option id to `chosen` without duplicates (re-picking keeps its position), capped at 6. */
@@ -394,10 +245,6 @@ export type QuestionSummary = {
   count: number;
   retries: number;
   drills: number;
-  expansions: number;
-  reframes: number;
-  phraseSamples: number;
-  freeBuilds: number;
   saved: Collocation[];
   ideas: string;
   /**
@@ -422,10 +269,6 @@ export function questionSummary(
     count: turns.length,
     retries: counts?.retry ?? 0,
     drills: counts?.drill ?? 0,
-    expansions: counts?.expansion?.count ?? 0,
-    reframes: counts?.reframe?.count ?? 0,
-    phraseSamples: counts?.phraseSample?.count ?? 0,
-    freeBuilds: counts?.freeBuild?.count ?? 0,
     saved: p.notes[lessonId]?.collocations ?? [],
     ideas: p.ideas[lessonId] ?? '',
     kinds: { repeat: repeats, keywords, free: turns.length - keywords },
@@ -469,7 +312,7 @@ const renameKeys = <V>(record: Record<string, V>, renames: Record<string, string
  * Moves saved progress to renamed lesson ids (`data/content.ts`): done marks, notebook entries and
  * review cards keep their history. A card that already exists under the new id is not duplicated.
  */
-export function renameLessons<P extends Pick<Progress, 'completed' | 'talkDone' | 'notes' | 'cards' | 'turns' | 'extras' | 'picked' | 'ideas' | 'built' | 'joined' | 'giot'>>(
+export function renameLessons<P extends Pick<Progress, 'completed' | 'talkDone' | 'notes' | 'cards' | 'turns' | 'extras' | 'ideas' | 'giot'>>(
   p: P,
   renames: Record<string, string>,
 ): P {
@@ -495,10 +338,7 @@ export function renameLessons<P extends Pick<Progress, 'completed' | 'talkDone' 
     talkDone: renameKeys(p.talkDone, renames),
     turns: renameKeys(p.turns, renames),
     extras: renameKeys(p.extras, renames),
-    picked: renameKeys(p.picked, renames),
     ideas: renameKeys(p.ideas, renames),
-    built: renameKeys(p.built, renames),
-    joined: renameKeys(p.joined, renames),
     giot: renameKeys(p.giot, renames),
     notes,
     cards,
@@ -507,21 +347,15 @@ export function renameLessons<P extends Pick<Progress, 'completed' | 'talkDone' 
 
 /**
  * Moves saved progress to renamed bank phrases (`phraseRenamesSince` in `data/content.ts`), so a
- * spelling fix of a phrase loses nothing: review cards (id and back), notebook collocations, sentences
- * built at C-04, the joined sentence (C-05), picked phrases, levels and learned phrases. A card that
+ * spelling fix of a phrase loses nothing: review cards (id and back) and notebook collocations. A card that
  * already exists under the new id is not duplicated. Lesson ids are handled by `renameLessons`.
  */
-export function renamePhrases<P extends Pick<Progress, 'notes' | 'cards' | 'built' | 'joined' | 'picked' | 'phraseLevels' | 'learned'>>(
+export function renamePhrases<P extends Pick<Progress, 'notes' | 'cards'>>(
   p: P,
   renames: Record<string, string>,
 ): P {
   if (Object.keys(renames).length === 0) return p;
   const to = (phrase: string) => renames[phrase] ?? phrase;
-  const phraseLevels: Progress['phraseLevels'] = {};
-  for (const [phrase, level] of Object.entries(p.phraseLevels)) {
-    const name = to(phrase);
-    phraseLevels[name] = Math.max(phraseLevels[name] ?? 1, level);
-  }
   const notes = Object.fromEntries(
     Object.entries(p.notes).map(([id, note]) => [
       id,
@@ -542,11 +376,6 @@ export function renamePhrases<P extends Pick<Progress, 'notes' | 'cards' | 'buil
     ...p,
     notes,
     cards,
-    phraseLevels,
-    learned: [...new Set(p.learned.map(to))],
-    picked: Object.fromEntries(Object.entries(p.picked).map(([id, list]) => [id, [...new Set(list.map(to))]])),
-    built: Object.fromEntries(Object.entries(p.built).map(([id, byPhrase]) => [id, Object.fromEntries(Object.entries(byPhrase).map(([phrase, s]) => [to(phrase), s]))])),
-    joined: Object.fromEntries(Object.entries(p.joined).map(([id, j]) => [id, { ...j, phrases: [to(j.phrases[0]), to(j.phrases[1])] as [string, string] }])),
   };
 }
 

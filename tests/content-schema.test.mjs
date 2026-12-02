@@ -6,12 +6,10 @@ import { validateContent } from '../shared/content.ts';
 import { phraseRenamesSince } from '../src/data/content.ts';
 import { GIOT } from '../src/data/giot.ts';
 import { UNITS } from '../src/data/lessons.ts';
-import { PATTERNS } from '../src/data/patterns.ts';
 import { TALK_TOPICS } from '../src/data/talk.ts';
-import { PHRASE_USES } from '../src/data/uses.ts';
 import { newProgress, renamePhrases } from '../src/lib/progress.ts';
 
-const bundle = () => structuredClone({ ielts: UNITS, talk: TALK_TOPICS, patterns: PATTERNS, uses: PHRASE_USES, giot: GIOT, meta });
+const bundle = () => structuredClone({ ielts: UNITS, talk: TALK_TOPICS, giot: GIOT, meta });
 
 test('the bundled content is valid', () => {
   assert.deepEqual(validateContent(bundle()), []);
@@ -53,19 +51,6 @@ test('a Part 2 lesson without bullets is reported', () => {
   assert.ok(mentions(errors, unit.lessons[idx].id, 'bullets'), errors.join('\n'));
 });
 
-test('a uses entry for a phrase that is not in the unit is reported', () => {
-  const lessonId = Object.keys(PHRASE_USES)[0];
-  const errors = broken((b) => (b.uses[lessonId]['not a real phrase'] = structuredClone(Object.values(b.uses[lessonId])[0])));
-  assert.ok(mentions(errors, lessonId, 'not a real phrase'), errors.join('\n'));
-});
-
-test('a uses entry with an unknown pattern id is reported', () => {
-  const lessonId = Object.keys(PHRASE_USES)[0];
-  const phrase = Object.keys(PHRASE_USES[lessonId])[0];
-  const errors = broken((b) => (b.uses[lessonId][phrase].patterns[0] = 'no-such-pattern'));
-  assert.ok(mentions(errors, lessonId, phrase, 'no-such-pattern'), errors.join('\n'));
-});
-
 test('a duplicated lesson id is reported', () => {
   const first = UNITS[0].lessons[0].id;
   const errors = broken((b) => (b.ielts[1].lessons[0].id = first));
@@ -84,9 +69,8 @@ test('a talk lesson phrase that is not in its topic is reported', () => {
   assert.ok(mentions(errors, topic.id, 'zzz missing'), errors.join('\n'));
 });
 
-test('a bad meta version and a pattern with a bad level are reported', () => {
+test('a bad meta version is reported', () => {
   assert.ok(mentions(broken((b) => (b.meta.version = 0)), 'meta', 'version'));
-  assert.ok(mentions(broken((b) => (b.patterns[0].level = 'huge')), PATTERNS[0].id, 'level'));
 });
 
 // ---- giot validation ----
@@ -182,12 +166,9 @@ const withData = () => ({
       collocations: [colloc(OLD), colloc('other')],
     },
   },
-  built: { 'home-3': { [OLD]: { patternId: 'p', sentence: 's' }, other: { patternId: 'p', sentence: 't' } } },
-  joined: { 'home-3': { phrases: [OLD, 'other'], relation: 'add', connector: 'and', sentence: 'x' } },
-  picked: { 'home-3': [OLD, 'other'] },
 });
 
-test('renamePhrases moves cards, notes, built, joined and picked, and leaves the rest', () => {
+test('renamePhrases moves cards and notes, and leaves the rest', () => {
   const p = withData();
   const out = renamePhrases(p, { [OLD]: NEW });
   assert.deepEqual(out.cards.map((c) => c.id), [`home-3:phrase:${NEW}`, 'home-3:phrase:other', 'home-3:fix:a']);
@@ -195,10 +176,6 @@ test('renamePhrases moves cards, notes, built, joined and picked, and leaves the
   assert.equal(out.cards[0].box, 2);
   assert.equal(out.cards[2].back, OLD, 'fix cards are not phrase cards');
   assert.deepEqual(out.notes['home-3'].collocations.map((c) => c.phrase), [NEW, 'other']);
-  assert.deepEqual(Object.keys(out.built['home-3']), [NEW, 'other']);
-  assert.deepEqual(out.built['home-3'][NEW], { patternId: 'p', sentence: 's' });
-  assert.deepEqual(out.joined['home-3'].phrases, [NEW, 'other']);
-  assert.deepEqual(out.picked['home-3'], [NEW, 'other']);
   assert.equal(out.xp, p.xp);
 });
 

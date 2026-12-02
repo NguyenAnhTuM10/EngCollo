@@ -41,7 +41,6 @@ import {
   clearGiotChoices,
   finishDrill,
   isPhraseSaved,
-  pickPhrases,
   questionSummary,
   recordRepeat,
   recordTurn,
@@ -67,14 +66,6 @@ const turn = (attempt, extra = {}) => ({
   ...extra,
 });
 const apply = (p, change) => ({ ...p, ...change });
-
-test('recordTurn saves the selected support on chunks turns and leaves freestyle turns without support', () => {
-  const p = newProgress('id');
-  const chunks = recordTurn(p, lesson, turn(1, { mode: 'chunks', support: 'free' }), [], '2026-11-15');
-  const free = recordTurn(apply(p, chunks), lesson, turn(1), [], '2026-11-15');
-  assert.equal(free.turns.l1[0].support, 'free');
-  assert.equal(Object.hasOwn(free.turns.l1[1], 'support'), false);
-});
 
 test('first turn: XP, done day, fix and chosen cards, no card for answer phrases', () => {
   const p = newProgress('id');
@@ -137,11 +128,6 @@ test('finishDrill counts runs, marks the day and keeps a built pattern', () => {
   assert.deepEqual(p.notes.l1.pattern, pattern);
 });
 
-test('pickPhrases saves the chosen phrases per lesson', () => {
-  const p = newProgress('id');
-  assert.deepEqual(pickPhrases(p, 'l1', ['a', 'b']).picked, { l1: ['a', 'b'] });
-});
-
 test('idea notes: save, read back, whitespace-only removes, other lessons untouched', () => {
   let p = newProgress('id');
   p = apply(p, saveIdeas(p, 'l1', ' I help at home '));
@@ -153,7 +139,7 @@ test('idea notes: save, read back, whitespace-only removes, other lessons untouc
 
 test('questionSummary of an unknown lesson is empty', () => {
   assert.deepEqual(questionSummary(newProgress('id'), 'nope'), {
-    latest: null, count: 0, retries: 0, drills: 0, expansions: 0, reframes: 0, phraseSamples: 0, freeBuilds: 0, saved: [], ideas: '',
+    latest: null, count: 0, retries: 0, drills: 0, saved: [], ideas: '',
     kinds: { repeat: 0, keywords: 0, free: 0 },
   });
 });
@@ -178,33 +164,12 @@ test('a new install starts on the default theme (Biển sâu)', () => {
   assert.equal(newProgress('id').theme, 'bien-sau');
 });
 
-test('saveBuilt keeps one sentence per phrase of a question; building again replaces it', async () => {
-  const { saveBuilt } = await import('../src/lib/progress.ts');
-  let p = { built: {} };
-  p = saveBuilt(p, 'home-3', 'job opportunities', { patternId: 'op-think', sentence: 'I think big cities offer more job opportunities.' });
-  p = saveBuilt(p, 'home-3', 'a fast pace of life', { patternId: 'hab-used', sentence: "I'm not used to a fast pace of life." });
-  p = saveBuilt(p, 'home-3', 'a fast pace of life', { patternId: 'op-find', sentence: 'I find the fast pace of life quite tiring.' });
-  assert.deepEqual(Object.keys(p.built['home-3']), ['job opportunities', 'a fast pace of life']);
-  assert.equal(p.built['home-3']['a fast pace of life'].patternId, 'op-find');
-});
-
-test('saveJoined keeps one joined sentence per question; saving again replaces it', async () => {
-  const { saveJoined } = await import('../src/lib/progress.ts');
-  let p = { joined: {} };
-  const j = (connector, sentence) => ({ phrases: ['job opportunities', 'the cost of living'], relation: 'contrast', connector, sentence });
-  p = { ...p, ...saveJoined(p, 'home-3', j('although', 'Although a, b.')) };
-  p = { ...p, ...saveJoined(p, 'edu-1', j('while', 'While a, b.')) };
-  p = { ...p, ...saveJoined(p, 'home-3', j('however', 'a. However, b.')) };
-  assert.deepEqual(Object.keys(p.joined), ['home-3', 'edu-1']);
-  assert.equal(p.joined['home-3'].connector, 'however');
-});
-
 // ---- Học cùng Giọt ----
 
 test('Progress.giot defaults to {}, loads safely from old saved data without bumping STORE_VERSION', () => {
   const defaults = newProgress('id');
   assert.deepEqual(defaults.giot, {});
-  assert.equal(STORE_VERSION, 4);
+  assert.equal(STORE_VERSION, 5);
 
   const oldSaved = { onboarded: true, xp: 40, completed: { 'home-1': '2026-11-30' } };
   const loaded = withDefaults(oldSaved, defaults);

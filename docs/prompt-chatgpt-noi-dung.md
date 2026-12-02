@@ -2,7 +2,7 @@
 
 Ngày 20/11/2026. Dùng khi nhờ ChatGPT viết **nội dung** (cụm từ, câu hỏi, bài mẫu), rồi đưa lại cho Claude gắn vào code.
 
-Các prompt bên dưới bắt ChatGPT trả về đúng hình dạng dữ liệu trong `content/talk.json`, `content/ielts.json` và `content/uses.json` (JSON thuần, không phải TypeScript). Nhờ vậy, khi dán vào gần như không phải sửa. Kiểu dữ liệu và bộ kiểm tra nằm ở `shared/content.ts` (`validateContent`).
+Các prompt bên dưới bắt ChatGPT trả về đúng hình dạng dữ liệu trong `content/talk.json`, `content/ielts.json` và `content/giot.json` (JSON thuần, không phải TypeScript). Nhờ vậy, khi dán vào gần như không phải sửa. Kiểu dữ liệu và bộ kiểm tra nằm ở `shared/content.ts` (`validateContent`).
 
 ## 1. Cách dùng
 
@@ -42,7 +42,7 @@ Chỉ thêm bài mới thì **không cần** tăng `CONTENT_VERSION`. Chỉ đ�
 
 1. Chạy prompt tương ứng (bảng trên), đọc lại kết quả, dán object vào đúng file trong `content/`:
    - giao tiếp: thêm vào mảng của `content/talk.json`;
-   - IELTS: thêm vào mảng của `content/ielts.json` (mảng đã xếp theo thứ tự đường đi; trong `lessons` xếp theo `part`), rồi gộp phần cụm × câu hỏi (Prompt C) vào `content/uses.json`. Mẫu câu mới (nếu có) vào `content/patterns.json`.
+   - IELTS: thêm vào mảng của `content/ielts.json` (mảng đã xếp theo thứ tự đường đi; trong `lessons` xếp theo `part`), rồi viết phần Học cùng Giọt (Prompt D) vào `content/giot.json`.
 2. Thêm id bài mới vào `PUBLISHED` trong `tests/content.test.mjs` (không bao giờ xoá dòng nào).
 3. Chạy `npm test`: `validateContent` (`shared/content.ts`) báo đúng chỗ sai, ví dụ "ielts: unit hometown, phrase 'x': kind must be noun or verb". Rồi `npm run typecheck` và `npm run lint`.
 4. Chỉ thêm bài mới thì không đổi `content/meta.json`. Đổi tên id bài hoặc sửa chính tả một cụm đã phát hành thì tăng `version` và ghi cặp cũ → mới vào `changes`.
@@ -807,31 +807,6 @@ Làm lần lượt từng mục. Mục nào sai thì sửa rồi mới trả l�
 
 DANH SÁCH CỤM ĐÃ CÓ (không được dùng lại)
 <<DÁN DANH SÁCH CỤM HIỆN CÓ Ở ĐÂY: cả cụm Giao tiếp lẫn IELTS>>
-````
-
-## 3b. Prompt C: cụm × câu hỏi cho đường Chọn cụm (`uses.json`)
-
-Người học chọn bất kỳ 1–3 cụm trong danh sách của câu hỏi, nên mỗi câu hỏi cần nội dung cho **từng cụm** của chủ đề (SPEAKING.md §2.7). Chạy prompt này một lần cho mỗi chủ đề, gộp kết quả vào object ngoài cùng của `content/uses.json`. `validateContent` và `tests/sentence.test.mjs` kiểm mọi tổ hợp.
-
-````text
-Bạn viết nội dung cho app EngCollo (luyện IELTS Speaking cho người Việt A2–B1). Xuất ĐÚNG một khối JSON, không giải thích.
-
-ĐẦU VÀO
-- Chủ đề: <<TÊN CHỦ ĐỀ>>
-- Các câu hỏi (mã bài + câu hỏi): <<VD: 'home-1': Where is your hometown, and what is it like?>>
-- Các cụm của chủ đề (cụm + kind): <<VD: a fast pace of life (noun); be famous for (verb)>>
-- Pattern Bank (id · công thức · mức · nhận gì): <<DÁN TỪ content/patterns.json: id, formula, level, accepts>>
-
-KIỂU DỮ LIỆU
-type PhraseUse = { vi: string; role: 'plus' | 'minus' | 'cause' | 'effect' | 'fact'; patterns: string[]; hint: string };
-Xuất: { "<mã bài>": { "<cụm>": PhraseUse, … }, … } cho MỌI câu hỏi × MỌI cụm.
-
-LUẬT
-1. `vi`: một ý tiếng Việt ngắn (≤ 14 từ) nối cụm với ĐÚNG câu hỏi đó, như ý một người học thật sẽ nói. Không dịch nghĩa cụm.
-2. `role`: vai của ý đó trong câu trả lời: plus (điểm tốt), minus (điểm xấu, khó khăn), cause (nguyên nhân), effect (kết quả), fact (sự thật, mô tả). Trong mỗi câu hỏi cố gắng có ít nhất một plus và một minus, hoặc một cause và một effect, nếu ý hợp lý.
-3. `patterns`: 2–3 id trong Pattern Bank, khung đầu tiên PHẢI có mức easy. Chỉ chọn khung nhận được cụm: khung nhận 'noun' cho cụm noun; 'verb' hoặc 'ing' cho cụm verb; 'clause' hợp mọi cụm. Chọn khung mà câu đặt ra nghe tự nhiên với câu hỏi này (không chọn "I really enjoy job prospects").
-4. `hint`: một câu tiếng Anh nói, B1, ≤ 16 từ, theo khung ĐẦU TIÊN, chứa nguyên cụm (được chia động từ, thay từ giữ chỗ như something/my, thêm tối đa 2 từ nhỏ ở giữa) và chứa đủ phần cố định của khung (vd. "I think", "try to", "used to", "enjoy", "helps me", "important to me").
-5. Chính tả Anh-Anh, nháy thẳng, không emoji, JSON hợp lệ (nháy kép, không dấu phẩy thừa).
 ````
 
 ## 3c. Prompt D: Học cùng Giọt (`giot.json`)
