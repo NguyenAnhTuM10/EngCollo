@@ -6,7 +6,6 @@ import { GIOT, giotFor } from '../src/data/giot.ts';
 import { UNITS } from '../src/data/lessons.ts';
 import { usesPhrase } from '../src/lib/offline.ts';
 
-const hometown = UNITS.find((u) => u.id === 'hometown');
 const lessonsById = new Map(UNITS.flatMap((u) => u.lessons.map((l) => [l.id, l])));
 const ALLOWED_CAPITALS = new Set(['I', "I'm", "I've", "I'd"]);
 
@@ -30,13 +29,15 @@ function unexpectedCapitals(text) {
   return bad;
 }
 
-test('giot.json has exactly the 4 lessons of hometown and giotFor resolves them', () => {
-  assert.ok(hometown, 'hometown unit must exist');
-  const expected = hometown.lessons.map((l) => l.id);
-  assert.equal(expected.length, 4);
-  assert.deepEqual(Object.keys(GIOT).sort(), [...expected].sort());
-  for (const id of expected) {
-    assert.equal(giotFor(id), GIOT[id]);
+test('every giot.json key is an IELTS lesson, the covered units are complete, and giotFor resolves them', () => {
+  for (const id of Object.keys(GIOT)) assert.ok(lessonsById.has(id), `giot.json key '${id}' is not an IELTS lesson`);
+  for (const unitId of ['hometown', 'education', 'work', 'health']) {
+    const unit = UNITS.find((u) => u.id === unitId);
+    assert.ok(unit, `unit '${unitId}' must exist`);
+    for (const lesson of unit.lessons) {
+      assert.ok(GIOT[lesson.id], `giot.json is missing lesson '${lesson.id}' of unit '${unitId}'`);
+      assert.equal(giotFor(lesson.id), GIOT[lesson.id]);
+    }
   }
   assert.equal(giotFor('no-such-lesson'), undefined);
 });
