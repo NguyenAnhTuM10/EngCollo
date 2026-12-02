@@ -174,8 +174,8 @@ Lý do (chủ app, sau khi tự chạy thử đường §2.7 như một người
 - **Phản hồi đúng mục đích:** lượt nhắc chỉ báo nhắc được phần nào ("Câu 2 còn thiếu *atmosphere*", so bằng `src/lib/diff.ts`); lượt tự trả lời mới có góp ý nội dung (AI hoặc `offline.ts`, ghi rõ khi là góp ý cơ bản). Không có điểm phát âm khi app chưa phân tích âm thanh thật.
 - **Cụm "đã nói ra"** chỉ khi xuất hiện trong lượt tự trả lời, không tính lượt nhắc. Lịch sử ở Q-02 tách ba loại: **Nhắc theo mẫu · Kể theo từ khoá · Tự trả lời**.
 - **AI (khi có key, sau MVP):** viết câu từ ý tiếng Việt (chi tiết chưa biết thì để trống, không bịa); "Câu này khó quá" → nói lại dễ hơn; "Giống mình nhưng…" → chỉ thay câu cần đổi; "Cho mình ý khác" → đổi góc kể; gợi lưu cụm từ chính bài người học nói.
-- **Nội dung:** theo từng câu hỏi: cây chip 2 tầng (khoảng 4 × 3 câu ý, mỗi câu chứa một cụm của chủ đề) và 2–3 bài mẫu. Thử trên chủ đề Quê hương trước, rồi mới viết cho 24 câu. Giọng đọc: `expo-speech` theo từng câu (miễn phí).
-- **Thử với người thật** (3–5 bạn A2–B1, so với §2.7): thời gian tới câu tiếng Anh đầu tiên nói ra; bao nhiêu người đi tới lượt tự trả lời; ở câu hỏi tiếp theo có tự dùng lại được một cụm không.
+- **Nội dung:** theo từng câu hỏi: cây chip 2 tầng (khoảng 4 × 3 câu ý, mỗi câu chứa một cụm của chủ đề) và 2–3 bài mẫu. Thử trên chủ đề Quê hương trước, rồi viết cho cả 24 câu (xong 02/12/2026, Y5a + Y5b). Giọng đọc: `expo-speech` theo từng câu (miễn phí).
+- **Thử với người thật** (3–5 bạn A2–B1, so với §2.7; **chủ app bỏ qua bước này ngày 02/12/2026**, làm sau nếu có người thử): thời gian tới câu tiếng Anh đầu tiên nói ra; bao nhiêu người đi tới lượt tự trả lời; ở câu hỏi tiếp theo có tự dùng lại được một cụm không.
 
 ## 3. Gợi ý ngay trong lúc đang nói
 
@@ -291,7 +291,7 @@ Luật:
 - **Xong một phần:** K1, K2 (phần không cần N4 đã làm cùng G1–G3).
 - **Đang làm:** N2, phần thiết kế (phương án B, PR #18); phần code chưa làm.
 - **Chốt 01/12/2026, làm trước N2:** Y1 (PR #20), Y2a `diff.ts` (PR #21) xong 01/12/2026; Y2b khối Nhắc câu (PR #23) và Y3a logic + dữ liệu lưu (PR #24) xong 02/12/2026; Y3 đường Giọt trong bài (PR #25) và Y4 bài mẫu + lịch sử ba loại (PR #26) xong 02/12/2026: Học cùng Giọt (§2.8), thay đường Chọn cụm học kỹ (§2.7). Bản B của N2 cho C-01…N-03 sẽ phải vẽ lại theo §2.8.
-- **Chưa làm:** N1–N4, K3, S1–S4, W1–W3, AI1–AI3. **Tiếp theo:** thử Học cùng Giọt với 3–5 người học thật (§2.8), rồi N1.
+- **Chưa làm:** N1–N4, K3, S1–S4, W1–W3, AI1–AI3. **Tiếp theo:** N1 (chủ app bỏ bước thử với người thật ngày 02/12/2026); xoá code đường Chọn cụm §2.7 nay đã không còn chủ đề nào dùng.
 - **Chưa kiểm trên máy thật** (chờ N1): ghi âm và nhận dạng giọng (cả đổi mức hỗ trợ khi đang ghi), haptics, âm thanh nút nghe, Back Android, vuốt iOS, dải sáng nút chính khi giảm chuyển động.
 
 Rút gọn luồng (G1) lên đầu vì làm được ngay trên code hiện có, không cần ghi âm mới. Gợi ý trong lúc nói lên sớm vì là điểm khác biệt và bản đầu không cần AI. Các mục cần AI chạy thật (K3, W1, AI1–AI3) phải chờ việc 2 trong `CLAUDE.md` (có Anthropic API key); trước đó vẫn làm được phần không AI.
@@ -330,7 +330,8 @@ Hai khoảnh khắc phải làm thật tốt: **"chạm hai lần là có một 
 - Y2. `src/lib/diff.ts` (so câu nhắc với mẫu theo từ, có test) và khối "Nhắc câu" dùng chung: phát câu → mic → tô từ đúng/thiếu → Nghe lại / Chậm hơn. Y2a `diff.ts` **xong 01/12/2026** (PR #21, code bởi Codex gpt-6.2-sol); Y2b khối "Nhắc câu" `src/components/repeat.tsx` + trang dev `/repeat-lab` **xong 02/12/2026** (PR #23, code bởi Codex gpt-6.2-sol). Y3a `src/lib/giot.ts` + `Progress.giot` + `recordRepeat` **xong 02/12/2026** (PR #24, code bởi agy Gemini 4 Neon).
 - Y3. Y-01 + Y-02 + Y-03, Thêm ý, Trả lời cả câu hỏi → R-01 với khay từ khoá → K-01; ẩn đường §2.7 trên chủ đề thử. **Xong 02/12/2026** (PR #25, code bởi agy Gemini 4 Neon; hàng từ khoá xuống dòng do phiên chính sửa). Màn Y-01 riêng thêm ở Y4. Đường §2.7 chưa xoá: chủ đề có dữ liệu Giọt hiện thẻ Học cùng Giọt thay thẻ Chọn cụm.
 - Y4. Bài mẫu: chọn bài, nghe rồi nhắc từng câu, lưu lượt nhắc mẫu (giữ chuỗi, không tick chặng), lịch sử ba loại ở Q-02. **Xong 02/12/2026** (PR #26, code bởi Sonnet `coder`): Y-01 hai lựa chọn (chưa có "Kể cho Giọt", cần AI), danh sách bài mẫu, nhắc từng câu, tổng kết, `sampleScore`; "Nhắc theo mẫu" chỉ đếm lượt nhắc bài mẫu.
-- Sau Y1–Y4: thử với người thật; rồi shadowing bám giọng (S2), nhớ lại theo từ khoá (S3), đổi thành câu của mình, Kể cho Giọt bằng AI, mở rộng nội dung ra 24 câu, xoá code §2.7.
+- Y5. Nội dung Giọt cho 5 chủ đề còn lại: Y5a Giáo dục, Công việc, Sức khoẻ (PR #28) và Y5b Công nghệ, Môi trường; từ đây cả 24 câu đều dùng Học cùng Giọt, thẻ Chọn cụm không còn hiện. Nội dung bởi Sonnet `coder`, phiên chính sửa chữ sau khi đọc. **Xong 02/12/2026.**
+- Sau Y1–Y5 (bỏ bước thử với người thật theo chủ app, 02/12/2026): shadowing bám giọng (S2), nhớ lại theo từ khoá (S3), đổi thành câu của mình, Kể cho Giọt bằng AI, xoá code §2.7.
 
 **Giai đoạn 2: kết quả và Học thêm**
 - K1. Màn kết quả đầy đủ: nghe lại có vị trí đang nghe, transcript, bản tự nhiên + góp ý chính, bản nâng cấp gập, chạm cụm → nghĩa, ví dụ, lưu sổ tay. **Xong một phần:** transcript, bản tự nhiên + góp ý chính, chạm cụm để lưu; chưa có nghe lại (chờ N4).

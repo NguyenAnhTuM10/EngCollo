@@ -3892,5 +3892,1990 @@
         ]
       }
     ]
+  },
+  "tech-1": {
+    "ask": "Bạn dùng điện thoại để làm gì?",
+    "ideas": [
+      {
+        "id": "messaging",
+        "vi": "Nhắn tin với bạn bè",
+        "ask": "Bạn nhắn tin với ai nhiều nhất?",
+        "en": "I use my phone to chat with people.",
+        "options": [
+          {
+            "id": "family-chat",
+            "vi": "Với gia đình",
+            "en": "I use a messaging app to stay in touch with my family. We chat every day.",
+            "phrase": "stay in touch with",
+            "keywords": [
+              "stay in touch with",
+              "messaging app",
+              "family"
+            ]
+          },
+          {
+            "id": "old-friends",
+            "vi": "Với bạn cũ",
+            "en": "My phone helps me stay in touch with old friends. They live in other cities.",
+            "phrase": "stay in touch with",
+            "keywords": [
+              "stay in touch with",
+              "old friends",
+              "other cities"
+            ]
+          },
+          {
+            "id": "group-chat",
+            "vi": "Nhóm chat của lớp",
+            "en": "I'm in a class group chat. It's the easiest way to stay in touch with everyone.",
+            "phrase": "stay in touch with",
+            "keywords": [
+              "group chat",
+              "stay in touch with",
+              "everyone"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "videos",
+        "vi": "Xem video giải trí",
+        "ask": "Bạn hay xem gì trên điện thoại?",
+        "en": "I watch a lot of videos on my phone.",
+        "options": [
+          {
+            "id": "glued-bed",
+            "vi": "Xem đến khuya",
+            "en": "Sometimes I'm glued to my phone before bed. I keep watching short videos.",
+            "phrase": "be glued to one's phone",
+            "keywords": [
+              "glued to my phone",
+              "before bed",
+              "short videos"
+            ]
+          },
+          {
+            "id": "glued-bus",
+            "vi": "Xem lúc đi xe buýt",
+            "en": "On the bus, I'm glued to my phone. It makes the trip feel shorter.",
+            "phrase": "be glued to one's phone",
+            "keywords": [
+              "glued to my phone",
+              "bus",
+              "trip"
+            ]
+          },
+          {
+            "id": "music-clips",
+            "vi": "Nghe nhạc, xem clip",
+            "en": "I have instant access to music and fun clips whenever I feel bored.",
+            "phrase": "have instant access to",
+            "keywords": [
+              "instant access to",
+              "music",
+              "bored"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "study",
+        "vi": "Học và tra cứu",
+        "ask": "Bạn tra cứu gì khi học?",
+        "en": "I also use my phone for study.",
+        "options": [
+          {
+            "id": "dictionary",
+            "vi": "Tra từ điển",
+            "en": "I have instant access to a dictionary on my phone. It saves me a lot of time.",
+            "phrase": "have instant access to",
+            "keywords": [
+              "instant access to",
+              "dictionary",
+              "saves"
+            ]
+          },
+          {
+            "id": "online-lessons",
+            "vi": "Xem bài giảng online",
+            "en": "I have instant access to online lessons. I can watch them on the bus.",
+            "phrase": "have instant access to",
+            "keywords": [
+              "instant access to",
+              "online lessons",
+              "bus"
+            ]
+          },
+          {
+            "id": "class-notes",
+            "vi": "Nhắn hỏi bài bạn",
+            "en": "When I miss a class, I stay in touch with classmates to ask for notes.",
+            "phrase": "stay in touch with",
+            "keywords": [
+              "stay in touch with",
+              "classmates",
+              "notes"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "maps-shopping",
+        "vi": "Bản đồ, mua sắm",
+        "ask": "Bạn dùng cho việc gì hằng ngày?",
+        "en": "I use it for daily things like maps and shopping.",
+        "options": [
+          {
+            "id": "map-app",
+            "vi": "Xem bản đồ",
+            "en": "I use a map app every day. I have instant access to the fastest route.",
+            "phrase": "have instant access to",
+            "keywords": [
+              "map app",
+              "instant access to",
+              "fastest route"
+            ]
+          },
+          {
+            "id": "ride-app",
+            "vi": "Gọi xe",
+            "en": "A ride-hailing app gives me instant access to a car in a few minutes.",
+            "phrase": "have instant access to",
+            "keywords": [
+              "ride-hailing app",
+              "instant access to",
+              "a few minutes"
+            ]
+          },
+          {
+            "id": "shopping",
+            "vi": "Mua đồ online",
+            "en": "I shop online and read reviews first. I'm often glued to my phone during sales.",
+            "phrase": "be glued to one's phone",
+            "keywords": [
+              "shop online",
+              "reviews",
+              "glued to my phone"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "too-much",
+        "vi": "Dùng hơi nhiều",
+        "ask": "Bạn dùng nhiều như thế nào?",
+        "en": "I think I use my phone too much.",
+        "options": [
+          {
+            "id": "hours",
+            "vi": "Vài tiếng mỗi ngày",
+            "en": "I'm glued to my phone for about three hours a day. I know that's a lot.",
+            "phrase": "be glued to one's phone",
+            "keywords": [
+              "glued to my phone",
+              "three hours",
+              "a lot"
+            ]
+          },
+          {
+            "id": "breaks",
+            "vi": "Đang cố giảm",
+            "en": "I'm trying to put it down more. I don't want to be glued to my phone all day.",
+            "phrase": "be glued to one's phone",
+            "keywords": [
+              "put it down",
+              "glued to my phone",
+              "all day"
+            ]
+          },
+          {
+            "id": "notifications",
+            "vi": "Thông báo liên tục",
+            "en": "Notifications keep coming, so I'm glued to my phone and can't focus.",
+            "phrase": "be glued to one's phone",
+            "keywords": [
+              "notifications",
+              "glued to my phone",
+              "focus"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "stay-in-touch",
+        "title": "Điện thoại để giữ liên lạc",
+        "sentences": [
+          "I use my phone every day, mostly to stay in touch with my family.",
+          "We chat on a messaging app, and I also call my parents at weekends.",
+          "It's really useful because I can share photos with them straight away."
+        ],
+        "phrases": [
+          "stay in touch with"
+        ]
+      },
+      {
+        "id": "glued-to-screen",
+        "title": "Hơi dán mắt vào màn hình",
+        "sentences": [
+          "Honestly, I'm glued to my phone for about three hours a day.",
+          "I mostly watch short videos, especially before I go to sleep.",
+          "I know it's too much, so I'm trying to turn it off earlier."
+        ],
+        "phrases": [
+          "be glued to one's phone"
+        ]
+      },
+      {
+        "id": "pocket-library",
+        "title": "Điện thoại như thư viện bỏ túi",
+        "sentences": [
+          "My phone is like a small library because I have instant access to information.",
+          "I look up words and watch lessons whenever I have free time.",
+          "It also helps me find the fastest way when I travel."
+        ],
+        "phrases": [
+          "have instant access to"
+        ]
+      }
+    ]
+  },
+  "tech-p2": {
+    "ask": "Bạn muốn kể về ứng dụng nào?",
+    "ideas": [
+      {
+        "id": "messaging-app",
+        "vi": "Ứng dụng nhắn tin",
+        "ask": "Bạn dùng nó để làm gì?",
+        "en": "I'd like to talk about a messaging app.",
+        "options": [
+          {
+            "id": "family-group",
+            "vi": "Nhóm chat gia đình",
+            "en": "I use it to stay in touch with my family. We share photos every day.",
+            "phrase": "stay in touch with",
+            "keywords": [
+              "stay in touch with",
+              "family",
+              "photos"
+            ]
+          },
+          {
+            "id": "group-work",
+            "vi": "Làm việc nhóm",
+            "en": "I use it for group projects. It makes life more convenient for all of us.",
+            "phrase": "make life more convenient",
+            "keywords": [
+              "group projects",
+              "makes life more convenient",
+              "all of us"
+            ]
+          },
+          {
+            "id": "send-files",
+            "vi": "Gửi file nhanh",
+            "en": "I can send files in seconds. I have instant access to my documents anywhere.",
+            "phrase": "have instant access to",
+            "keywords": [
+              "send files",
+              "instant access to",
+              "documents"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "map-app",
+        "vi": "Ứng dụng bản đồ",
+        "ask": "Nó giúp bạn thế nào?",
+        "en": "I'd like to talk about a map app.",
+        "options": [
+          {
+            "id": "find-way",
+            "vi": "Tìm đường đi",
+            "en": "It shows me the fastest way home. That makes life more convenient.",
+            "phrase": "make life more convenient",
+            "keywords": [
+              "fastest way",
+              "makes life more convenient"
+            ]
+          },
+          {
+            "id": "new-places",
+            "vi": "Tìm quán mới",
+            "en": "I have instant access to reviews of cafes nearby. I found my favourite place with it.",
+            "phrase": "have instant access to",
+            "keywords": [
+              "instant access to",
+              "reviews",
+              "cafes"
+            ]
+          },
+          {
+            "id": "travel-trip",
+            "vi": "Đi chơi xa",
+            "en": "When I travel, I use it to stay in touch with my friends by sharing my location.",
+            "phrase": "stay in touch with",
+            "keywords": [
+              "travel",
+              "stay in touch with",
+              "location"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "english-site",
+        "vi": "Trang web học tiếng Anh",
+        "ask": "Bạn dùng nó thế nào?",
+        "en": "I'd like to talk about a website for learning.",
+        "options": [
+          {
+            "id": "subtitles",
+            "vi": "Xem video có phụ đề",
+            "en": "I have instant access to videos with subtitles. I watch one every evening.",
+            "phrase": "have instant access to",
+            "keywords": [
+              "instant access to",
+              "videos",
+              "subtitles"
+            ]
+          },
+          {
+            "id": "short-exercises",
+            "vi": "Làm bài tập ngắn",
+            "en": "The short exercises make life more convenient for busy students like me.",
+            "phrase": "make life more convenient",
+            "keywords": [
+              "short exercises",
+              "make life more convenient",
+              "busy students"
+            ]
+          },
+          {
+            "id": "forum",
+            "vi": "Hỏi đáp với bạn học",
+            "en": "I can ask questions and stay in touch with other learners there.",
+            "phrase": "stay in touch with",
+            "keywords": [
+              "ask questions",
+              "stay in touch with",
+              "other learners"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "feeling",
+        "vi": "Cảm giác khi dùng",
+        "ask": "Bạn thấy thế nào khi dùng nó?",
+        "en": "I feel it is very useful for me.",
+        "options": [
+          {
+            "id": "save-time",
+            "vi": "Tiết kiệm thời gian",
+            "en": "It saves me time. It really makes life more convenient.",
+            "phrase": "make life more convenient",
+            "keywords": [
+              "saves me time",
+              "makes life more convenient"
+            ]
+          },
+          {
+            "id": "always-ready",
+            "vi": "Lúc nào cũng có sẵn",
+            "en": "It's always there, so I have instant access to help at any time.",
+            "phrase": "have instant access to",
+            "keywords": [
+              "always there",
+              "instant access to",
+              "any time"
+            ]
+          },
+          {
+            "id": "habit",
+            "vi": "Thành thói quen",
+            "en": "Now I open it every morning to stay in touch with my classmates.",
+            "phrase": "stay in touch with",
+            "keywords": [
+              "every morning",
+              "stay in touch with",
+              "classmates"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "when",
+        "vi": "Khi nào dùng",
+        "ask": "Bạn dùng nó vào lúc nào?",
+        "en": "I open it at certain times every day.",
+        "options": [
+          {
+            "id": "morning",
+            "vi": "Buổi sáng",
+            "en": "I check it with my coffee. I have instant access to everything I need.",
+            "phrase": "have instant access to",
+            "keywords": [
+              "coffee",
+              "instant access to",
+              "everything I need"
+            ]
+          },
+          {
+            "id": "commute",
+            "vi": "Trên đường đi học",
+            "en": "I use it on the way to school. It makes life more convenient when I'm in a hurry.",
+            "phrase": "make life more convenient",
+            "keywords": [
+              "way to school",
+              "makes life more convenient",
+              "in a hurry"
+            ]
+          },
+          {
+            "id": "night",
+            "vi": "Buổi tối",
+            "en": "In the evening, I use it to stay in touch with my friends.",
+            "phrase": "stay in touch with",
+            "keywords": [
+              "evening",
+              "stay in touch with",
+              "friends"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "my-map-app",
+        "title": "Ứng dụng bản đồ của mình",
+        "sentences": [
+          "I want to describe a map app that I use almost every day.",
+          "I started using it two years ago when I moved to a big city.",
+          "It shows me the fastest route, so it makes life more convenient.",
+          "I also have instant access to reviews of cafes nearby.",
+          "I feel very lucky to have it because I never get lost now."
+        ],
+        "phrases": [
+          "make life more convenient",
+          "have instant access to"
+        ]
+      },
+      {
+        "id": "family-chat-app",
+        "title": "Nhóm chat gia đình",
+        "sentences": [
+          "The app I'd like to talk about is a messaging app.",
+          "I mainly use it to stay in touch with my family in my hometown.",
+          "We have a group chat, and we share photos and news every day.",
+          "When I feel homesick, I can call them straight away.",
+          "It makes life more convenient, and I feel close to them."
+        ],
+        "phrases": [
+          "stay in touch with",
+          "make life more convenient"
+        ]
+      },
+      {
+        "id": "english-website",
+        "title": "Trang web học tiếng Anh",
+        "sentences": [
+          "I'd like to describe an English learning website I often use.",
+          "I found it through a friend last year.",
+          "I have instant access to short videos with subtitles.",
+          "I watch one every evening, and I also stay in touch with other learners there.",
+          "It helps me practise, and I feel more confident now."
+        ],
+        "phrases": [
+          "have instant access to",
+          "stay in touch with"
+        ]
+      }
+    ]
+  },
+  "tech-2": {
+    "ask": "Công nghệ giúp ích hay gây áp lực?",
+    "ideas": [
+      {
+        "id": "work-study",
+        "vi": "Học và làm việc",
+        "ask": "Công nghệ giúp học tập và làm việc ra sao?",
+        "en": "Technology helps people study and work.",
+        "options": [
+          {
+            "id": "online-tools",
+            "vi": "Công cụ online",
+            "en": "Online tools make life more convenient for students. They can submit work from home.",
+            "phrase": "make life more convenient",
+            "keywords": [
+              "online tools",
+              "make life more convenient",
+              "students"
+            ]
+          },
+          {
+            "id": "remote-work",
+            "vi": "Làm việc từ xa",
+            "en": "Remote work makes life more convenient for many employees. They save time on travelling.",
+            "phrase": "make life more convenient",
+            "keywords": [
+              "remote work",
+              "makes life more convenient",
+              "employees"
+            ]
+          },
+          {
+            "id": "always-on",
+            "vi": "Luôn phải online",
+            "en": "Emails after work can be a source of stress. Many people feel they must reply at once.",
+            "phrase": "a source of stress",
+            "keywords": [
+              "emails",
+              "source of stress",
+              "reply"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "social-media",
+        "vi": "Mạng xã hội",
+        "ask": "Mạng xã hội ảnh hưởng gì đến mọi người?",
+        "en": "Social media is part of daily life.",
+        "options": [
+          {
+            "id": "compare",
+            "vi": "So sánh với người khác",
+            "en": "Social media can be a source of stress for teenagers. They often compare themselves with others.",
+            "phrase": "a source of stress",
+            "keywords": [
+              "source of stress",
+              "teenagers",
+              "compare"
+            ]
+          },
+          {
+            "id": "left-out",
+            "vi": "Sợ bị bỏ lại",
+            "en": "Seeing other people's holidays can be a source of stress. It makes some people feel left out.",
+            "phrase": "a source of stress",
+            "keywords": [
+              "other people's holidays",
+              "source of stress",
+              "left out"
+            ]
+          },
+          {
+            "id": "far-apart",
+            "vi": "Kết nối người ở xa",
+            "en": "Social media makes life more convenient for families who live far apart.",
+            "phrase": "make life more convenient",
+            "keywords": [
+              "makes life more convenient",
+              "families",
+              "far apart"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "daily-life",
+        "vi": "Cuộc sống hằng ngày",
+        "ask": "Công nghệ giúp gì trong đời sống hằng ngày?",
+        "en": "Technology is everywhere in daily life.",
+        "options": [
+          {
+            "id": "payments",
+            "vi": "Thanh toán bằng điện thoại",
+            "en": "Paying by phone makes life more convenient. People do not need to carry cash.",
+            "phrase": "make life more convenient",
+            "keywords": [
+              "paying by phone",
+              "makes life more convenient",
+              "cash"
+            ]
+          },
+          {
+            "id": "shopping",
+            "vi": "Mua sắm online",
+            "en": "Online shopping makes life more convenient for busy people. Goods arrive at the door.",
+            "phrase": "make life more convenient",
+            "keywords": [
+              "online shopping",
+              "makes life more convenient",
+              "busy people"
+            ]
+          },
+          {
+            "id": "elderly",
+            "vi": "Người lớn tuổi",
+            "en": "New apps can be a source of stress for older people. Some of them find technology hard to learn.",
+            "phrase": "a source of stress",
+            "keywords": [
+              "new apps",
+              "source of stress",
+              "older people"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "balance",
+        "vi": "Cân bằng",
+        "ask": "Làm sao để dùng công nghệ cho vừa phải?",
+        "en": "People need to use technology in a healthy way.",
+        "options": [
+          {
+            "id": "screen-limits",
+            "vi": "Đặt giới hạn",
+            "en": "People should strike a balance by setting a daily screen limit.",
+            "phrase": "strike a balance",
+            "keywords": [
+              "strike a balance",
+              "daily screen limit"
+            ]
+          },
+          {
+            "id": "offline-time",
+            "vi": "Có giờ không điện thoại",
+            "en": "Families can strike a balance with phone-free meals. They talk more face to face.",
+            "phrase": "strike a balance",
+            "keywords": [
+              "strike a balance",
+              "phone-free meals",
+              "face to face"
+            ]
+          },
+          {
+            "id": "work-life",
+            "vi": "Tắt máy sau giờ làm",
+            "en": "Employees need to strike a balance between work and rest. They should switch off after work.",
+            "phrase": "strike a balance",
+            "keywords": [
+              "strike a balance",
+              "work and rest",
+              "switch off"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "children",
+        "vi": "Trẻ em",
+        "ask": "Trẻ em dùng công nghệ có vấn đề gì?",
+        "en": "Children now grow up with technology.",
+        "options": [
+          {
+            "id": "games",
+            "vi": "Chơi game quá nhiều",
+            "en": "Too many games can be a source of stress for children. They may sleep less.",
+            "phrase": "a source of stress",
+            "keywords": [
+              "too many games",
+              "source of stress",
+              "sleep less"
+            ]
+          },
+          {
+            "id": "learning-apps",
+            "vi": "Học qua ứng dụng",
+            "en": "Learning apps make life more convenient for parents. Children can practise at home.",
+            "phrase": "make life more convenient",
+            "keywords": [
+              "learning apps",
+              "make life more convenient",
+              "parents"
+            ]
+          },
+          {
+            "id": "house-rules",
+            "vi": "Bố mẹ đặt luật",
+            "en": "Parents can help children strike a balance with simple rules. For example, no phones at dinner.",
+            "phrase": "strike a balance",
+            "keywords": [
+              "strike a balance",
+              "simple rules",
+              "no phones at dinner"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "much-more-convenient",
+        "title": "Tiện lợi hơn nhiều",
+        "sentences": [
+          "Technology has made life more convenient for most people.",
+          "We can pay, shop and study online without leaving home.",
+          "This saves a lot of time, especially for busy workers."
+        ],
+        "phrases": [
+          "make life more convenient"
+        ]
+      },
+      {
+        "id": "invisible-pressure",
+        "title": "Áp lực vô hình",
+        "sentences": [
+          "On the other hand, technology can be a source of stress.",
+          "People feel they must answer messages at once, even at night.",
+          "Teenagers also compare themselves with others on social media."
+        ],
+        "phrases": [
+          "a source of stress"
+        ]
+      },
+      {
+        "id": "finding-balance",
+        "title": "Tìm điểm cân bằng",
+        "sentences": [
+          "I think the most important thing is to strike a balance.",
+          "Families can set simple rules, like no phones at dinner.",
+          "Then technology helps us instead of controlling us."
+        ],
+        "phrases": [
+          "strike a balance"
+        ]
+      }
+    ]
+  },
+  "tech-3": {
+    "ask": "AI có thể thay giáo viên không?",
+    "ideas": [
+      {
+        "id": "ai-helps",
+        "vi": "AI giúp học tập",
+        "ask": "AI giúp học sinh được gì?",
+        "en": "AI can help students in many ways.",
+        "options": [
+          {
+            "id": "own-pace",
+            "vi": "Học theo tốc độ riêng",
+            "en": "AI offers personalised learning. Each student can study at their own pace.",
+            "phrase": "personalised learning",
+            "keywords": [
+              "personalised learning",
+              "own pace"
+            ]
+          },
+          {
+            "id": "instant-feedback",
+            "vi": "Sửa bài ngay lập tức",
+            "en": "AI gives instant feedback, so personalised learning becomes easier for everyone.",
+            "phrase": "personalised learning",
+            "keywords": [
+              "instant feedback",
+              "personalised learning",
+              "everyone"
+            ]
+          },
+          {
+            "id": "ask-anytime",
+            "vi": "Hỏi bất cứ lúc nào",
+            "en": "With personalised learning, students can ask AI questions at any time.",
+            "phrase": "personalised learning",
+            "keywords": [
+              "personalised learning",
+              "ask AI questions",
+              "any time"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "teachers-special",
+        "vi": "Thầy cô khó thay thế",
+        "ask": "Giáo viên làm được gì mà AI khó làm?",
+        "en": "Teachers do things that AI cannot do.",
+        "options": [
+          {
+            "id": "emotions",
+            "vi": "Hiểu cảm xúc",
+            "en": "Teachers bring the human touch. They notice when a student feels sad.",
+            "phrase": "the human touch",
+            "keywords": [
+              "human touch",
+              "student",
+              "sad"
+            ]
+          },
+          {
+            "id": "motivation",
+            "vi": "Động viên học sinh",
+            "en": "The human touch is important for motivation. A kind teacher can change a child's attitude.",
+            "phrase": "the human touch",
+            "keywords": [
+              "human touch",
+              "motivation",
+              "kind teacher"
+            ]
+          },
+          {
+            "id": "values",
+            "vi": "Dạy cách sống",
+            "en": "Schools also teach values, and AI lacks the human touch.",
+            "phrase": "the human touch",
+            "keywords": [
+              "values",
+              "human touch"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "kids",
+        "vi": "Trẻ nhỏ",
+        "ask": "Còn học sinh nhỏ tuổi thì sao?",
+        "en": "Young children need extra care.",
+        "options": [
+          {
+            "id": "young-need",
+            "vi": "Cần người hướng dẫn",
+            "en": "Young children need the human touch more than anyone. They need a real person nearby.",
+            "phrase": "the human touch",
+            "keywords": [
+              "young children",
+              "human touch",
+              "real person"
+            ]
+          },
+          {
+            "id": "learn-differently",
+            "vi": "Mỗi bé một kiểu",
+            "en": "Every child learns differently, so personalised learning is useful for them.",
+            "phrase": "personalised learning",
+            "keywords": [
+              "learns differently",
+              "personalised learning"
+            ]
+          },
+          {
+            "id": "limit-screens",
+            "vi": "Dùng AI có giới hạn",
+            "en": "Schools should strike a balance and limit screen time for young children.",
+            "phrase": "strike a balance",
+            "keywords": [
+              "strike a balance",
+              "screen time"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "together",
+        "vi": "Cùng làm việc",
+        "ask": "Giáo viên và AI có thể phối hợp ra sao?",
+        "en": "Teachers and AI can work together.",
+        "options": [
+          {
+            "id": "assistant",
+            "vi": "AI làm trợ lý",
+            "en": "AI can mark homework, so teachers have more time for the human touch.",
+            "phrase": "the human touch",
+            "keywords": [
+              "mark homework",
+              "human touch"
+            ]
+          },
+          {
+            "id": "suggest",
+            "vi": "AI gợi ý bài tập",
+            "en": "AI can suggest exercises for personalised learning. Teachers then choose the best ones.",
+            "phrase": "personalised learning",
+            "keywords": [
+              "suggest exercises",
+              "personalised learning",
+              "teachers"
+            ]
+          },
+          {
+            "id": "share-work",
+            "vi": "Chia việc hợp lý",
+            "en": "Schools need to strike a balance between technology and teachers.",
+            "phrase": "strike a balance",
+            "keywords": [
+              "strike a balance",
+              "technology",
+              "teachers"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "future",
+        "vi": "Tương lai",
+        "ask": "Trong tương lai lớp học sẽ ra sao?",
+        "en": "I think classrooms will change a lot.",
+        "options": [
+          {
+            "id": "not-replace",
+            "vi": "Không thay hoàn toàn",
+            "en": "I don't think AI will replace teachers completely. We still need the human touch.",
+            "phrase": "the human touch",
+            "keywords": [
+              "replace teachers",
+              "human touch"
+            ]
+          },
+          {
+            "id": "mix",
+            "vi": "Kết hợp cả hai",
+            "en": "Classes will mix AI tools and real teachers to strike a balance.",
+            "phrase": "strike a balance",
+            "keywords": [
+              "AI tools",
+              "real teachers",
+              "strike a balance"
+            ]
+          },
+          {
+            "id": "more-pers",
+            "vi": "Học riêng cho từng người",
+            "en": "Personalised learning will become normal in many schools.",
+            "phrase": "personalised learning",
+            "keywords": [
+              "personalised learning",
+              "many schools"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "learning-for-each",
+        "title": "AI giúp học riêng",
+        "sentences": [
+          "AI can support personalised learning because every student has a different level.",
+          "It gives instant feedback and lets students study at their own pace.",
+          "This is hard for one teacher to do in a big class."
+        ],
+        "phrases": [
+          "personalised learning"
+        ]
+      },
+      {
+        "id": "teachers-still-matter",
+        "title": "Thầy cô vẫn quan trọng",
+        "sentences": [
+          "I don't think AI will replace teachers in the future.",
+          "Teachers bring the human touch, which helps students feel safe and motivated.",
+          "A machine cannot really understand a child's feelings."
+        ],
+        "phrases": [
+          "the human touch"
+        ]
+      },
+      {
+        "id": "both-help",
+        "title": "Hai bên cùng giúp",
+        "sentences": [
+          "The best idea is to strike a balance between AI and teachers.",
+          "AI can mark homework and suggest exercises.",
+          "Teachers can then spend their time on discussion and support."
+        ],
+        "phrases": [
+          "strike a balance"
+        ]
+      }
+    ]
+  },
+  "env-1": {
+    "ask": "Bạn làm gì để bảo vệ môi trường?",
+    "ideas": [
+      {
+        "id": "less-plastic",
+        "vi": "Ít đồ nhựa hơn",
+        "ask": "Bạn dùng ít nhựa bằng cách nào?",
+        "en": "I try to use less plastic.",
+        "options": [
+          {
+            "id": "cloth-bag",
+            "vi": "Mang túi vải",
+            "en": "I carry a cloth bag, so I don't need single-use plastic bags.",
+            "phrase": "single-use plastic",
+            "keywords": [
+              "cloth bag",
+              "single-use plastic"
+            ]
+          },
+          {
+            "id": "own-bottle",
+            "vi": "Dùng bình nước riêng",
+            "en": "I bring my own bottle. I don't buy single-use plastic bottles.",
+            "phrase": "single-use plastic",
+            "keywords": [
+              "own bottle",
+              "single-use plastic",
+              "bottles"
+            ]
+          },
+          {
+            "id": "no-straws",
+            "vi": "Không dùng ống hút nhựa",
+            "en": "I try to cut down on single-use plastic, like straws.",
+            "phrase": "cut down on",
+            "keywords": [
+              "cut down on",
+              "single-use plastic",
+              "straws"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "save-energy",
+        "vi": "Tiết kiệm điện",
+        "ask": "Bạn tiết kiệm điện thế nào?",
+        "en": "I also save energy at home.",
+        "options": [
+          {
+            "id": "lights",
+            "vi": "Tắt đèn khi ra ngoài",
+            "en": "I turn off the lights when I leave. I try to cut down on electricity.",
+            "phrase": "cut down on",
+            "keywords": [
+              "turn off the lights",
+              "cut down on",
+              "electricity"
+            ]
+          },
+          {
+            "id": "aircon",
+            "vi": "Ít bật điều hoà",
+            "en": "I use the air conditioner less. I want to cut down on energy use.",
+            "phrase": "cut down on",
+            "keywords": [
+              "air conditioner",
+              "cut down on",
+              "energy use"
+            ]
+          },
+          {
+            "id": "small-habits",
+            "vi": "Thói quen nhỏ cũng có ích",
+            "en": "Small habits like this can have a huge impact on the planet.",
+            "phrase": "have a huge impact on",
+            "keywords": [
+              "small habits",
+              "huge impact on",
+              "planet"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "green-travel",
+        "vi": "Đi lại xanh hơn",
+        "ask": "Bạn đi lại thế nào cho xanh hơn?",
+        "en": "I choose greener ways to travel.",
+        "options": [
+          {
+            "id": "bike",
+            "vi": "Đi xe đạp",
+            "en": "I cycle to school. I want to cut down on motorbike trips.",
+            "phrase": "cut down on",
+            "keywords": [
+              "cycle",
+              "cut down on",
+              "motorbike trips"
+            ]
+          },
+          {
+            "id": "bus",
+            "vi": "Đi xe buýt",
+            "en": "I often take the bus. Fewer private vehicles can have a huge impact on air quality.",
+            "phrase": "have a huge impact on",
+            "keywords": [
+              "take the bus",
+              "huge impact on",
+              "air quality"
+            ]
+          },
+          {
+            "id": "walk",
+            "vi": "Đi bộ quãng ngắn",
+            "en": "I walk when it's close. It helps me cut down on petrol costs.",
+            "phrase": "cut down on",
+            "keywords": [
+              "walk",
+              "cut down on",
+              "petrol costs"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sort-rubbish",
+        "vi": "Phân loại rác",
+        "ask": "Ở nhà bạn xử lý rác thế nào?",
+        "en": "We sort our rubbish at home.",
+        "options": [
+          {
+            "id": "recycle",
+            "vi": "Tách giấy và chai",
+            "en": "We separate paper and bottles. Recycling can have a huge impact on waste.",
+            "phrase": "have a huge impact on",
+            "keywords": [
+              "separate paper",
+              "huge impact on",
+              "waste"
+            ]
+          },
+          {
+            "id": "food-waste",
+            "vi": "Không bỏ phí đồ ăn",
+            "en": "My mum cooks small portions to cut down on food waste.",
+            "phrase": "cut down on",
+            "keywords": [
+              "small portions",
+              "cut down on",
+              "food waste"
+            ]
+          },
+          {
+            "id": "reuse",
+            "vi": "Dùng lại hộp",
+            "en": "We reuse boxes and jars instead of single-use plastic containers.",
+            "phrase": "single-use plastic",
+            "keywords": [
+              "reuse",
+              "single-use plastic",
+              "containers"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "with-others",
+        "vi": "Làm cùng mọi người",
+        "ask": "Bạn có làm cùng bạn bè không?",
+        "en": "I sometimes join green activities.",
+        "options": [
+          {
+            "id": "clean-up",
+            "vi": "Dọn rác ở bãi biển",
+            "en": "I joined a beach clean-up. We picked up a lot of single-use plastic.",
+            "phrase": "single-use plastic",
+            "keywords": [
+              "beach clean-up",
+              "single-use plastic"
+            ]
+          },
+          {
+            "id": "school-club",
+            "vi": "Câu lạc bộ xanh",
+            "en": "Our school club tries to cut down on paper. We print less and reuse more.",
+            "phrase": "cut down on",
+            "keywords": [
+              "school club",
+              "cut down on",
+              "paper"
+            ]
+          },
+          {
+            "id": "remind",
+            "vi": "Nhắc bạn bè",
+            "en": "I remind my friends because small actions can have a huge impact on nature.",
+            "phrase": "have a huge impact on",
+            "keywords": [
+              "remind",
+              "huge impact on",
+              "nature"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "less-plastic-bags",
+        "title": "Giảm đồ nhựa",
+        "sentences": [
+          "I try to avoid single-use plastic, so I carry a cloth bag.",
+          "I also bring my own water bottle to school.",
+          "It's a small thing, but I feel good about it."
+        ],
+        "phrases": [
+          "single-use plastic"
+        ]
+      },
+      {
+        "id": "saving-every-day",
+        "title": "Tiết kiệm mỗi ngày",
+        "sentences": [
+          "I try to cut down on electricity at home.",
+          "I turn off the lights and use the air conditioner less.",
+          "My family also cooks small portions to avoid wasting food."
+        ],
+        "phrases": [
+          "cut down on"
+        ]
+      },
+      {
+        "id": "small-big",
+        "title": "Việc nhỏ, tác động lớn",
+        "sentences": [
+          "I think small actions can have a huge impact on the environment.",
+          "For example, I take the bus instead of asking for a lift.",
+          "If many people do the same, our city will be cleaner."
+        ],
+        "phrases": [
+          "have a huge impact on"
+        ]
+      }
+    ]
+  },
+  "env-p2": {
+    "ask": "Bạn thấy rác ở nơi công cộng nào?",
+    "ideas": [
+      {
+        "id": "beach",
+        "vi": "Ở bãi biển",
+        "ask": "Bạn thấy rác ở đó như thế nào?",
+        "en": "I saw a lot of rubbish at the beach.",
+        "options": [
+          {
+            "id": "bottles",
+            "vi": "Chai nhựa khắp nơi",
+            "en": "There were bottles and bags everywhere. Most of it was single-use plastic.",
+            "phrase": "single-use plastic",
+            "keywords": [
+              "bottles",
+              "bags",
+              "single-use plastic"
+            ]
+          },
+          {
+            "id": "after-holiday",
+            "vi": "Sau kỳ nghỉ lễ",
+            "en": "It was just after a holiday. Visitors did not take responsibility for their rubbish.",
+            "phrase": "take responsibility for",
+            "keywords": [
+              "after a holiday",
+              "take responsibility for",
+              "rubbish"
+            ]
+          },
+          {
+            "id": "into-sea",
+            "vi": "Rác trôi ra biển",
+            "en": "Waves carried the rubbish into the sea. That can have a huge impact on sea animals.",
+            "phrase": "have a huge impact on",
+            "keywords": [
+              "waves",
+              "huge impact on",
+              "sea animals"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "park",
+        "vi": "Ở công viên",
+        "ask": "Chuyện gì xảy ra ở công viên đó?",
+        "en": "I once saw a lot of rubbish in a park.",
+        "options": [
+          {
+            "id": "picnic",
+            "vi": "Sau buổi dã ngoại",
+            "en": "A big picnic group left cups and boxes behind. Most were single-use plastic.",
+            "phrase": "single-use plastic",
+            "keywords": [
+              "picnic",
+              "cups",
+              "single-use plastic"
+            ]
+          },
+          {
+            "id": "full-bins",
+            "vi": "Thùng rác đã đầy",
+            "en": "The bins were full, but nobody wanted to take responsibility for emptying them.",
+            "phrase": "take responsibility for",
+            "keywords": [
+              "bins",
+              "take responsibility for",
+              "emptying"
+            ]
+          },
+          {
+            "id": "bad-smell",
+            "vi": "Mùi hôi khó chịu",
+            "en": "The smell was terrible. Dirty parks can have a huge impact on health.",
+            "phrase": "have a huge impact on",
+            "keywords": [
+              "smell",
+              "huge impact on",
+              "health"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "market",
+        "vi": "Ở chợ gần nhà",
+        "ask": "Bạn thấy gì ở khu chợ?",
+        "en": "I noticed a lot of rubbish near a market.",
+        "options": [
+          {
+            "id": "market-bags",
+            "vi": "Túi ni lông bay khắp nơi",
+            "en": "Plastic bags were flying in the wind. They were all single-use plastic.",
+            "phrase": "single-use plastic",
+            "keywords": [
+              "plastic bags",
+              "wind",
+              "single-use plastic"
+            ]
+          },
+          {
+            "id": "sellers",
+            "vi": "Người bán không dọn",
+            "en": "Some sellers did not take responsibility for cleaning their area.",
+            "phrase": "take responsibility for",
+            "keywords": [
+              "sellers",
+              "take responsibility for",
+              "cleaning"
+            ]
+          },
+          {
+            "id": "shoppers",
+            "vi": "Ảnh hưởng người xung quanh",
+            "en": "The mess had a huge impact on shoppers. Many covered their noses.",
+            "phrase": "have a huge impact on",
+            "keywords": [
+              "mess",
+              "huge impact on",
+              "shoppers"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "feelings",
+        "vi": "Cảm xúc của mình",
+        "ask": "Bạn cảm thấy thế nào lúc đó?",
+        "en": "I felt sad and a bit angry.",
+        "options": [
+          {
+            "id": "sad",
+            "vi": "Buồn vì nơi đẹp bị bẩn",
+            "en": "I felt sad because it was a beautiful place. It had a huge impact on my mood.",
+            "phrase": "have a huge impact on",
+            "keywords": [
+              "sad",
+              "beautiful place",
+              "huge impact on"
+            ]
+          },
+          {
+            "id": "guilty",
+            "vi": "Thấy áy náy",
+            "en": "I felt guilty because I also use single-use plastic sometimes.",
+            "phrase": "single-use plastic",
+            "keywords": [
+              "guilty",
+              "single-use plastic"
+            ]
+          },
+          {
+            "id": "decided",
+            "vi": "Quyết tâm làm gì đó",
+            "en": "I decided to take responsibility for my own rubbish from then on.",
+            "phrase": "take responsibility for",
+            "keywords": [
+              "decided",
+              "take responsibility for",
+              "own rubbish"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "others",
+        "vi": "Mọi người làm gì",
+        "ask": "Mọi người xung quanh làm gì?",
+        "en": "Some people did something about it.",
+        "options": [
+          {
+            "id": "volunteers",
+            "vi": "Tình nguyện viên dọn",
+            "en": "A group of volunteers took responsibility for cleaning the area.",
+            "phrase": "take responsibility for",
+            "keywords": [
+              "volunteers",
+              "responsibility for",
+              "cleaning"
+            ]
+          },
+          {
+            "id": "collected",
+            "vi": "Nhặt túi và chai",
+            "en": "They collected bags and bottles. Most were single-use plastic.",
+            "phrase": "single-use plastic",
+            "keywords": [
+              "collected",
+              "bags and bottles",
+              "single-use plastic"
+            ]
+          },
+          {
+            "id": "walked-past",
+            "vi": "Số đông đi qua",
+            "en": "Many people just walked past. I think one small cleanup can have a huge impact on others.",
+            "phrase": "have a huge impact on",
+            "keywords": [
+              "walked past",
+              "small cleanup",
+              "huge impact on"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "beach-after-holiday",
+        "title": "Rác ở bãi biển sau lễ",
+        "sentences": [
+          "Last summer, I went to a beach in Vung Tau just after a holiday.",
+          "I was shocked because there was rubbish everywhere, mostly single-use plastic.",
+          "Visitors did not take responsibility for their own bags and bottles.",
+          "I felt sad because rubbish can have a huge impact on sea animals.",
+          "Luckily, some volunteers came and started cleaning up before I left."
+        ],
+        "phrases": [
+          "single-use plastic",
+          "take responsibility for",
+          "have a huge impact on"
+        ]
+      },
+      {
+        "id": "full-park",
+        "title": "Công viên đầy rác",
+        "sentences": [
+          "A few months ago, I visited a park near my house.",
+          "A big group had a picnic and left cups and boxes behind.",
+          "Most of it was single-use plastic, and the bins were already full.",
+          "I felt a bit angry, so I picked up some rubbish myself.",
+          "After that, I decided to take responsibility for my own waste in public places."
+        ],
+        "phrases": [
+          "single-use plastic",
+          "take responsibility for"
+        ]
+      },
+      {
+        "id": "messy-market",
+        "title": "Khu chợ ngổn ngang",
+        "sentences": [
+          "I remember seeing a lot of rubbish near a market in my area.",
+          "Plastic bags were flying in the wind, and the smell was terrible.",
+          "The mess had a huge impact on shoppers, and many people covered their noses.",
+          "Some sellers did not take responsibility for cleaning their stalls.",
+          "I wished everyone would use fewer single-use plastic bags."
+        ],
+        "phrases": [
+          "have a huge impact on",
+          "take responsibility for",
+          "single-use plastic"
+        ]
+      }
+    ]
+  },
+  "env-2": {
+    "ask": "Vấn đề môi trường lớn nhất ở nước bạn?",
+    "ideas": [
+      {
+        "id": "dirty-air",
+        "vi": "Không khí bẩn",
+        "ask": "Ô nhiễm không khí ở nước bạn ra sao?",
+        "en": "Air quality is a big problem in my country.",
+        "options": [
+          {
+            "id": "big-cities",
+            "vi": "Ở thành phố lớn",
+            "en": "In big cities, air pollution is a serious problem. Many people wear masks.",
+            "phrase": "air pollution",
+            "keywords": [
+              "big cities",
+              "air pollution",
+              "masks"
+            ]
+          },
+          {
+            "id": "traffic",
+            "vi": "Do xe máy nhiều",
+            "en": "Traffic causes a lot of air pollution. There are so many motorbikes.",
+            "phrase": "air pollution",
+            "keywords": [
+              "traffic",
+              "air pollution",
+              "motorbikes"
+            ]
+          },
+          {
+            "id": "grey-days",
+            "vi": "Có ngày rất mù",
+            "en": "On some days, air pollution makes the sky look grey. It is hard to breathe.",
+            "phrase": "air pollution",
+            "keywords": [
+              "air pollution",
+              "grey",
+              "breathe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "rubbish",
+        "vi": "Rác thải",
+        "ask": "Rác thải gây vấn đề gì?",
+        "en": "Rubbish is another big problem.",
+        "options": [
+          {
+            "id": "rivers",
+            "vi": "Sông kênh bị bẩn",
+            "en": "Rubbish in rivers can have a huge impact on fish and local people.",
+            "phrase": "have a huge impact on",
+            "keywords": [
+              "rubbish in rivers",
+              "huge impact on",
+              "fish"
+            ]
+          },
+          {
+            "id": "plastic",
+            "vi": "Quá nhiều túi nhựa",
+            "en": "People throw away so much plastic. This has a huge impact on nature.",
+            "phrase": "have a huge impact on",
+            "keywords": [
+              "plastic",
+              "huge impact on",
+              "nature"
+            ]
+          },
+          {
+            "id": "burning",
+            "vi": "Đốt rác ngoài trời",
+            "en": "Burning rubbish adds to air pollution. Many families don't sort it.",
+            "phrase": "air pollution",
+            "keywords": [
+              "burning rubbish",
+              "air pollution",
+              "sort"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "health",
+        "vi": "Ảnh hưởng sức khoẻ",
+        "ask": "Vấn đề này ảnh hưởng gì đến con người?",
+        "en": "These problems affect people's health.",
+        "options": [
+          {
+            "id": "lungs",
+            "vi": "Bệnh về hô hấp",
+            "en": "Air pollution can cause breathing problems, especially for children.",
+            "phrase": "air pollution",
+            "keywords": [
+              "air pollution",
+              "breathing problems",
+              "children"
+            ]
+          },
+          {
+            "id": "daily-life",
+            "vi": "Sinh hoạt hằng ngày",
+            "en": "Pollution can have a huge impact on daily life. People stay indoors more.",
+            "phrase": "have a huge impact on",
+            "keywords": [
+              "huge impact on",
+              "daily life",
+              "indoors"
+            ]
+          },
+          {
+            "id": "cost",
+            "vi": "Tốn tiền chữa bệnh",
+            "en": "Health problems have a huge impact on family budgets.",
+            "phrase": "have a huge impact on",
+            "keywords": [
+              "health problems",
+              "huge impact on",
+              "family budgets"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "solutions",
+        "vi": "Cách giải quyết",
+        "ask": "Theo bạn nên làm gì để cải thiện?",
+        "en": "I think we need practical solutions.",
+        "options": [
+          {
+            "id": "buses",
+            "vi": "Phát triển xe buýt",
+            "en": "Cities should improve public transport. Then fewer people need motorbikes.",
+            "phrase": "public transport",
+            "keywords": [
+              "improve public transport",
+              "motorbikes"
+            ]
+          },
+          {
+            "id": "metro",
+            "vi": "Thêm tuyến metro",
+            "en": "More metro lines would make public transport faster and cleaner.",
+            "phrase": "public transport",
+            "keywords": [
+              "metro lines",
+              "public transport",
+              "faster"
+            ]
+          },
+          {
+            "id": "electric",
+            "vi": "Xe điện",
+            "en": "Electric vehicles can reduce air pollution in busy streets.",
+            "phrase": "air pollution",
+            "keywords": [
+              "electric vehicles",
+              "air pollution",
+              "busy streets"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "habits",
+        "vi": "Thói quen của người dân",
+        "ask": "Thói quen nào cần thay đổi?",
+        "en": "Some everyday habits need to change.",
+        "options": [
+          {
+            "id": "motorbike-habit",
+            "vi": "Quen đi xe máy",
+            "en": "Many people prefer motorbikes because public transport is not very convenient.",
+            "phrase": "public transport",
+            "keywords": [
+              "motorbikes",
+              "public transport",
+              "convenient"
+            ]
+          },
+          {
+            "id": "school-run",
+            "vi": "Đưa đón con đi học",
+            "en": "Parents drive children to school. Public transport could help to reduce traffic.",
+            "phrase": "public transport",
+            "keywords": [
+              "drive children",
+              "public transport",
+              "traffic"
+            ]
+          },
+          {
+            "id": "plastic-habit",
+            "vi": "Dùng túi nhựa",
+            "en": "Using plastic bags every day has a huge impact on the environment.",
+            "phrase": "have a huge impact on",
+            "keywords": [
+              "plastic bags",
+              "huge impact on",
+              "environment"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "city-smog",
+        "title": "Khói bụi ở thành phố",
+        "sentences": [
+          "I think the biggest problem is air pollution in big cities like Hanoi.",
+          "There are so many motorbikes and cars on the roads.",
+          "This can cause breathing problems, especially for children."
+        ],
+        "phrases": [
+          "air pollution"
+        ]
+      },
+      {
+        "id": "rubbish-problem",
+        "title": "Rác và môi trường sống",
+        "sentences": [
+          "Rubbish is also serious, especially plastic in rivers and on beaches.",
+          "It can have a huge impact on fish and local communities.",
+          "People need to change their habits, like using fewer plastic bags."
+        ],
+        "phrases": [
+          "have a huge impact on"
+        ]
+      },
+      {
+        "id": "better-transport",
+        "title": "Cần giao thông tốt hơn",
+        "sentences": [
+          "To reduce pollution, cities need better public transport.",
+          "If buses and metro lines are fast and clean, fewer people will ride motorbikes.",
+          "That would make the air cleaner and the streets less crowded."
+        ],
+        "phrases": [
+          "public transport"
+        ]
+      }
+    ]
+  },
+  "env-3": {
+    "ask": "Ai nên chịu trách nhiệm bảo vệ môi trường?",
+    "ideas": [
+      {
+        "id": "individuals",
+        "vi": "Mỗi cá nhân",
+        "ask": "Cá nhân có thể làm gì?",
+        "en": "Individuals can do a lot.",
+        "options": [
+          {
+            "id": "habits",
+            "vi": "Thay đổi thói quen",
+            "en": "Everyone should take responsibility for their own rubbish and energy use.",
+            "phrase": "take responsibility for",
+            "keywords": [
+              "take responsibility for",
+              "own rubbish",
+              "energy use"
+            ]
+          },
+          {
+            "id": "green-transport",
+            "vi": "Chọn phương tiện xanh",
+            "en": "People can use public transport instead of private cars.",
+            "phrase": "public transport",
+            "keywords": [
+              "public transport",
+              "private cars"
+            ]
+          },
+          {
+            "id": "role-models",
+            "vi": "Làm gương cho người khác",
+            "en": "Parents should take responsibility for teaching children to protect nature.",
+            "phrase": "take responsibility for",
+            "keywords": [
+              "take responsibility for",
+              "teaching children",
+              "nature"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "government",
+        "vi": "Chính phủ",
+        "ask": "Chính phủ nên làm gì?",
+        "en": "Governments have the power to make big changes.",
+        "options": [
+          {
+            "id": "laws",
+            "vi": "Ban hành luật chặt",
+            "en": "Governments should introduce strict regulations on factories.",
+            "phrase": "strict regulations",
+            "keywords": [
+              "strict regulations",
+              "factories"
+            ]
+          },
+          {
+            "id": "fines",
+            "vi": "Phạt người xả rác",
+            "en": "Strict regulations, like fines for dumping rubbish, can change behaviour.",
+            "phrase": "strict regulations",
+            "keywords": [
+              "strict regulations",
+              "fines",
+              "dumping rubbish"
+            ]
+          },
+          {
+            "id": "invest",
+            "vi": "Đầu tư giao thông công cộng",
+            "en": "Governments should invest in public transport so people have better choices.",
+            "phrase": "public transport",
+            "keywords": [
+              "invest in",
+              "public transport",
+              "better choices"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "companies",
+        "vi": "Doanh nghiệp",
+        "ask": "Các công ty có vai trò gì?",
+        "en": "Companies are part of the problem and the solution.",
+        "options": [
+          {
+            "id": "factories",
+            "vi": "Xử lý nước thải",
+            "en": "Factories must take responsibility for cleaning their waste water.",
+            "phrase": "take responsibility for",
+            "keywords": [
+              "take responsibility for",
+              "cleaning",
+              "waste water"
+            ]
+          },
+          {
+            "id": "packaging",
+            "vi": "Giảm bao bì",
+            "en": "Companies can use less packaging if there are strict regulations.",
+            "phrase": "strict regulations",
+            "keywords": [
+              "less packaging",
+              "strict regulations"
+            ]
+          },
+          {
+            "id": "staff-bus",
+            "vi": "Xe đưa đón nhân viên",
+            "en": "Companies can give their staff free tickets for public transport.",
+            "phrase": "public transport",
+            "keywords": [
+              "free tickets",
+              "public transport"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "together",
+        "vi": "Cùng hợp tác",
+        "ask": "Vì sao cần cả hai bên?",
+        "en": "I think everyone must work together.",
+        "options": [
+          {
+            "id": "both-sides",
+            "vi": "Mỗi bên một phần",
+            "en": "Governments make rules, and individuals take responsibility for following them.",
+            "phrase": "take responsibility for",
+            "keywords": [
+              "make rules",
+              "take responsibility for",
+              "following"
+            ]
+          },
+          {
+            "id": "without-law",
+            "vi": "Không có luật thì khó",
+            "en": "Without strict regulations, many people will not change their habits.",
+            "phrase": "strict regulations",
+            "keywords": [
+              "strict regulations",
+              "change their habits"
+            ]
+          },
+          {
+            "id": "people-use-it",
+            "vi": "Luật cần người thực hiện",
+            "en": "Good public transport only works if people actually use it.",
+            "phrase": "public transport",
+            "keywords": [
+              "public transport",
+              "actually use it"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "education",
+        "vi": "Giáo dục",
+        "ask": "Trường học có thể giúp thế nào?",
+        "en": "Education is important for the long term.",
+        "options": [
+          {
+            "id": "schools",
+            "vi": "Dạy từ nhỏ",
+            "en": "Schools should teach children to take responsibility for the planet.",
+            "phrase": "take responsibility for",
+            "keywords": [
+              "take responsibility for",
+              "planet"
+            ]
+          },
+          {
+            "id": "campaigns",
+            "vi": "Chiến dịch truyền thông",
+            "en": "Media campaigns can remind people about strict regulations and fines.",
+            "phrase": "strict regulations",
+            "keywords": [
+              "media campaigns",
+              "strict regulations",
+              "fines"
+            ]
+          },
+          {
+            "id": "school-buses",
+            "vi": "Xe buýt đưa đón học sinh",
+            "en": "School buses are a kind of public transport that can reduce traffic.",
+            "phrase": "public transport",
+            "keywords": [
+              "school buses",
+              "public transport",
+              "traffic"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "personal-duty",
+        "title": "Trách nhiệm của mỗi người",
+        "sentences": [
+          "I believe individuals should take responsibility for their own habits.",
+          "For example, we can use less plastic and travel by bus.",
+          "If everyone does a little, the total effect is big."
+        ],
+        "phrases": [
+          "take responsibility for"
+        ]
+      },
+      {
+        "id": "strong-government",
+        "title": "Chính phủ cần luật mạnh",
+        "sentences": [
+          "I think governments play the bigger role.",
+          "They can introduce strict regulations for factories and fines for dumping rubbish.",
+          "They should also invest in public transport so people have better choices."
+        ],
+        "phrases": [
+          "strict regulations",
+          "public transport"
+        ]
+      },
+      {
+        "id": "both-together",
+        "title": "Cả hai cùng làm",
+        "sentences": [
+          "Honestly, both sides are important.",
+          "Governments make rules, and citizens take responsibility for following them.",
+          "Without strict regulations, people often go back to old habits."
+        ],
+        "phrases": [
+          "take responsibility for",
+          "strict regulations"
+        ]
+      }
+    ]
   }
 }
