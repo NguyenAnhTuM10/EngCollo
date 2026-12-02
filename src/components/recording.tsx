@@ -62,6 +62,7 @@ export function RecordingScreen({
   chunks,
   initialSupport = 'keywords',
   heading,
+  keywords,
   uses = {},
   built = {},
   joined,
@@ -81,6 +82,8 @@ export function RecordingScreen({
   chunks: boolean;
   initialSupport?: SupportLevel;
   heading?: ReactNode;
+  /** Keywords from "Học cùng Giọt" (SPEAKING.md §2.8): shown above the transcript, never full sentences. */
+  keywords?: string[];
   uses?: Record<string, PhraseUse>;
   built?: Record<string, BuiltSentence>;
   joined?: JoinedSentence | null;
@@ -404,6 +407,7 @@ export function RecordingScreen({
           <>
             {question}
             {lesson.bullets ? <CueSummary bullets={lesson.bullets} /> : null}
+            {keywords && keywords.length > 0 ? <KeywordRow keywords={keywords} /> : null}
           </>
         )}
 
@@ -474,6 +478,27 @@ export function RecordingScreen({
         <SpeakButton text={lesson.question} label="Nghe câu hỏi" disabled={recording} />
       </Sheet>
     </LessonFrame>
+  );
+}
+
+function KeywordRow({ keywords }: { keywords: string[] }) {
+  const theme = useTheme();
+  return (
+    <View style={styles.keywords}>
+      <T kind="caption" color="textSecondary">
+        Từ khoá của bạn
+      </T>
+      {/* Wraps instead of scrolling sideways, so every keyword stays in view while speaking. */}
+      <View style={styles.keywordList}>
+        {keywords.map((keyword) => (
+          <View key={keyword} style={[styles.keywordChip, { backgroundColor: theme.primarySoft, borderColor: theme.border }]}>
+            <T style={styles.keywordText} color="primary">
+              {keyword}
+            </T>
+          </View>
+        ))}
+      </View>
+    </View>
   );
 }
 
@@ -688,6 +713,15 @@ const styles = StyleSheet.create({
   chunkTranscript: { minHeight: 64, padding: Spacing.two },
   trayScroll: { flexGrow: 0 },
   question: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  keywords: { gap: Spacing.one },
+  keywordList: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.one + 2 },
+  keywordChip: {
+    borderWidth: 1,
+    borderRadius: Radius.pill,
+    paddingHorizontal: Spacing.two + 4,
+    paddingVertical: 2,
+  },
+  keywordText: { fontFamily: Fonts.bodyBold, fontSize: 18, lineHeight: 24 },
   status: { minHeight: 32 },
   recDot: { width: 12, height: 12, borderRadius: Radius.pill },
   clock: { fontFamily: Fonts.heading, fontSize: 22, lineHeight: 30, minWidth: 56 },

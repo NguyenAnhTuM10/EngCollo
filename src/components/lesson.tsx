@@ -637,18 +637,20 @@ export type FreePath = 'now' | 'notes';
 
 /**
  * Q-01: the two ways to practise a question. "Tự nói" has two buttons (speak now, or write ideas
- * first); "Chọn cụm" is one card. Both end with the learner answering in their own words.
+ * first); the second card is "Học cùng Giọt" when Giọt content exists, otherwise "Chọn cụm".
  */
 export function PathChoice({
   hasIdeas,
   pickedCount,
   onFree,
   onChunks,
+  onGiot,
 }: {
   hasIdeas: boolean;
   pickedCount: number;
   onFree: (path: FreePath) => void;
   onChunks: () => void;
+  onGiot?: () => void;
 }) {
   const theme = useTheme();
   return (
@@ -673,21 +675,38 @@ export function PathChoice({
           </View>
         </Row>
       </View>
-      <Pressable
-        accessibilityRole="button"
-        onPress={onChunks}
-        style={({ pressed }) => [styles.mode, { backgroundColor: theme.card, borderColor: theme.border, opacity: pressed ? 0.85 : 1 }]}>
-        <Row style={[styles.between, styles.wrap]}>
-          <Row style={styles.tight}>
-            <Icon name="puzzle" color="primary" />
-            <T kind="heading">Chọn cụm từ để luyện</T>
+      {onGiot ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={onGiot}
+          style={({ pressed }) => [styles.mode, { backgroundColor: theme.card, borderColor: theme.border, opacity: pressed ? 0.85 : 1 }]}>
+          <Row style={[styles.between, styles.wrap]}>
+            <Row style={styles.tight}>
+              <Icon name="water" color="primary" />
+              <T kind="heading">Học cùng Giọt</T>
+            </Row>
           </Row>
-          {pickedCount > 0 ? <Tag label={`Đã chọn ${pickedCount} cụm`} tone="success" /> : null}
-        </Row>
-        <T kind="small" color="textSecondary">
-          Chọn 1–3 cụm hay dùng cho chủ đề này, làm quen nhanh rồi dùng chúng khi trả lời.
-        </T>
-      </Pressable>
+          <T kind="small" color="textSecondary">
+            Chạm chọn ý, nghe một câu rồi nói lại ngay
+          </T>
+        </Pressable>
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          onPress={onChunks}
+          style={({ pressed }) => [styles.mode, { backgroundColor: theme.card, borderColor: theme.border, opacity: pressed ? 0.85 : 1 }]}>
+          <Row style={[styles.between, styles.wrap]}>
+            <Row style={styles.tight}>
+              <Icon name="puzzle" color="primary" />
+              <T kind="heading">Chọn cụm từ để luyện</T>
+            </Row>
+            {pickedCount > 0 ? <Tag label={`Đã chọn ${pickedCount} cụm`} tone="success" /> : null}
+          </Row>
+          <T kind="small" color="textSecondary">
+            Chọn 1–3 cụm hay dùng cho chủ đề này, làm quen nhanh rồi dùng chúng khi trả lời.
+          </T>
+        </Pressable>
+      )}
     </View>
   );
 }
