@@ -286,12 +286,12 @@ Luật:
 
 ## 9. Kế hoạch làm (mỗi mục khoảng một phiên)
 
-**Trạng thái ngày 30/11/2026** (cập nhật mỗi khi gộp một PR; PR luôn ghi mã task, vd. `feat(P4): …`):
+**Trạng thái ngày 02/12/2026** (cập nhật mỗi khi gộp một PR; PR luôn ghi mã task, vd. `feat(P4): …`):
 - **Xong:** G1–G4 (PR #2–#6), P1a–P3 (PR #8), P4 (PR #11), P5a (PR #14), P5b (PR #15), P6 (PR #17), tách nội dung ra `content/*.json` (PR #10); ngoài §9: T1 4 giao diện + T2 nút gradient (PR #9).
 - **Xong một phần:** K1, K2 (phần không cần N4 đã làm cùng G1–G3).
 - **Đang làm:** N2, phần thiết kế (phương án B, PR #18); phần code chưa làm.
-- **Chốt 01/12/2026, làm trước N2:** Y1 (PR #20), Y2a `diff.ts` (PR #21) xong 01/12/2026; Y2b khối Nhắc câu (PR #23) và Y3a logic + dữ liệu lưu (PR #24) xong 02/12/2026; còn Y3, Y4 Học cùng Giọt (§2.8), thay đường Chọn cụm học kỹ (§2.7). Bản B của N2 cho C-01…N-03 sẽ phải vẽ lại theo §2.8.
-- **Chưa làm:** N1–N4, K3, S1–S4, W1–W3, AI1–AI3, Y3, Y4.
+- **Chốt 01/12/2026, làm trước N2:** Y1 (PR #20), Y2a `diff.ts` (PR #21) xong 01/12/2026; Y2b khối Nhắc câu (PR #23) và Y3a logic + dữ liệu lưu (PR #24) xong 02/12/2026; Y3 đường Giọt trong bài (PR #25) và Y4 bài mẫu + lịch sử ba loại (PR #26) xong 02/12/2026: Học cùng Giọt (§2.8), thay đường Chọn cụm học kỹ (§2.7). Bản B của N2 cho C-01…N-03 sẽ phải vẽ lại theo §2.8.
+- **Chưa làm:** N1–N4, K3, S1–S4, W1–W3, AI1–AI3. **Tiếp theo:** thử Học cùng Giọt với 3–5 người học thật (§2.8), rồi N1.
 - **Chưa kiểm trên máy thật** (chờ N1): ghi âm và nhận dạng giọng (cả đổi mức hỗ trợ khi đang ghi), haptics, âm thanh nút nghe, Back Android, vuốt iOS, dải sáng nút chính khi giảm chuyển động.
 
 Rút gọn luồng (G1) lên đầu vì làm được ngay trên code hiện có, không cần ghi âm mới. Gợi ý trong lúc nói lên sớm vì là điểm khác biệt và bản đầu không cần AI. Các mục cần AI chạy thật (K3, W1, AI1–AI3) phải chờ việc 2 trong `CLAUDE.md` (có Anthropic API key); trước đó vẫn làm được phần không AI.
@@ -328,8 +328,8 @@ Rút gọn luồng (G1) lên đầu vì làm được ngay trên code hiện có
 Hai khoảnh khắc phải làm thật tốt: **"chạm hai lần là có một ý để nói"** và **"nghe một câu hay rồi bật mic nhắc ngay"**. Thử trên chủ đề Quê hương trước.
 - Y1. Nội dung thử: chủ đề Quê hương, mỗi câu hỏi một cây chip 2 tầng (câu ý chứa cụm) + 2–3 bài mẫu; kiểu dữ liệu trong `shared/content.ts` + `validateContent`; prompt sinh nội dung trong `docs/prompt-chatgpt-noi-dung.md`, chủ app duyệt. **Xong 01/12/2026** (PR #20, nội dung bởi agy; chủ app còn duyệt chữ).
 - Y2. `src/lib/diff.ts` (so câu nhắc với mẫu theo từ, có test) và khối "Nhắc câu" dùng chung: phát câu → mic → tô từ đúng/thiếu → Nghe lại / Chậm hơn. Y2a `diff.ts` **xong 01/12/2026** (PR #21, code bởi Codex gpt-6.2-sol); Y2b khối "Nhắc câu" `src/components/repeat.tsx` + trang dev `/repeat-lab` **xong 02/12/2026** (PR #23, code bởi Codex gpt-6.2-sol). Y3a `src/lib/giot.ts` + `Progress.giot` + `recordRepeat` **xong 02/12/2026** (PR #24, code bởi agy Gemini 4 Neon).
-- Y3. Y-01 + Y-02 + Y-03, Thêm ý, Trả lời cả câu hỏi → R-01 với khay từ khoá → K-01; ẩn đường §2.7 trên chủ đề thử. **Chưa làm.**
-- Y4. Bài mẫu: chọn bài, nghe rồi nhắc từng câu, lưu lượt nhắc mẫu (giữ chuỗi, không tick chặng), lịch sử ba loại ở Q-02. **Chưa làm.**
+- Y3. Y-01 + Y-02 + Y-03, Thêm ý, Trả lời cả câu hỏi → R-01 với khay từ khoá → K-01; ẩn đường §2.7 trên chủ đề thử. **Xong 02/12/2026** (PR #25, code bởi agy Gemini 4 Neon; hàng từ khoá xuống dòng do phiên chính sửa). Màn Y-01 riêng thêm ở Y4. Đường §2.7 chưa xoá: chủ đề có dữ liệu Giọt hiện thẻ Học cùng Giọt thay thẻ Chọn cụm.
+- Y4. Bài mẫu: chọn bài, nghe rồi nhắc từng câu, lưu lượt nhắc mẫu (giữ chuỗi, không tick chặng), lịch sử ba loại ở Q-02. **Xong 02/12/2026** (PR #26, code bởi Sonnet `coder`): Y-01 hai lựa chọn (chưa có "Kể cho Giọt", cần AI), danh sách bài mẫu, nhắc từng câu, tổng kết, `sampleScore`; "Nhắc theo mẫu" chỉ đếm lượt nhắc bài mẫu.
 - Sau Y1–Y4: thử với người thật; rồi shadowing bám giọng (S2), nhớ lại theo từ khoá (S3), đổi thành câu của mình, Kể cho Giọt bằng AI, mở rộng nội dung ra 24 câu, xoá code §2.7.
 
 **Giai đoạn 2: kết quả và Học thêm**
