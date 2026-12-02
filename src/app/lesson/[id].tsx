@@ -3,18 +3,13 @@ import * as Speech from 'expo-speech';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { SentenceBuild } from '@/components/build';
-import { ConnectIdeas } from '@/components/connect';
 import { DrillRun } from '@/components/drill';
-import { ExpandSentence } from '@/components/expand-sentence';
 import { GiotPick, GiotRepeat, GiotSampleDone, GiotSampleRun, GiotSamples, GiotStart } from '@/components/giot';
 import {
   AnswerInput,
   ChunkChecklist,
-  ChunkPicker,
   HelpLink,
   IdeasNotes,
-  MAX_CHOSEN,
   PathChoice,
   QuestionHelp,
   SpeakButton,
@@ -22,32 +17,23 @@ import {
   type FreePath,
 } from '@/components/lesson';
 import { LessonFrame, type LessonNav } from '@/components/lesson-frame';
-import { PhraseSampleScreen } from '@/components/phrase-sample';
 import { RecordingScreen, type HintLog, type RecordingGuard } from '@/components/recording';
-import { Reframe } from '@/components/reframe';
 import { ResultBody, SampleSheet } from '@/components/result';
 import { SpokenBody } from '@/components/spoken';
 import { Button, Card, Chip, QuestionCard, Row, Screen, T, Tag } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { giotFor } from '@/data/giot';
 import { findLesson } from '@/data/lessons';
-import { usesFor } from '@/data/uses';
 import { requestTurn } from '@/services/feedback';
 import { feel } from '@/lib/motion';
-import { chunkTurnSummary, type ChunkTurnSummary } from '@/lib/chunks-result';
-import { buildDeepDrill, buildUnderstand, CONNECTOR_CHOICES, drillItems, toDrillItem } from '@/lib/drill';
-import { expansionFor, restoreExpansion, startExpansion } from '@/lib/expand-sentence';
-import { compareTurns, freeBuildPhrases, suggestExtras } from '@/lib/extras';
+import { CONNECTOR_CHOICES, drillItems, toDrillItem } from '@/lib/drill';
+import { compareTurns, suggestExtras } from '@/lib/extras';
 import type { RepeatResult } from '@/lib/diff';
 import { keywordTray } from '@/lib/giot';
 import { hintedPhrasesUsed } from '@/lib/hints';
-import { newUserId } from '@/lib/id';
 import { dayKey, nextStepBand, XP_LESSON_BONUS, XP_PER_STEP } from '@/lib/logic';
 import { connectorHint } from '@/lib/offline';
-import { phraseSampleFor, type PhraseSample } from '@/lib/phrase-sample';
 import { questionSummary } from '@/lib/progress';
-import { openReframeDraft, reframeFor } from '@/lib/reframe';
-import { buildQueue, connectPair, lowerSupport, otherPhrasesFor, phraseListFor, phrasePickerGroups, supportForPhrases, topicProgress, type SupportLevel } from '@/lib/sentence';
 import { useStore } from '@/lib/store';
 import type { AnswerFeedback, BankPhrase, Collocation, Correction, Lesson, LessonMode, Turn, Unit } from '@/lib/types';
 import type { GiotIdea, GiotOption, GiotSample } from '@shared/content';
@@ -56,22 +42,16 @@ import type { GiotIdea, GiotOption, GiotSample } from '@shared/content';
 // Steps that do not apply (idea notes when speaking now in Part 1/3) are skipped by `applies`.
 // Freestyle: speak now, or write ideas first → result.
 const FREE_STEPS = ['mode', 'ideas', 'question', 'result'] as const;
-// Chunks (SPEAKING.md §2.7): choose phrases, understand them (C-02), build a sentence with each on a
-// pattern (C-04), then answer using them.
-const CHUNK_STEPS = ['mode', 'pick', 'understand', 'build', 'connect', 'ideas', 'question', 'result'] as const;
 // "Học cùng Giọt" (SPEAKING.md §2.8): pick an idea chip (Y-02), listen and repeat a sentence (Y-03),
 // then answer using the keyword tray (R-01) → result.
 const GIOT_STEPS = ['mode', 'giot-start', 'giot-pick', 'giot-repeat', 'ideas', 'question', 'result'] as const;
 // Giọt with a sample answer: Y-01 → list → one sentence at a time → summary. Ends on the summary, not a result.
 const SAMPLE_STEPS = ['mode', 'giot-start', 'giot-samples', 'giot-sample', 'giot-sample-done'] as const;
 // "Học thêm": opened from the result only, always back to the result.
-const EXTRA_STEPS = [
-  'practice', 'builder', 'builderFeedback', 'retry', 'expand', 'expandDone', 'reframe', 'reframeDone',
-  'phraseSample', 'phraseSampleDone', 'freeBuild',
-] as const;
+const EXTRA_STEPS = ['practice', 'builder', 'builderFeedback', 'retry'] as const;
 // Q-02: a question that was already spoken. Outside the paths: ✕ only, no dots.
-type Step = (typeof FREE_STEPS)[number] | (typeof CHUNK_STEPS)[number] | (typeof GIOT_STEPS)[number] | (typeof SAMPLE_STEPS)[number] | (typeof EXTRA_STEPS)[number] | 'spoken';
-type ScreenMode = LessonMode | 'giot';
+type Step = (typeof FREE_STEPS)[number] | (typeof GIOT_STEPS)[number] | (typeof SAMPLE_STEPS)[number] | (typeof EXTRA_STEPS)[number] | 'spoken';
+type ScreenMode = Extract<LessonMode, 'free'> | 'giot';
 type GiotRepeatTarget = { sentence: string; phrases: string[]; ref: string };
 const EMPTY_STRINGS: readonly string[] = [];
 const isExtra = (s: Step) => (EXTRA_STEPS as readonly string[]).includes(s);
@@ -105,7 +85,6 @@ type Shown = {
   /** Hints the learner opened while recording this turn, and the ones they only said after seeing them. */
   hintsUsed: number;
   hintPhrases: string[];
-  chunks?: ChunkTurnSummary;
 };
 
 function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
@@ -113,16 +92,12 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
   const targetBand = useStore((s) => s.targetBand);
   const addXp = useStore((s) => s.addXp);
   const recordTurn = useStore((s) => s.recordTurn);
-  const pickPhrases = useStore((s) => s.pickPhrases);
   const finishDrill = useStore((s) => s.finishDrill);
-  const learned = useStore((s) => s.learned);
   const giot = giotFor(lesson.id);
   const giotChosen = useStore((s) => s.giot[lesson.id]?.chosen ?? EMPTY_STRINGS);
   const chooseGiotOption = useStore((s) => s.chooseGiotOption);
   const clearGiotChoices = useStore((s) => s.clearGiotChoices);
   const recordRepeat = useStore((s) => s.recordRepeat);
-  const uses = usesFor(lesson.id);
-  const unitPhrases = unit.phrases.map((p) => p.phrase);
 
   const [mode, setMode] = useState<ScreenMode>('free');
   const [giotPage, setGiotPage] = useState(0);
@@ -147,35 +122,10 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
   // Each XP gain bumps the id so the floating "+10 XP" plays again.
   const [xpBurst, setXpBurst] = useState({ id: 0, amount: 0 });
 
-  // Phrases chosen in chunks mode are saved as they are picked, so reopening the lesson keeps them.
-  const [chosen, setChosen] = useState<string[]>(() =>
-    (useStore.getState().picked[lesson.id] ?? []).filter((name) => unitPhrases.includes(name) && uses[name]),
-  );
   const [sampleOpen, setSampleOpen] = useState(false);
   const [freePath, setFreePath] = useState<FreePath>('now');
   const ideas = useStore((s) => s.ideas[lesson.id] ?? '');
   const saveIdeas = useStore((s) => s.saveIdeas);
-  const built = useStore((s) => s.built[lesson.id]);
-  const joined = useStore((s) => s.joined[lesson.id]);
-  const phraseLevels = useStore((s) => s.phraseLevels);
-  const saveBuilt = useStore((s) => s.saveBuilt);
-  const saveJoined = useStore((s) => s.saveJoined);
-  const saveExpansion = useStore((s) => s.saveExpansion);
-  const finishExpansion = useStore((s) => s.finishExpansion);
-  const expansion = expansionFor(summary.latest, chosen, built ?? {}, summary.saved);
-  const expansionDraft = extrasCount[lesson.id]?.expansion?.draft;
-  const saveReframe = useStore((s) => s.saveReframe);
-  const finishReframe = useStore((s) => s.finishReframe);
-  const reframe = reframeFor(summary.latest, unit.phrases);
-  const reframeDraft = extrasCount[lesson.id]?.reframe?.draft;
-  const phraseSample = phraseSampleFor(summary.latest, unit.phrases, joined);
-  const finishPhraseSample = useStore((s) => s.finishPhraseSample);
-  const [openedPhraseSample, setOpenedPhraseSample] = useState<{ model: PhraseSample; runId: string } | null>(null);
-  const freeBuild = freeBuildPhrases({ turn: summary.latest, bank: unit.phrases, uses, levels: phraseLevels, part: lesson.part, level });
-  const finishFreeBuild = useStore((s) => s.finishFreeBuild);
-  const [openedFreeBuild, setOpenedFreeBuild] = useState<{ phrases: BankPhrase[]; runId: string } | null>(null);
-  const queue = buildQueue(chosen, uses, phraseLevels);
-  const builtThisTurn = useRef(new Set<string>());
   const requestId = useRef(0);
   const [answer, setAnswer] = useState('');
   const [feedback, setFeedback] = useState<AnswerFeedback | null>(null);
@@ -184,8 +134,6 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
   const [combined, setCombined] = useState('');
   const [combineFb, setCombineFb] = useState<Correction | null>(null);
   const [recall, setRecall] = useState('');
-  const [retrySupport, setRetrySupport] = useState<SupportLevel>('keywords');
-  const [practiceFirst, setPracticeFirst] = useState<string>();
   // Turns spoken so far: 1 after the first answer, at most 3 with "Nói lại" (4/3/2 studies on repeating).
   const [attempt, setAttempt] = useState(0);
 
@@ -196,39 +144,26 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
 
   const nextBand = nextStepBand(level, targetBand);
   const common = { lessonId: lesson.id, level, targetBand, nextBand };
-  const steps: readonly Step[] = mode === 'chunks' ? CHUNK_STEPS : mode === 'giot' ? (sampleRun ? SAMPLE_STEPS : GIOT_STEPS) : FREE_STEPS;
+  const steps: readonly Step[] = mode === 'giot' ? (sampleRun ? SAMPLE_STEPS : GIOT_STEPS) : FREE_STEPS;
   const giotKeywords = mode === 'giot' && giot ? keywordTray(giot, giotChosen) : [];
-  const chosenItems = (mode === 'chunks' ? chosen : [])
-    .map((name) => unit.phrases.find((p) => p.phrase === name))
-    .filter((p): p is BankPhrase => Boolean(p));
   /** Phrases from the latest answer: this session's feedback, or (opened from Q-02) the ones saved earlier. */
   const known: Collocation[] = feedback?.collocations ?? summary.saved;
-  const extraPhrases = known.filter((c) => !chosen.includes(c.phrase));
 
-  /** Everything this lesson teaches: phrases the learner chose, then phrases drawn from their own ideas. */
-  const allPhrases = (): Collocation[] => [...chosenItems.map(asPicked), ...extraPhrases];
   /** The phrases a practice run works on: the chosen ones, or (freestyle) the ones from the answer. */
   const focusItems = lesson.focus
     .map((name) => unit.phrases.find((p) => p.phrase === name))
     .filter((p): p is BankPhrase => Boolean(p))
     .map(asPicked);
-  const deepPractice = origin === 'spoken' ? summary.latest?.mode === 'chunks' : mode === 'chunks';
   const savedPractice = summary.saved.length > 0 ? summary.saved : focusItems;
-  const practiceItems = deepPractice && chosenItems.length > 0 ? chosenItems.map(asPicked)
-    : origin === 'spoken' ? savedPractice : known;
-  const first = practiceItems.find((item) => item.phrase === practiceFirst);
-  const practised = first ? [first, ...practiceItems.filter((item) => item !== first)] : practiceItems;
+  const practised = origin === 'spoken' ? savedPractice : known;
 
   const applies = (s: Step): boolean => {
     // N-01 is always there in Part 2 (cue card + preparation); otherwise only when the learner asked to write ideas first.
     if (s === 'ideas') return lesson.part === 2 || (mode === 'free' && freePath === 'notes');
-    if (s === 'understand') return mode === 'chunks';
-    if (s === 'build') return mode === 'chunks' && queue.length > 0;
-    if (s === 'connect') return mode === 'chunks' && connectPair(chosen, uses, built ?? {}) !== null;
     return true;
   };
   const nextAfter = (s: Step): Step => steps.slice(steps.indexOf(s) + 1).find(applies) ?? 'result';
-  /** One dot per screen of the chosen path; Hiểu cụm and Ráp câu count as one each however many phrases. */
+  /** One dot per screen of the chosen path. */
   const dotSteps = steps.filter(applies);
 
   const go = (next: Step, xp = XP_PER_STEP) => {
@@ -240,54 +175,11 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
     setStep(next);
   };
 
-  const openExpansion = (from: 'result' | 'spoken') => {
-    if (!expansion) return;
-    const draft = expansionDraft?.base === expansion.base
-      ? restoreExpansion(expansionDraft)
-      : startExpansion(expansion.base);
-    if (draft !== expansionDraft) saveExpansion(lesson.id, draft);
-    setOrigin(from);
-    go('expand', 0);
-  };
-
-  const openReframe = (from: 'result' | 'spoken') => {
-    if (!reframe) return;
-    const draft = openReframeDraft(reframe, reframeDraft);
-    if (draft !== reframeDraft) saveReframe(lesson.id, draft);
-    setOrigin(from);
-    go('reframe', 0);
-  };
-
-  const openPhraseSample = (from: 'result' | 'spoken') => {
-    if (!phraseSample) return;
-    setOpenedPhraseSample({ model: phraseSample, runId: newUserId() });
-    setOrigin(from);
-    go('phraseSample', 0);
-  };
-
-  const openFreeBuild = (from: 'result' | 'spoken') => {
-    if (freeBuild.length === 0) return;
-    setOpenedFreeBuild({ phrases: freeBuild, runId: newUserId() });
-    setOrigin(from);
-    go('freeBuild', 0);
-  };
-
   /** One step back: Học thêm → result; otherwise the previous step of the path, never inside the drill. */
   const goBack = () => {
     requestId.current += 1;
     setBusy(false);
     setError(null);
-    if (step === 'expandDone' && expansionDraft) finishExpansion(lesson.id, expansionDraft);
-    if (step === 'reframeDone' && reframeDraft && reframe) finishReframe(lesson.id, reframeDraft, reframe);
-    if (step === 'phraseSample' || step === 'phraseSampleDone') {
-      void Speech.stop();
-      if (step === 'phraseSampleDone' && openedPhraseSample) finishPhraseSample(lesson.id, openedPhraseSample.runId);
-      setOpenedPhraseSample(null);
-    }
-    if (step === 'freeBuild') {
-      void Speech.stop();
-      setOpenedFreeBuild(null);
-    }
     if (step === 'giot-repeat' || step === 'giot-sample') {
       void Speech.stop();
     }
@@ -336,15 +228,6 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
     }
   };
 
-  const pickChunks = () => {
-    setMode('chunks');
-    go('pick', 0);
-  };
-  const learnOtherPhrases = () => {
-    setAnswer('');
-    setOrigin('result');
-    pickChunks();
-  };
   const pickFree = (path: FreePath) => {
     setMode('free');
     setFreePath(path);
@@ -400,20 +283,8 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
     go('giot-pick', 0);
   };
 
-  const toggleChunk = (phrase: string) => {
-    const next = chosen.includes(phrase)
-      ? chosen.filter((p) => p !== phrase)
-      : chosen.length < MAX_CHOSEN
-        ? [...chosen, phrase]
-        : chosen;
-    setChosen(next);
-    pickPhrases(lesson.id, next);
-  };
-
   // ---- Combine step: two practised phrases joined with a linking word the learner picks ----
-  const pair = (deepPractice && isExtra(step)
-    ? [...practised, ...focusItems.filter((item) => !practised.some((c) => c.phrase === item.phrase))]
-    : allPhrases()).slice(0, 2);
+  const pair = known.slice(0, 2);
   const fromPhrases = pair.length === 2;
   const builder = fromPhrases
     ? { a: pair[0].example, b: pair[1].example, connector: CONNECTOR_CHOICES[level][0], hint: '' }
@@ -423,39 +294,16 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
     : [];
   const link = connector && connectorChoices.includes(connector) ? connector : (builder?.connector ?? 'and');
 
-  const chunkSummaryFor = (
-    turn: Turn,
-    phrases: string[],
-    learnedBefore: string[],
-    rebuilt: string[] = [],
-  ): ChunkTurnSummary => {
-    const saved = useStore.getState();
-    return chunkTurnSummary({
-      chosen: phrases,
-      transcript: turn.transcript,
-      support: turn.support ?? supportForPhrases(phrases, phraseLevels),
-      built: saved.built[lesson.id] ?? {},
-      joined: saved.joined[lesson.id],
-      unitPhrases,
-      learnedBefore,
-      learned: saved.learned,
-      builtThisTurn: rebuilt,
-      canRetry: turn.attempt < 3,
-    });
-  };
-
   /** The turn is saved the moment the result appears, before anything is tapped (SPEAKING.md §2.1). */
-  const saveTurn = (n: number, transcript: string, correction: Correction, chosenNow: Collocation[], goal?: string, hints?: HintLog) => {
+  const saveTurn = (n: number, transcript: string, correction: Correction, goal?: string, hints?: HintLog) => {
     const hintsUsed = hints?.hintsUsed ?? 0;
     const hintPhrases = hints ? hintedPhrasesUsed(hints.phrases, transcript) : [];
     const saved = useStore.getState();
-    const builtForLesson = saved.built[lesson.id] ?? {};
-    const savedMode: LessonMode = mode === 'chunks' ? 'chunks' : 'free';
     const giotTurn = mode === 'giot' && n === 1;
     const keywordsNow = giotTurn && giot ? keywordTray(giot, saved.giot[lesson.id]?.chosen ?? []) : undefined;
     const turn: Turn = {
       date: dayKey(),
-      mode: savedMode,
+      mode: 'free',
       attempt: n,
       transcript,
       source: correction.source,
@@ -464,22 +312,12 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
       target: correction.target,
       fixes: correction.fixes,
       hintsUsed,
-      ...(savedMode === 'free' && hintPhrases.length > 0 ? { hintPhrases } : {}),
+      ...(hintPhrases.length > 0 ? { hintPhrases } : {}),
       ...(giotTurn ? { via: 'giot' as const, keywords: keywordsNow ?? [] } : {}),
       ...(goal ? { goal } : {}),
-      ...(mode === 'chunks' && hints?.support ? { support: hints.support } : {}),
-      ...(mode === 'chunks' ? {
-        chosenPhrases: chosenNow.map(({ phrase }) => phrase),
-        builtPhrases: chosenNow.flatMap(({ phrase }) => builtForLesson[phrase] ? [{ phrase, built: builtForLesson[phrase] }] : []),
-      } : {}),
     };
-    const learnedBefore = saved.learned;
-    recordTurn({ lessonId: lesson.id, question: lesson.question, targetBand, nextBand }, turn, chosenNow);
+    recordTurn({ lessonId: lesson.id, question: lesson.question, targetBand, nextBand }, turn, []);
     if (giotTurn) clearGiotChoices(lesson.id);
-    const chunks = mode === 'chunks'
-      ? chunkSummaryFor(turn, chosenNow.map((item) => item.phrase), learnedBefore, [...builtThisTurn.current])
-      : undefined;
-    builtThisTurn.current.clear();
     setAttempt(n);
     const compare =
       n > 1 && last
@@ -488,7 +326,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
             level,
             before: last.transcript,
             now: transcript,
-            phrases: [...chosenItems.map((p) => p.phrase), ...known.map((c) => c.phrase)],
+            phrases: known.map((c) => c.phrase),
           })
         : null;
     setLast({
@@ -499,7 +337,6 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
       compare,
       hintsUsed,
       hintPhrases,
-      chunks,
     });
     feel('success');
   };
@@ -511,7 +348,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
           part: lesson.part,
           level,
           transcript: last.transcript,
-          chosen: chosenItems.map((p) => p.phrase),
+          chosen: [],
           correctionPhrases: known.map((c) => c.phrase),
           hintPhrases: last.hintPhrases,
         })
@@ -527,11 +364,10 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
         answer: text,
         part: lesson.part,
         ...(lesson.bullets ? { bullets: lesson.bullets } : {}),
-        ...(mode === 'chunks' ? { chosenPhrases: chosen } : {}),
       });
       if (!isCurrent()) return;
       setFeedback(fb);
-      saveTurn(1, text, fb, chosenItems.map(asPicked), undefined, hints);
+      saveTurn(1, text, fb, undefined, hints);
       go('result', 0);
     });
 
@@ -546,51 +382,40 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
 
   const submitRetry = (spoken?: string, hints?: HintLog) =>
     run(async (isCurrent) => {
-      const phrases = allPhrases()
-        .map((c) => c.phrase)
-        .slice(0, 6);
+      const phrases = known.map((c) => c.phrase).slice(0, 6);
       const text = (spoken ?? recall).trim();
       const fb = await requestTurn({ ...common, kind: 'recall', question: lesson.question, attempt: text, phrases });
       if (!isCurrent()) return;
-      saveTurn(attempt + 1, text, fb, chosenItems.map(asPicked), extras?.retryGoal, hints);
+      saveTurn(attempt + 1, text, fb, extras?.retryGoal, hints);
       setOrigin('result');
       go('result', 0);
     });
 
-  const startRetry = (support?: SupportLevel) => {
+  const startRetry = () => {
     setRecall('');
-    if (support) setRetrySupport(support);
     setOrigin('result');
     go('retry', 0);
   };
 
-  const startPractice = (from: 'result' | 'spoken', phrase?: string) => {
+  const startPractice = (from: 'result' | 'spoken') => {
     setOrigin(from);
-    setPracticeFirst(phrase);
-    if ((from === 'spoken' ? summary.latest?.mode : mode) === 'chunks') {
-      setConnector(null);
-      setCombined('');
-      setCombineFb(null);
-    }
     go('practice', 0);
   };
 
   const finishPractice = (pattern: { connector: string; sentence: string } | null, xp: number) => {
     finishDrill(lesson.id, pattern);
-    if (deepPractice) setOrigin('result');
-    go(deepPractice ? 'result' : origin, xp);
+    go(origin, xp);
   };
 
   const extraProgress: Partial<Record<Step, number>> = { builder: 0.8, builderFeedback: 0.9, retry: 0.3 };
   const navFor = (s: Step, fraction = 0): LessonNav => {
-    if (s === 'freeBuild') return { buttons: 'back', dots: null };
     if (isExtra(s)) return { buttons: 'back', progress: extraProgress[s] ?? fraction * 0.7 };
     if (s === 'mode' || s === 'spoken') return { buttons: 'exit', dots: null };
     if (s === 'result') return { buttons: 'exit', dots: { total: dotSteps.length, at: dotSteps.length - 1 } };
     return { buttons: 'back-exit', dots: { total: dotSteps.length, at: Math.max(dotSteps.indexOf(s), 0) } };
   };
   const frame = (body: ReactNode, footer: ReactNode, fraction = 0) => (
-    <LessonFrame nav={navFor(step, fraction)} onBack={back} onExit={exit} xp={xpBurst} error={error} footer={footer} fixed={step === 'pick'}>
+    <LessonFrame nav={navFor(step, fraction)} onBack={back} onExit={exit} xp={xpBurst} error={error} footer={footer}>
       {body}
     </LessonFrame>
   );
@@ -617,9 +442,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
           </T>
           <PathChoice
             hasIdeas={ideas.trim() !== ''}
-            pickedCount={chosen.length}
             onFree={pickFree}
-            onChunks={pickChunks}
             onGiot={giot ? pickGiot : undefined}
           />
           <T kind="small" color="textSecondary">
@@ -634,24 +457,17 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
 
     case 'spoken': {
       const latest = summary.latest;
-      const pickedNames = latest?.mode === 'chunks' && chosen.length === 0
-        ? savedPractice.filter((item) => item.picked).slice(0, MAX_CHOSEN).map((item) => item.phrase)
-        : chosen;
       const goal = latest
         ? suggestExtras({
             part: lesson.part,
             level,
             transcript: latest.transcript,
-            chosen: pickedNames,
+            chosen: [],
             correctionPhrases: summary.saved.map((c) => c.phrase),
             hintPhrases: [],
           }).retryGoal
         : '';
       const showLatest = (turn: Turn) => {
-        const { learned } = useStore.getState();
-        const chunks = turn.mode === 'chunks' ? chunkSummaryFor(turn, pickedNames, learned) : undefined;
-        setMode(turn.mode);
-        if (chunks) setChosen(pickedNames);
         setLast({
           transcript: turn.transcript,
           correction: {
@@ -667,7 +483,6 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
           compare: null,
           hintsUsed: turn.hintsUsed,
           hintPhrases: [],
-          chunks,
         });
       };
       return frame(
@@ -686,26 +501,11 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
             hasGiot={Boolean(giot)}
             today={dayKey()}
             retryGoal={goal}
-            otherPhrases={otherPhrasesFor(unitPhrases, uses, lesson.focus, learned)}
-            onLearnOtherPhrases={learnOtherPhrases}
             onSample={() => setSampleOpen(true)}
-            onExpand={expansion ? () => openExpansion('spoken') : undefined}
-            onReframe={reframe ? () => openReframe('spoken') : undefined}
-            onPhraseSample={phraseSample ? () => openPhraseSample('spoken') : undefined}
-            onFreeBuild={freeBuild.length > 0 ? () => openFreeBuild('spoken') : undefined}
-            onPractice={() => {
-              if (latest?.mode === 'chunks') {
-                showLatest(latest);
-                setAttempt(latest.attempt);
-              }
-              startPractice('spoken');
-            }}
+            onPractice={() => startPractice('spoken')}
             onRetry={() => {
               if (!latest) return;
               showLatest(latest);
-              if (latest.mode === 'chunks') {
-                setRetrySupport(lowerSupport(latest.support ?? supportForPhrases(pickedNames, phraseLevels)));
-              }
               setAttempt(1);
               setRecall('');
               setOrigin('spoken');
@@ -795,87 +595,6 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
         null,
       );
 
-    case 'pick':
-      return frame(
-        <>
-          <T color="textSecondary" numberOfLines={1}>
-            <T kind="bodyBold">{`Part ${lesson.part} · `}</T>
-            {lesson.question}
-          </T>
-          <ChunkPicker
-            phrases={unit.phrases}
-            groups={phrasePickerGroups(phraseListFor(unitPhrases, uses, lesson.focus, learned), lesson.focus)}
-            progress={topicProgress(unitPhrases, learned)}
-            chosen={chosen}
-            onToggle={toggleChunk}
-          />
-        </>,
-        <>
-          <Button
-            label={chosen.length > 0 ? `Học ${chosen.length} cụm` : 'Chọn ít nhất 1 cụm'}
-            onPress={() => go('understand', 0)}
-            disabled={chosen.length === 0}
-          />
-          <Button label="Thôi, mình tự nói theo ý mình" variant="ghost" onPress={() => pickFree('now')} />
-        </>,
-      );
-
-    case 'understand':
-      return (
-        <DrillRun
-          key={`understand:${chosen.join('|')}`}
-          items={chosenItems.map(toDrillItem)}
-          pool={unit.phrases.map(toDrillItem)}
-          build={buildUnderstand}
-          frame={(fraction, body, footer) =>
-            frame(
-              body,
-              <>
-                {footer}
-                <Button label="Bỏ qua, nói luôn" variant="ghost" onPress={() => go(lesson.part === 2 ? 'ideas' : 'question', 0)} />
-              </>,
-              fraction,
-            )
-          }
-          onDone={() => go(nextAfter('understand'), XP_PER_STEP * 2)}
-        />
-      );
-
-    case 'build':
-      return (
-        <SentenceBuild
-          key={`build:${chosen.join('|')}`}
-          phrases={queue
-            .map((name) => unit.phrases.find((p) => p.phrase === name))
-            .filter((p): p is BankPhrase => Boolean(p))}
-          uses={uses}
-          levels={phraseLevels}
-          saved={built ?? {}}
-          pool={unit.phrases.map((p) => p.phrase)}
-          doneLabel={nextAfter('build') === 'connect' ? 'Nối ý' : 'Sang phần nói'}
-          frame={(body, footer, fraction) => frame(body, footer, fraction)}
-          onSave={(phrase, sentence) => {
-            saveBuilt(lesson.id, phrase, sentence);
-            builtThisTurn.current.add(phrase);
-          }}
-          onDone={() => go(nextAfter('build'), XP_PER_STEP * 2)}
-        />
-      );
-
-    case 'connect': {
-      const pair = connectPair(chosen, uses, built ?? {});
-      if (!pair) return null;
-      return (
-        <ConnectIdeas
-          key={`connect:${chosen.join('|')}`}
-          pair={pair}
-          frame={(body, footer, fraction) => frame(body, footer, fraction)}
-          onSave={(joined) => saveJoined(lesson.id, joined)}
-          onDone={() => go(nextAfter('connect'), XP_PER_STEP)}
-        />
-      );
-    }
-
     case 'ideas':
       return frame(
         <>
@@ -903,13 +622,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
           lesson={lesson}
           unit={unit}
           level={level}
-          chosen={chosenItems.map((p) => p.phrase)}
-          chunks={mode === 'chunks'}
-          initialSupport={supportForPhrases(chosen, phraseLevels)}
           keywords={mode === 'giot' ? giotKeywords : undefined}
-          uses={uses}
-          built={built ?? {}}
-          joined={joined}
           value={answer}
           onChange={setAnswer}
           ideasNote={ideas}
@@ -923,21 +636,6 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
 
     case 'result': {
       if (!last) return null;
-      const chunks = last.chunks;
-      const doneButton = (
-        <View style={chunks && attempt < 3 ? styles.flex : styles.footerMain}>
-          <Button label="Xong" onPress={() => router.dismissTo('/')} />
-        </View>
-      );
-      const retryButton = attempt < 3 ? (
-        <View style={chunks ? styles.footerMain : styles.flex}>
-          <Button
-            label={chunks ? 'Nói lại, ít gợi ý hơn' : 'Nói lại'}
-            variant="secondary"
-            onPress={() => startRetry(chunks?.retrySupport)}
-          />
-        </View>
-      ) : null;
       return frame(
         <ResultBody
           lessonId={lesson.id}
@@ -950,89 +648,25 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
           transcript={last.transcript}
           correction={last.correction}
           collocations={known}
-          chunks={chunks ? {
-            summary: chunks,
-            topicTitle: unit.title,
-            onNext: (next) => {
-              if (next.kind === 'practice') return startPractice('result', next.phrase);
-              if (next.kind === 'retry') return startRetry(next.support);
-              learnOtherPhrases();
-            },
-          } : undefined}
           stuck={extras?.stuck ?? []}
           hintsUsed={last.hintsUsed}
           canPractice={practised.length > 0}
-          onPractice={() => startPractice('result', chunks ? extras?.stuck[0] : undefined)}
-          onExpand={expansion ? () => openExpansion('result') : undefined}
-          onReframe={reframe ? () => openReframe('result') : undefined}
-          onPhraseSample={phraseSample ? () => openPhraseSample('result') : undefined}
-          onFreeBuild={freeBuild.length > 0 ? () => openFreeBuild('result') : undefined}
+          onPractice={() => startPractice('result')}
           reportKind={last.attempt > 1 ? 'recall' : 'answer'}
           compare={last.compare}
         />,
         <Row>
-          {chunks ? retryButton : doneButton}
-          {chunks ? doneButton : retryButton}
+          <View style={styles.footerMain}>
+            <Button label="Xong" onPress={() => router.dismissTo('/')} />
+          </View>
+          {attempt < 3 ? (
+            <View style={styles.flex}>
+              <Button label="Nói lại" variant="secondary" onPress={startRetry} />
+            </View>
+          ) : null}
         </Row>,
       );
     }
-
-    case 'expand':
-    case 'expandDone':
-      return expansion && expansionDraft ? (
-        <ExpandSentence
-          phrase={expansion.phrase}
-          role={uses[expansion.phrase]?.role}
-          draft={expansionDraft}
-          done={step === 'expandDone'}
-          onBack={back}
-          onSave={(draft) => saveExpansion(lesson.id, draft)}
-          onChecked={() => go('expandDone', 0)}
-        />
-      ) : null;
-
-    case 'reframe':
-    case 'reframeDone':
-      return reframe && reframeDraft ? (
-        <Reframe
-          exercise={reframe}
-          draft={reframeDraft}
-          done={step === 'reframeDone'}
-          onBack={back}
-          onSave={(draft) => saveReframe(lesson.id, draft)}
-          onChecked={() => go('reframeDone', 0)}
-        />
-      ) : null;
-
-    case 'phraseSample':
-    case 'phraseSampleDone':
-      return openedPhraseSample ? (
-        <PhraseSampleScreen
-          lesson={lesson}
-          sample={openedPhraseSample.model}
-          done={step === 'phraseSampleDone'}
-          onBack={back}
-          onCompleted={() => go('phraseSampleDone', 0)}
-        />
-      ) : null;
-
-    case 'freeBuild':
-      return openedFreeBuild ? (
-        <SentenceBuild
-          phrases={openedFreeBuild.phrases}
-          uses={uses}
-          levels={phraseLevels}
-          saved={built ?? {}}
-          pool={unitPhrases}
-          doneLabel="Xong"
-          frame={frame}
-          onSave={(phrase, sentence) => saveBuilt(lesson.id, phrase, sentence)}
-          onDone={() => {
-            finishFreeBuild(lesson.id, openedFreeBuild.runId);
-            goBack();
-          }}
-        />
-      ) : null;
 
     case 'practice':
       return (
@@ -1040,19 +674,9 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
           key={`practice:${practised.map((c) => c.phrase).join('|')}`}
           items={drillItems(practised, unit.phrases)}
           pool={unit.phrases.map(toDrillItem)}
-          build={deepPractice ? buildDeepDrill : undefined}
-          frame={(fraction, body, footer) => frame(
-            deepPractice ? (
-              <>
-                <T kind="bodyBold" color="textSecondary">Luyện sâu cụm</T>
-                {body}
-              </>
-            ) : body,
-            footer,
-            fraction,
-          )}
+          frame={(fraction, body, footer) => frame(body, footer, fraction)}
           onDone={() => {
-            if (builder && (origin === 'result' || deepPractice)) return go('builder', XP_PER_STEP * 2);
+            if (builder && origin === 'result') return go('builder', XP_PER_STEP * 2);
             finishPractice(null, XP_PER_STEP * 2);
           }}
         />
@@ -1116,35 +740,7 @@ function LessonRun({ lesson, unit }: { lesson: Lesson; unit: Unit }) {
       );
 
     case 'retry': {
-      if (mode === 'chunks') {
-        return (
-          <RecordingScreen
-            frame={{ nav: navFor(step), onBack: back, onExit: exit, xp: xpBurst, error }}
-            lesson={lesson}
-            unit={unit}
-            level={level}
-            chosen={chosenItems.map((p) => p.phrase)}
-            chunks
-            initialSupport={retrySupport}
-            heading={(
-              <>
-                <T kind="bodyBold">Nói lại · lần {attempt + 1}/3</T>
-                {extras ? <T color="textSecondary">Mục tiêu: {extras.retryGoal}</T> : null}
-              </>
-            )}
-            uses={uses}
-            built={built ?? {}}
-            joined={joined}
-            value={recall}
-            onChange={setRecall}
-            ideasNote={ideas}
-            busy={busy}
-            onSubmit={submitRetry}
-            onGuard={(g) => { guard.current = g; }}
-          />
-        );
-      }
-      const phrases = allPhrases();
+      const phrases = known;
       return frame(
         <>
           <Row style={styles.wrap}>

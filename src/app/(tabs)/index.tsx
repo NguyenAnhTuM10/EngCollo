@@ -7,7 +7,6 @@ import { Row, T, Tag, type IconName } from '@/components/ui';
 import { suggestedLesson, UNITS } from '@/data/lessons';
 import { aiConnected } from '@/services/feedback';
 import { dayKey, daysThisWeek, formatBand, streak } from '@/lib/logic';
-import { topicProgress } from '@/lib/sentence';
 import { useStore } from '@/lib/store';
 import type { Lesson } from '@/lib/types';
 
@@ -32,13 +31,12 @@ function greeting(done: number) {
 }
 
 export default function ClimbScreen() {
-  const { activeDays, weeklyGoal, xp, completed, targetBand, level, learned } = useStore();
+  const { activeDays, weeklyGoal, xp, completed, targetBand, level } = useStore();
   const today = dayKey();
   const next = suggestedLesson(completed);
 
   const stages: JourneyStage[] = UNITS.map((unit) => {
     const look = CLIMB[unit.id] ?? CLIMB.hometown;
-    const progress = topicProgress(unit.phrases.map((phrase) => phrase.phrase), learned);
     return {
       id: unit.id,
       title: unit.title,
@@ -68,9 +66,6 @@ export default function ClimbScreen() {
               </Row>
               <T kind="heading">{lesson.question}</T>
               <T color="textSecondary">{lesson.questionVi}</T>
-              {progress.done > 0 ? (
-                <T kind="bodyBold" color="success">{progress.done}/{progress.total} cụm đã học</T>
-              ) : null}
             </>
           ),
         };
